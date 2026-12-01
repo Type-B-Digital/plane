@@ -1,0 +1,79 @@
+# Type B builds and deploys
+
+How this fork's images are built, how servers run them, and how upstream releases come in.
+
+- `preview` mirrors upstream `makeplane/plane`. We don't commit to it.
+- `typeb/main` is our branch. Features reach it through pull requests, and upstream releases arrive as merge pull requests.
+- Every push to `typeb/main` builds images and pushes them to GitHub Container Registry. Servers run those images, with Plane's Compose file plus the override in this folder.
+
+## One-time GitHub setup
+
+These need a repo admin.
+
+1. **Create `typeb/main`** at the upstream release we build on, then merge our branches into it through pull requests:
+
+   ```bash
+   git push origin v1.5.1^{commit}:refs/heads/typeb/main
+   ```
+
+2. **Make `typeb/main` the default branch** (Settings → General). Scheduled workflows only run from the default branch, and **Run workflow** only lists workflows that are on it.
+3. **Disable "Branch Build CE"** (Actions → Branch Build CE → ⋯ → Disable workflow). It pushes to makeplane's Docker Hub, so it fails on every `preview` sync. Disabling it in GitHub keeps the file unchanged for upstream merges.
+4. **Add the `UPSTREAM_SYNC_TOKEN` secret** (Settings → Secrets and variables → Actions). Use a fine-grained token for this repo only, with read and write on **Contents**, **Pull requests** and **Workflows**. Upstream's history changes workflow files, and the default Actions token can't push those. Pull requests opened with this token also run the PR checks. Prefer a bot account's token, and note its expiry date.
+5. **After the first build, set the images' visibility** (organization → Packages → each `plane-*` package → Package settings). Public images need no login on servers, and the source is public anyway. For private images, run `docker login ghcr.io` on each server with a token that has `read:packages`.
+
+## Images and tags
+
+`.github/workflows/typeb-images.yml` builds six images under `ghcr.io/type-b-digital/`: `plane-frontend`, `plane-space`, `plane-admin`, `plane-live`, `plane-backend` and `plane-proxy`. They're the same images as makeplane's, built from our code. Only `linux/amd64` is built.
+
+| Built from                                                           | Tags                                                                                  |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| A push to `typeb/main`                                               | `main`, `sha-<commit>`                                                                |
+| A release tag such as `typeb-v1.5.1-1`                               | `v1.5.1-1`, `sha-<commit>`                                                            |
+| Another branch, run by hand (Actions → Type B images → Run workflow) | the branch name with `/` as `-`, such as `feat-r2-presigned-put`, plus `sha-<commit>` |
+
+A release version is the upstream version it's built on plus our build number, which starts again at 1 after each upstream merge. To cut one from the current `typeb/main`:
+
+```bash
+git fetch origin
+git tag typeb-v1.5.1-1 origin/typeb/main
+git push origin typeb-v1.5.1-1
+```
+
+## Run a server
+
+A server keeps the CLI installer's layout, so an existing install can switch over in place:
+
+```
+plane-app/
+  docker-compose.yaml        deployments/cli/community/docker-compose.yml, from the commit you deploy
+  docker-compose.typeb.yml   deployments/typeb/docker-compose.typeb.yml, from the same commit
+  plane.env                  your settings
+```
+
+`plane.env` starts as a copy of `deployments/cli/community/variables.env`. Set `TYPEB_RELEASE`, `SECRET_KEY`, the domain, and the R2 settings from `deployments/r2/README.md`. It holds secrets: keep the filled-in copy in the private secret store, never in this repo.
+
+From inside `plane-app/`, so the Compose project stays `plane-app` and keeps using the existing volumes:
+
+```bash
+docker compose -f docker-compose.yaml -f docker-compose.typeb.yml --env-file plane.env pull
+```
+
+```bash
+docker compose -f docker-compose.yaml -f docker-compose.typeb.yml --env-file plane.env up -d
+```
+
+- The migrator applies database migrations on `up` and then exits. If something looks wrong, check its output with `logs migrator`.
+- The override keeps the bundled MinIO stopped. To copy files off it during the move to R2, add `--profile minio` to the command.
+- Don't run the CLI installer's upgrade on these servers. It downloads makeplane's `docker-compose.yaml` over ours.
+
+**Staging** runs `TYPEB_RELEASE=main` with its own database and R2 bucket. After each `typeb/main` build, run `pull` and `up -d` again. **Production** pins a release such as `v1.5.1-1`. To roll back, set the previous release and run the same two commands. Migrations don't roll back, so if the newer release added any, restore the database backup taken before the upgrade.
+
+## Upstream releases
+
+`.github/workflows/typeb-upstream-watch.yml` runs every day at 05:23 UTC, and can also be run by hand. When `makeplane/plane` publishes a release that `typeb/main` doesn't include, it pushes the release to a branch named `upstream/<version>` and opens a pull request, `chore: merge upstream <version>`, into `typeb/main`. The pull request lists the merge checks.
+
+- Merge it with **Create a merge commit**. Squashing or rebasing drops upstream's history, and the next merge then conflicts everywhere.
+- Close it without merging to skip that release. The next release gets its own pull request.
+- Without `UPSTREAM_SYNC_TOKEN`, a new release fails the run instead, and the run summary has the steps to start the merge by hand.
+
+The upstream PR checks (lint, types, build, migrations, copyright headers, CodeQL) also run on pull requests into `typeb/main`. `TYPEB_CHANGES.md` lists the upstream files we changed to make that happen.

@@ -1,0 +1,41 @@
+# Type B: once a day, checks makeplane/plane for a release that typeb/main doesn't include
+# and opens a pull request to merge it. Schedules only run from the default branch, so this
+# needs typeb/main as the repo's default. See deployments/typeb/README.md.
+name: Type B upstream watch
+
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+# The default token only reads. Pushing and opening the pull request use UPSTREAM_SYNC_TOKEN.
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    name: Check for a new upstream release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # Upstream's history includes its workflow files, which the default token can't push.
+      # UPSTREAM_SYNC_TOKEN can, and pull requests it opens also run the PR checks. Without
+      # it, a new release fails the run, and the summary has the steps to merge by hand.
+      - name: Checkout typeb/main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: typeb/main
+          fetch-depth: 0
+          token: ${{ secrets.UPSTREAM_SYNC_TOKEN || github.token }}
+
+      - name: Open a pull request for a new release
+        env:
+          UPSTREAM_REPO: makeplane/plane
+          BASE_BRANCH: typeb/main
+          GH_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN || github.token }}
+          CAN_PUSH: ${{ secrets.UPSTREAM_SYNC_TOKEN != '' }}
+        run: bash .github/typeb/upstream-watch.sh

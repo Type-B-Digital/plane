@@ -70,7 +70,7 @@ AWS_S3_UPLOAD_METHOD=PUT
 ```
 
 - The bundled `plane-minio` container isn't needed once the files are copied (step 5).
-- The CLI installer (`install.sh`) downloads makeplane's compose file and images. To run this fork, deploy with this repo's compose file and our own images.
+- The CLI installer (`install.sh`) downloads makeplane's compose file and images. To run this fork with our own images, follow `deployments/typeb/README.md`.
 - Clients of the public API (`/api/v1/`) that upload files must read `upload_data.method`. With `PUT`, they send the raw file as the request body to `upload_data.url` with `upload_data.headers`, and the `size` they declared must be the file's exact size.
 
 ## 5. Copy existing files from MinIO
