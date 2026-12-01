@@ -253,3 +253,103 @@ class TestS3StorageObjectMetadata:
 
         assert S3Storage().get_object_metadata("ws/missing.png") is None
         assert mock_log.called is logged
+
+
+PUT_ENV = {
+    "AWS_ACCESS_KEY_ID": "test-key",
+    "AWS_SECRET_ACCESS_KEY": "test-secret",
+    "AWS_S3_BUCKET_NAME": "test-bucket",
+    "AWS_REGION": "auto",
+    "AWS_S3_UPLOAD_METHOD": "PUT",
+}
+
+
+@pytest.mark.unit
+class TestS3StoragePresignedPut:
+    """``AWS_S3_UPLOAD_METHOD=PUT`` hands out a presigned PUT instead of a POST form (Cloudflare R2)."""
+
+    @patch.dict(os.environ, PUT_ENV, clear=True)
+    @patch("plane.settings.storage.boto3")
+    def test_put_signs_the_type_and_size(self, mock_boto3):
+        client = Mock()
+        client.generate_presigned_url.return_value = "https://r2.example/test-bucket/ws/a.png?X-Amz-Signature=x"
+        mock_boto3.client.return_value = client
+
+        result = S3Storage().generate_presigned_post("ws/a.png", "image/png", 1024)
+
+        assert result == {
+            "url": "https://r2.example/test-bucket/ws/a.png?X-Amz-Signature=x",
+            "method": "PUT",
+            "headers": {"Content-Type": "image/png"},
+        }
+        client.generate_presigned_post.assert_not_called()
+        args, kwargs = client.generate_presigned_url.call_args
+        assert args == ("put_object",)
+        assert kwargs["HttpMethod"] == "PUT"
+        assert kwargs["ExpiresIn"] == 3600
+        assert kwargs["Params"] == {
+            "Bucket": "test-bucket",
+            "Key": "ws/a.png",
+            "ContentType": "image/png",
+            "ContentLength": 1024,
+        }
+
+    @patch.dict(os.environ, {**PUT_ENV, "AWS_S3_UPLOAD_METHOD": " put "}, clear=True)
+    @patch("plane.settings.storage.boto3")
+    def test_method_setting_ignores_case_and_spaces(self, mock_boto3):
+        client = Mock()
+        client.generate_presigned_url.return_value = "https://r2.example/x"
+        mock_boto3.client.return_value = client
+
+        assert S3Storage().generate_presigned_post("ws/a.png", "image/png", 1024)["method"] == "PUT"
+
+    @patch.dict(os.environ, {**PUT_ENV, "AWS_S3_UPLOAD_METHOD": "POST"}, clear=True)
+    @patch("plane.settings.storage.boto3")
+    def test_post_setting_keeps_the_form(self, mock_boto3):
+        client = Mock()
+        client.generate_presigned_post.return_value = {"url": "https://s3.example", "fields": {}}
+        mock_boto3.client.return_value = client
+
+        assert S3Storage().generate_presigned_post("ws/a.png", "image/png", 1024) == {
+            "url": "https://s3.example",
+            "fields": {},
+        }
+        client.generate_presigned_url.assert_not_called()
+
+    @pytest.mark.parametrize("object_name, size", [("ws/${filename}", 1024), ("ws/a.png", 0)])
+    @patch.dict(os.environ, PUT_ENV, clear=True)
+    @patch("plane.settings.storage.boto3")
+    def test_put_refuses_what_it_cannot_sign(self, mock_boto3, object_name, size):
+        client = Mock()
+        mock_boto3.client.return_value = client
+
+        assert S3Storage().generate_presigned_post(object_name, "image/png", size) is None
+        client.generate_presigned_url.assert_not_called()
+
+    @patch.dict(os.environ, PUT_ENV, clear=True)
+    @patch("plane.settings.storage.log_exception")
+    @patch("plane.settings.storage.boto3")
+    def test_signing_error_returns_none(self, mock_boto3, mock_log):
+        from botocore.exceptions import ClientError
+
+        client = Mock()
+        client.generate_presigned_url.side_effect = ClientError({"Error": {"Code": "500"}}, "PutObject")
+        mock_boto3.client.return_value = client
+
+        assert S3Storage().generate_presigned_post("ws/a.png", "image/png", 1024) is None
+        mock_log.assert_called_once()
+
+    @patch.dict(
+        os.environ,
+        {**PUT_ENV, "AWS_S3_ENDPOINT_URL": "https://account.r2.cloudflarestorage.com"},
+        clear=True,
+    )
+    def test_real_signature_binds_type_and_size(self):
+        """With the real boto3, the store can refuse any other size or type: both headers are signed."""
+        from urllib.parse import parse_qs, urlparse
+
+        url = urlparse(S3Storage().generate_presigned_post("ws/a.png", "image/png", 1024)["url"])
+
+        assert url.netloc == "account.r2.cloudflarestorage.com"
+        assert url.path == "/test-bucket/ws/a.png"
+        assert parse_qs(url.query)["X-Amz-SignedHeaders"] == ["content-length;content-type;host"]

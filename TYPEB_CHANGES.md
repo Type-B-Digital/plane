@@ -1,0 +1,18 @@
+# Type B changes
+
+This is Type B's fork of [makeplane/plane](https://github.com/makeplane/plane), and Type B has modified it. This file lists every upstream file we change, so upstream merges know where to look. It also serves as the AGPL notice that the work was modified.
+
+New code of our own lives in its own folders and isn't listed file by file: `deployments/r2/`.
+
+| Upstream file                                        | What we changed                                                                                      | Since      |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------- |
+| `apps/api/plane/settings/storage.py`                 | `AWS_S3_UPLOAD_METHOD=PUT` makes `generate_presigned_post` return a presigned PUT, for Cloudflare R2 | 2026-12-01 |
+| `apps/api/plane/tests/unit/settings/test_storage.py` | Tests for the PUT mode                                                                               | 2026-12-01 |
+| `packages/types/src/file.ts`                         | `upload_data` can be a presigned PUT; adds `TFileUploadPayload`                                      | 2026-12-01 |
+| `packages/services/src/file/helper.ts`               | `generateFileUploadPayload` returns the file and signed headers for a PUT                            | 2026-12-01 |
+| `packages/services/src/file/helper.test.ts`          | Tests for the POST and PUT payloads                                                                  | 2026-12-01 |
+| `packages/services/src/file/file-upload.service.ts`  | Sends PUT uploads                                                                                    | 2026-12-01 |
+| `apps/web/services/file-upload.service.ts`           | Sends PUT uploads                                                                                    | 2026-12-01 |
+| `apps/api/.env.example`                              | Documents `AWS_S3_UPLOAD_METHOD`                                                                     | 2026-12-01 |
+| `deployments/cli/community/variables.env`            | Adds `AWS_S3_UPLOAD_METHOD`                                                                          | 2026-12-01 |
+| `deployments/cli/community/docker-compose.yml`       | Passes `AWS_S3_UPLOAD_METHOD` to the API containers                                                  | 2026-12-01 |
