@@ -1,0 +1,32 @@
+# Type B: runs this fork's images from GitHub Container Registry instead of makeplane's.
+# Layer it on the community compose file, from the install folder:
+#
+#   docker compose -f docker-compose.yaml -f docker-compose.typeb.yml --env-file plane.env up -d
+#
+# TYPEB_RELEASE in plane.env picks the build: a release such as v1.5.1-1, main for the
+# latest typeb/main, or sha-<commit>. See README.md next to this file.
+
+services:
+  web:
+    image: ${TYPEB_REGISTRY:-ghcr.io/type-b-digital}/plane-frontend:${TYPEB_RELEASE:?Set TYPEB_RELEASE in plane.env}
+  space:
+    image: ${TYPEB_REGISTRY:-ghcr.io/type-b-digital}/plane-space:${TYPEB_RELEASE:?Set TYPEB_RELEASE in plane.env}
+  admin:
+    image: ${TYPEB_REGISTRY:-ghcr.io/type-b-digital}/plane-admin:${TYPEB_RELEASE:?Set TYPEB_RELEASE in plane.env}
+  live:
+    image: ${TYPEB_REGISTRY:-ghcr.io/type-b-digital}/plane-live:${TYPEB_RELEASE:?Set TYPEB_RELEASE in plane.env}
+  api:
+    image: ${TYPEB_REGISTRY:-ghcr.io/type-b-digital}/plane-backend:${TYPEB_RELEASE:?Set TYPEB_RELEASE in plane.env}
+  worker:
+    image: ${TYPEB_REGISTRY:-ghcr.io/type-b-digital}/plane-backend:${TYPEB_RELEASE:?Set TYPEB_RELEASE in plane.env}
+  beat-worker:
+    image: ${TYPEB_REGISTRY:-ghcr.io/type-b-digital}/plane-backend:${TYPEB_RELEASE:?Set TYPEB_RELEASE in plane.env}
+  migrator:
+    image: ${TYPEB_REGISTRY:-ghcr.io/type-b-digital}/plane-backend:${TYPEB_RELEASE:?Set TYPEB_RELEASE in plane.env}
+  proxy:
+    image: ${TYPEB_REGISTRY:-ghcr.io/type-b-digital}/plane-proxy:${TYPEB_RELEASE:?Set TYPEB_RELEASE in plane.env}
+
+  # Files live in Cloudflare R2, so the bundled MinIO starts only when asked for, to copy
+  # files off it during the move: add --profile minio to the command.
+  plane-minio:
+    profiles: [minio]

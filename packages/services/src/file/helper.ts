@@ -7,7 +7,7 @@
 // external imports
 import { fileTypeFromBuffer } from "file-type";
 // plane imports
-import type { TFileMetaDataLite, TFileSignedURLResponse } from "@plane/types";
+import type { TFileMetaDataLite, TFileSignedURLResponse, TFileUploadPayload } from "@plane/types";
 import { DANGEROUS_EXTENSIONS } from "@plane/constants";
 
 /**
@@ -53,11 +53,16 @@ const validateFilename = (filename: string): string | null => {
  * @description from the provided signed URL response, generate a payload to be used to upload the file
  * @param {TFileSignedURLResponse} signedURLResponse
  * @param {File} file
- * @returns {FormData} file upload request payload
+ * @returns {TFileUploadPayload} a form for a presigned POST, or the file and its signed headers for a presigned PUT
  */
-export const generateFileUploadPayload = (signedURLResponse: TFileSignedURLResponse, file: File): FormData => {
+export const generateFileUploadPayload = (
+  signedURLResponse: TFileSignedURLResponse,
+  file: File
+): TFileUploadPayload => {
+  const uploadData = signedURLResponse.upload_data;
+  if (uploadData.method === "PUT") return { method: "PUT", file, headers: uploadData.headers };
   const formData = new FormData();
-  Object.entries(signedURLResponse.upload_data.fields).forEach(([key, value]) => formData.append(key, value));
+  Object.entries(uploadData.fields).forEach(([key, value]) => formData.append(key, value));
   formData.append("file", file);
   return formData;
 };

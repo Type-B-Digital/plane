@@ -45,6 +45,9 @@ class S3Storage(S3Boto3Storage):
         self.aws_s3_endpoint_url = os.environ.get("AWS_S3_ENDPOINT_URL") or os.environ.get("MINIO_ENDPOINT_URL")
         # Use the SIGNED_URL_EXPIRATION environment variable for the expiration time (default: 3600 seconds)
         self.signed_url_expiration = int(os.environ.get("SIGNED_URL_EXPIRATION", "3600"))
+        # "PUT" hands out presigned PUT URLs instead of POST forms, for stores without
+        # browser form uploads (Cloudflare R2). Anything else keeps the POST form.
+        self.upload_method = os.environ.get("AWS_S3_UPLOAD_METHOD", "POST").strip().upper()
 
         if os.environ.get("USE_MINIO") == "1":
             # Determine protocol based on environment variable
@@ -73,9 +76,16 @@ class S3Storage(S3Boto3Storage):
             )
 
     def generate_presigned_post(self, object_name, file_type, file_size, expiration=None):
-        """Generate a presigned URL to upload an S3 object"""
+        """Generate a presigned URL to upload an S3 object.
+
+        Returns a POST form, ``{"url", "fields"}``. With ``AWS_S3_UPLOAD_METHOD=PUT`` it returns a
+        presigned PUT instead, ``{"url", "method": "PUT", "headers"}``, for stores that refuse
+        POST form uploads; every caller hands this to the client as ``upload_data``.
+        """
         if expiration is None:
             expiration = self.signed_url_expiration
+        if self.upload_method == "PUT":
+            return self._generate_presigned_put(object_name, file_type, file_size, expiration)
         fields = {"Content-Type": file_type}
 
         conditions = [
@@ -107,6 +117,34 @@ class S3Storage(S3Boto3Storage):
             return None
 
         return response
+
+    def _generate_presigned_put(self, object_name, file_type, file_size, expiration):
+        """Presign a PUT of exactly one object, of exactly this type and size.
+
+        Content-Type and Content-Length are signed, so the store refuses a body of any other
+        type or size: the PUT counterpart of the POST policy's conditions. The client must send
+        the returned headers unchanged.
+        """
+        # A PUT names one fixed key, and an empty body would pass where the POST policy refuses it
+        if "${filename}" in object_name or int(file_size) < 1:
+            return None
+        try:
+            url = self.s3_client.generate_presigned_url(
+                "put_object",
+                Params={
+                    "Bucket": self.aws_storage_bucket_name,
+                    "Key": object_name,
+                    "ContentType": file_type,
+                    "ContentLength": int(file_size),
+                },
+                ExpiresIn=expiration,
+                HttpMethod="PUT",
+            )
+        except ClientError as e:
+            log_exception(e)
+            return None
+
+        return {"url": url, "method": "PUT", "headers": {"Content-Type": file_type}}
 
     def _get_content_disposition(self, disposition, filename=None):
         """Helper method to generate Content-Disposition header value"""

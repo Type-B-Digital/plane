@@ -5,7 +5,8 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { getAssetIdFromUrl } from "./helper";
+import type { TFileSignedURLResponse } from "@plane/types";
+import { generateFileUploadPayload, getAssetIdFromUrl } from "./helper";
 
 describe("getAssetIdFromUrl", () => {
   it.each([
@@ -31,5 +32,43 @@ describe("getAssetIdFromUrl", () => {
     ["https://", ""],
   ])("keeps the key of %j to a single path segment", (input, expected) => {
     expect(getAssetIdFromUrl(input)).toBe(expected);
+  });
+});
+
+describe("generateFileUploadPayload", () => {
+  const file = new File(["hello"], "hello.txt", { type: "text/plain" });
+
+  it("builds the multipart form for a presigned POST", () => {
+    const response = {
+      asset_id: "a",
+      asset_url: "/a",
+      upload_data: { url: "https://s3.example/uploads", fields: { "Content-Type": "text/plain", key: "ws/a.txt" } },
+    } as unknown as TFileSignedURLResponse;
+
+    const payload = generateFileUploadPayload(response, file);
+
+    expect(payload).toBeInstanceOf(FormData);
+    const form = payload as FormData;
+    expect(form.get("key")).toBe("ws/a.txt");
+    expect(form.get("Content-Type")).toBe("text/plain");
+    expect(form.get("file")).toBeInstanceOf(File);
+  });
+
+  it("returns the raw file and the signed headers for a presigned PUT", () => {
+    const response: TFileSignedURLResponse = {
+      asset_id: "a",
+      asset_url: "/a",
+      upload_data: {
+        url: "https://r2.example/uploads/ws/a.txt?sig",
+        method: "PUT",
+        headers: { "Content-Type": "text/plain" },
+      },
+    };
+
+    expect(generateFileUploadPayload(response, file)).toEqual({
+      method: "PUT",
+      file,
+      headers: { "Content-Type": "text/plain" },
+    });
   });
 });

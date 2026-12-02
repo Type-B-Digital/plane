@@ -1,0 +1,125 @@
+# Type B: builds this fork's images and pushes them to GitHub Container Registry.
+# Upstream's build-branch.yml pushes to makeplane's Docker Hub and can't run here.
+# Tags and deployment are described in deployments/typeb/README.md.
+name: Type B images
+
+on:
+  push:
+    branches:
+      - typeb/main
+    tags:
+      - "typeb-v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # A newer push to a branch replaces the build in progress; release tags always finish.
+  cancel-in-progress: ${{ github.ref_type == 'branch' }}
+
+jobs:
+  setup:
+    name: Check the ref
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      registry: ${{ steps.check.outputs.registry }}
+    steps:
+      - id: check
+        name: Check the release tag and name the registry
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [[ ! "$GITHUB_REF_NAME" =~ ^typeb-v[0-9]+\.[0-9]+\.[0-9]+-[0-9]+$ ]]; then
+            echo "::error::Release tags look like typeb-v1.5.1-1: the upstream version, then our build number."
+            exit 1
+          fi
+          # Registry paths must be lowercase.
+          echo "registry=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build ${{ matrix.image }}
+    needs: [setup]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: plane-frontend
+            context: .
+            dockerfile: apps/web/Dockerfile.web
+          - image: plane-space
+            context: .
+            dockerfile: apps/space/Dockerfile.space
+          - image: plane-admin
+            context: .
+            dockerfile: apps/admin/Dockerfile.admin
+          - image: plane-live
+            context: .
+            dockerfile: apps/live/Dockerfile.live
+          - image: plane-backend
+            context: apps/api
+            dockerfile: apps/api/Dockerfile.api
+          - image: plane-proxy
+            context: apps/proxy
+            dockerfile: apps/proxy/Dockerfile.ce
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # typeb/main → main; another branch run by hand → its name (feat/x → feat-x);
+      # tag typeb-v1.5.1-1 → v1.5.1-1. Every build also gets sha-<commit>.
+      - name: Work out the tags
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ needs.setup.outputs.registry }}/${{ matrix.image }}
+          flavor: |
+            latest=false
+          tags: |
+            type=raw,value=main,enable=${{ github.ref == 'refs/heads/typeb/main' }}
+            type=ref,event=branch,enable=${{ github.ref != 'refs/heads/typeb/main' }}
+            type=match,pattern=^typeb-(v\d+\.\d+\.\d+-\d+)$,group=1
+            type=sha
+
+      # amd64 only. An arm64 server needs a second native-runner leg and a manifest merge,
+      # as upstream's build-branch.yml does.
+      - name: Build and push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+
+      - name: Summary
+        env:
+          IMAGE: ${{ matrix.image }}
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          {
+            echo "### $IMAGE"
+            echo '```'
+            echo "$TAGS"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
