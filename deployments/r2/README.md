@@ -108,4 +108,27 @@ docker run --rm --network <plane network> -v ~/.config/rclone:/config/rclone rcl
 docker run --rm --network <plane network> -v ~/.config/rclone:/config/rclone rclone/rclone:<release> check minio:uploads r2:plane-uploads --one-way
 ```
 
+4. Once Plane runs on R2, check every uploaded file in the database against the bucket. From the `plane-app/` folder (see `deployments/typeb/README.md`):
+
+```bash
+docker compose -f docker-compose.yaml -f docker-compose.typeb.yml --env-file plane.env exec api python manage.py typeb_check_assets
+```
+
+It counts the assets of each type, lists any whose object isn't in the bucket, and exits with an error if there are any. Uploads that never finished and deleted assets aren't checked. Add `--csv /tmp/missing-assets.csv` to write the full list, then copy it out with `docker compose cp api:/tmp/missing-assets.csv .` (same `-f` options).
+
 The full cutover plan, including the rollback, is in the Phase 0 migration section of the Plane CE Roadmap doc.
+
+## 6. Links to the old `/uploads/` path
+
+Older Plane versions stored some images as full links to `/uploads/...`: in the old avatar, cover image and logo fields, and inside descriptions. The proxy sent that path to MinIO, so those links break once MinIO is gone. Count them during the staging rehearsal, before the cutover:
+
+```bash
+docker compose -f docker-compose.yaml -f docker-compose.typeb.yml --env-file plane.env exec api python manage.py typeb_audit_upload_links
+```
+
+- It prints how many rows of each kind hold such links, then checks whether the linked files are in the bucket. It changes nothing.
+- An avatar, cover or logo link only counts while no uploaded asset has replaced it, because Plane ignores the old field after that.
+- History rows (description and page versions) only show in version history, so they matter less than the rest.
+- `--csv /tmp/upload-links.csv` writes every link with its row. If the old MinIO bucket wasn't called `uploads`, pass its name with `--path`.
+
+If it finds none, nothing else is needed. If it finds some, they need rewriting, or a redirect for `/uploads/`, before MinIO is removed. Neither is built yet.
