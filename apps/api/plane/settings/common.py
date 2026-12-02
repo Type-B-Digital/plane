@@ -112,6 +112,8 @@ INSTALLED_APPS = [
     "plane.license",
     "plane.api",
     "plane.authentication",
+    # Type B: this fork's own app (see TYPEB_CHANGES.md)
+    "plane.typeb",
     # Third-party things
     "rest_framework",
     "corsheaders",
