@@ -2,11 +2,15 @@
 
 This is Type B's fork of [makeplane/plane](https://github.com/makeplane/plane), and Type B has modified it. This file lists every upstream file we change, so upstream merges know where to look. It also serves as the AGPL notice that the work was modified.
 
-New code of our own lives in its own files and folders and isn't listed file by file: the `plane.typeb` Django app in `apps/api/plane/typeb/`, `deployments/r2/`, `deployments/typeb/`, `.github/typeb/`, and the `.github/workflows/typeb-*.yml` workflows.
+New code of our own lives in its own files and folders and isn't listed file by file: the `plane.typeb` Django app in `apps/api/plane/typeb/`, `apps/live/src/typeb/` and its tests in `apps/live/tests/typeb/`, `deployments/r2/`, `deployments/typeb/`, `.github/typeb/`, and the `.github/workflows/typeb-*.yml` workflows.
 
 | Upstream file                                            | What we changed                                                                                      | Since      |
 | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------- |
 | `apps/api/plane/bgtasks/page_version_task.py`            | Reads `description_json`, so page versions get saved; upstream's open fix for makeplane/plane#10150  | 2026-12-03 |
+| `apps/api/plane/urls.py`                                 | Mounts our v1 routes (`plane.typeb.api.urls`) under `/api/v1/`                                       | 2026-12-03 |
+| `apps/live/src/services/page/handler.ts`                 | A document opened for an API page write loads from the content the API sent                          | 2026-12-03 |
+| `apps/live/src/controllers/index.ts`                     | Registers our page-write route                                                                       | 2026-12-03 |
+| `apps/proxy/Caddyfile.ce`                                | Answers `/live/typeb/*` with 404, so the page-write route is only reachable inside the network       | 2026-12-03 |
 | `apps/api/plane/settings/common.py`                      | Adds our `plane.typeb` app to `INSTALLED_APPS`                                                       | 2026-12-02 |
 | `apps/api/plane/settings/storage.py`                     | `AWS_S3_UPLOAD_METHOD=PUT` makes `generate_presigned_post` return a presigned PUT, for Cloudflare R2 | 2026-12-01 |
 | `apps/api/plane/tests/unit/settings/test_storage.py`     | Tests for the PUT mode                                                                               | 2026-12-01 |

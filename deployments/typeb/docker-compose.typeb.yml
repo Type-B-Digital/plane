@@ -17,6 +17,9 @@ services:
     image: ${TYPEB_REGISTRY:-ghcr.io/type-b-digital}/plane-live:${TYPEB_RELEASE:?Set TYPEB_RELEASE in plane.env}
   api:
     image: ${TYPEB_REGISTRY:-ghcr.io/type-b-digital}/plane-backend:${TYPEB_RELEASE:?Set TYPEB_RELEASE in plane.env}
+    environment:
+      # The live server's address inside the Compose network, for page writes through the API.
+      TYPEB_LIVE_URL: ${TYPEB_LIVE_URL:-http://live:3000/live}
   worker:
     image: ${TYPEB_REGISTRY:-ghcr.io/type-b-digital}/plane-backend:${TYPEB_RELEASE:?Set TYPEB_RELEASE in plane.env}
   beat-worker:

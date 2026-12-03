@@ -68,6 +68,15 @@ docker compose -f docker-compose.yaml -f docker-compose.typeb.yml --env-file pla
 
 **Staging** runs `TYPEB_RELEASE=main` with its own database and R2 bucket. After each `typeb/main` build, run `pull` and `up -d` again. **Production** pins a release such as `v1.5.1-1`. To roll back, set the previous release and run the same two commands. Migrations don't roll back, so if the newer release added any, restore the database backup taken before the upgrade.
 
+### Pages in the API
+
+Our v1 API reads and writes project pages at `/api/v1/workspaces/<slug>/projects/<project id>/pages/`, the paths Plane's MCP server and SDK use. Changing a page's content or title goes through the live server, so open editors receive the change instead of saving over it. That needs two settings:
+
+- **`LIVE_SERVER_SECRET_KEY`** in `plane.env`: a random value of at least 32 characters, for example from `openssl rand -hex 32`. The API and live containers both read it. The installer's default, `change-this-key-on-deployment`, is refused.
+- **`TYPEB_LIVE_URL`**: the live server's address inside the Compose network. The override sets it to `http://live:3000/live`; set it in `plane.env` only if the live server runs elsewhere.
+
+Without them, reading pages and changing their other fields still works. So does changing the content of a page nobody has opened in the editor yet. Any other content or title change returns 503. The proxy answers the live server's write route (`/live/typeb/`) with 404, so only containers on the network can reach it.
+
 ## Upstream releases
 
 `.github/workflows/typeb-upstream-watch.yml` runs every day at 05:23 UTC, and can also be run by hand. When `makeplane/plane` publishes a release that `typeb/main` doesn't include, it pushes the release to a branch named `upstream/<version>` and opens a pull request, `chore: merge upstream <version>`, into `typeb/main`. The pull request lists the merge checks.
