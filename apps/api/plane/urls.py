@@ -19,6 +19,8 @@ urlpatterns = [
     path("api/", include("plane.app.urls")),
     path("api/public/", include("plane.space.urls")),
     path("api/instances/", include("plane.license.urls")),
+    # Type B: v1 routes where our view replaces Plane's; they must come first (see TYPEB_CHANGES.md)
+    path("api/v1/", include("plane.typeb.api.overrides")),
     path("api/v1/", include("plane.api.urls")),
     # Type B: our additions to the v1 API (see TYPEB_CHANGES.md)
     path("api/v1/", include("plane.typeb.api.urls")),

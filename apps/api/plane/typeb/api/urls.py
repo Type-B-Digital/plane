@@ -9,8 +9,40 @@ from django.urls import path
 
 from plane.typeb.api.views import PageArchiveEndpoint, PageDetailEndpoint, PageListCreateEndpoint
 from plane.typeb.api.work_item_pages import WorkItemPageLinkDetailEndpoint, WorkItemPageLinkListCreateEndpoint
+from plane.typeb.api.work_items import (
+    ArchivedWorkItemListEndpoint,
+    WorkItemArchiveEndpoint,
+    WorkItemCountEndpoint,
+    WorkItemUnarchiveEndpoint,
+    WorkspaceWorkItemListEndpoint,
+)
 
 urlpatterns = [
+    path(
+        "workspaces/<str:slug>/work-items/",
+        WorkspaceWorkItemListEndpoint.as_view(http_method_names=["get"]),
+        name="typeb-workspace-work-items",
+    ),
+    path(
+        "workspaces/<str:slug>/work-items/count/",
+        WorkItemCountEndpoint.as_view(http_method_names=["get"]),
+        name="typeb-work-item-count",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/archived-work-items/",
+        ArchivedWorkItemListEndpoint.as_view(http_method_names=["get"]),
+        name="typeb-archived-work-items",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/work-items/<uuid:work_item_id>/archive/",
+        WorkItemArchiveEndpoint.as_view(http_method_names=["post"]),
+        name="typeb-work-item-archive",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/work-items/<uuid:work_item_id>/unarchive/",
+        WorkItemUnarchiveEndpoint.as_view(http_method_names=["delete"]),
+        name="typeb-work-item-unarchive",
+    ),
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/work-items/<uuid:work_item_id>/pages/",
         WorkItemPageLinkListCreateEndpoint.as_view(http_method_names=["get", "post"]),

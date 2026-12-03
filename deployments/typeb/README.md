@@ -77,6 +77,10 @@ Our v1 API reads and writes project pages at `/api/v1/workspaces/<slug>/projects
 
 Without them, reading pages and changing their other fields still works. So does changing the content of a page nobody has opened in the editor yet. Any other content or title change returns 503. The proxy answers the live server's write route (`/live/typeb/`) with 404, so only containers on the network can reach it.
 
+### Work item filtering in the API
+
+Work item lists take a `pql` parameter in Plane's query language, as the MCP server sends it: a project's list, the workspace-wide list at `.../work-items/`, the count at `.../work-items/count/` and the archived list at `.../projects/<project id>/archived-work-items/`. The API also archives and restores work items. None of this needs settings. Fields for features this edition doesn't have (milestones, teamspaces, custom properties) return 400 with a message saying so.
+
 ## Upstream releases
 
 `.github/workflows/typeb-upstream-watch.yml` runs every day at 05:23 UTC, and can also be run by hand. When `makeplane/plane` publishes a release that `typeb/main` doesn't include, it pushes the release to a branch named `upstream/<version>` and opens a pull request, `chore: merge upstream <version>`, into `typeb/main`. The pull request lists the merge checks.
