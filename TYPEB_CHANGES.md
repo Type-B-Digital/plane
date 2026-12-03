@@ -6,6 +6,7 @@ New code of our own lives in its own files and folders and isn't listed file by 
 
 | Upstream file                                            | What we changed                                                                                      | Since      |
 | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------- |
+| `apps/api/plane/bgtasks/page_version_task.py`            | Reads `description_json`, so page versions get saved; upstream's open fix for makeplane/plane#10150  | 2026-12-03 |
 | `apps/api/plane/settings/common.py`                      | Adds our `plane.typeb` app to `INSTALLED_APPS`                                                       | 2026-12-02 |
 | `apps/api/plane/settings/storage.py`                     | `AWS_S3_UPLOAD_METHOD=PUT` makes `generate_presigned_post` return a presigned PUT, for Cloudflare R2 | 2026-12-01 |
 | `apps/api/plane/tests/unit/settings/test_storage.py`     | Tests for the PUT mode                                                                               | 2026-12-01 |
