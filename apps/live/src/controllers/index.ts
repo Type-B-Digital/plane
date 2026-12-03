@@ -8,5 +8,13 @@ import { CollaborationController } from "./collaboration.controller";
 import { DocumentController } from "./document.controller";
 import { HealthController } from "./health.controller";
 import { PdfExportController } from "./pdf-export.controller";
+// Type B: API page writes (see TYPEB_CHANGES.md)
+import { TypeBPageContentController } from "@/typeb/page-content.controller";
 
-export const CONTROLLERS = [CollaborationController, DocumentController, HealthController, PdfExportController];
+export const CONTROLLERS = [
+  CollaborationController,
+  DocumentController,
+  HealthController,
+  PdfExportController,
+  TypeBPageContentController,
+];

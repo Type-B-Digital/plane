@@ -9,6 +9,8 @@
   redir /god-mode /god-mode/ permanent
 	reverse_proxy /god-mode/* admin:3000
 	
+	# Type B: the live server's page-write route is for the API container only (see TYPEB_CHANGES.md)
+	respond /live/typeb/* 404
 	reverse_proxy /live/* live:3000
 
 	reverse_proxy /api/* api:8000
