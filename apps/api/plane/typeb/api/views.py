@@ -46,6 +46,16 @@ def error(message, status_code, **extra):
     return Response({"error": message, **extra}, status=status_code)
 
 
+def project_pages_visible_to(user, slug, project_id):
+    """Pages linked to this (unarchived) project that the user may see: their own and the public ones."""
+    return Page.objects.filter(
+        workspace__slug=slug,
+        project_pages__project_id=project_id,
+        project_pages__deleted_at__isnull=True,
+        project_pages__project__archived_at__isnull=True,
+    ).filter(Q(owned_by=user) | Q(access=Page.PUBLIC_ACCESS))
+
+
 class PageBaseEndpoint(BaseAPIView):
     permission_classes = [ProjectPagePermission]
     # Lets the OpenAPI generator see the model; the views build their own querysets.
@@ -64,13 +74,7 @@ class PageBaseEndpoint(BaseAPIView):
         )
 
     def visible_pages(self):
-        """Pages linked to this (unarchived) project that the user may see: their own and the public ones."""
-        return Page.objects.filter(
-            workspace__slug=self.workspace_slug,
-            project_pages__project_id=self.project_id,
-            project_pages__deleted_at__isnull=True,
-            project_pages__project__archived_at__isnull=True,
-        ).filter(Q(owned_by=self.request.user) | Q(access=Page.PUBLIC_ACCESS))
+        return project_pages_visible_to(self.request.user, self.workspace_slug, self.project_id)
 
     def is_owner_or_admin(self, page):
         return page.owned_by_id == self.request.user.id or self.member_role() == ROLE.ADMIN.value
