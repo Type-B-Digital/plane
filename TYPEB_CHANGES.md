@@ -6,6 +6,7 @@ New code of our own lives in its own files and folders and isn't listed file by 
 
 | Upstream file                                            | What we changed                                                                                      | Since      |
 | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------- |
+| `apps/api/plane/bgtasks/page_version_task.py`            | Reads `description_json`, so page versions get saved; upstream's open fix for makeplane/plane#10150  | 2026-12-03 |
 | `apps/api/plane/urls.py`                                 | Mounts our v1 routes (`plane.typeb.api.urls`) under `/api/v1/`                                       | 2026-12-03 |
 | `apps/live/src/services/page/handler.ts`                 | A document opened for an API page write loads from the content the API sent                          | 2026-12-03 |
 | `apps/live/src/controllers/index.ts`                     | Registers our page-write route                                                                       | 2026-12-03 |
