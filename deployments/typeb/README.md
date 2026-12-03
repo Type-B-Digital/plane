@@ -70,7 +70,7 @@ docker compose -f docker-compose.yaml -f docker-compose.typeb.yml --env-file pla
 
 ### Pages in the API
 
-Our v1 API reads and writes project pages at `/api/v1/workspaces/<slug>/projects/<project id>/pages/`, the paths Plane's MCP server and SDK use. Changing a page's content or title goes through the live server, so open editors receive the change instead of saving over it. That needs two settings:
+Our v1 API reads and writes project pages at `/api/v1/workspaces/<slug>/projects/<project id>/pages/`, the paths Plane's MCP server and SDK use. It also links pages to work items at `.../work-items/<work item id>/pages/`. These links exist only in the API so far: the web app doesn't show them. Changing a page's content or title goes through the live server, so open editors receive the change instead of saving over it. That needs two settings:
 
 - **`LIVE_SERVER_SECRET_KEY`** in `plane.env`: a random value of at least 32 characters, for example from `openssl rand -hex 32`. The API and live containers both read it. The installer's default, `change-this-key-on-deployment`, is refused.
 - **`TYPEB_LIVE_URL`**: the live server's address inside the Compose network. The override sets it to `http://live:3000/live`; set it in `plane.env` only if the live server runs elsewhere.

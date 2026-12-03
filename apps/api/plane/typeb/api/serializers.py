@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Serializers for project pages in the public v1 API.
+"""Serializers for project pages and work item page links in the public v1 API.
 
-Field names follow Plane's published v1 page API and its Python SDK, so the official MCP server and SDK work
-against this fork unchanged.
+Field names follow Plane's published v1 API and its Python SDK, so the official MCP server and SDK work against
+this fork unchanged.
 """
 
 # Third party imports
@@ -13,6 +13,7 @@ from rest_framework import serializers
 
 # Module imports
 from plane.db.models import Page, ProjectPage
+from plane.typeb.models import WorkItemPageLink
 from plane.utils.content_validator import validate_html_content
 
 EMPTY_DESCRIPTION = "<p></p>"
@@ -134,3 +135,47 @@ class PageCreateSerializer(PageUpdateSerializer):
         if value is not None:
             raise serializers.ValidationError("Page collections aren't available in this edition of Plane.")
         return value
+
+
+class LinkedPageSerializer(serializers.ModelSerializer):
+    """The page inside a work item page link."""
+
+    class Meta:
+        model = Page
+        fields = [
+            "id",
+            "name",
+            "description_html",
+            "created_at",
+            "updated_at",
+            "created_by",
+            "is_global",
+            "logo_props",
+            "archived_at",
+        ]
+        read_only_fields = fields
+
+
+class LinkedPageListItemSerializer(LinkedPageSerializer):
+    """Lists leave out the body: a work item's pages are often long, and the page API returns one in full."""
+
+    class Meta(LinkedPageSerializer.Meta):
+        fields = [field for field in LinkedPageSerializer.Meta.fields if field != "description_html"]
+        read_only_fields = fields
+
+
+class WorkItemPageLinkSerializer(serializers.ModelSerializer):
+    page = LinkedPageSerializer(read_only=True)
+
+    class Meta:
+        model = WorkItemPageLink
+        fields = ["id", "page", "issue", "project", "workspace", "created_at", "updated_at", "created_by"]
+        read_only_fields = fields
+
+
+class WorkItemPageLinkListItemSerializer(WorkItemPageLinkSerializer):
+    page = LinkedPageListItemSerializer(read_only=True)
+
+
+class WorkItemPageLinkCreateSerializer(serializers.Serializer):
+    page_id = serializers.UUIDField(help_text="The page to link. It must be a page of the work item's project.")

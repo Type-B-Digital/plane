@@ -11,15 +11,12 @@ from uuid import uuid4
 import pytest
 import requests
 from django.utils import timezone
-from rest_framework.test import APIClient
 
-from plane.db.models import Page, ProjectMember, ProjectPage
-from plane.db.models.api import APIToken
-from plane.tests.factories import ProjectFactory, UserFactory, WorkspaceFactory
+from plane.db.models import Page
 from plane.typeb import live
+from plane.typeb.tests.helpers import make_page
 
 STRONG_SECRET = "a-strong-test-secret-that-is-long-enough"
-ADMIN, MEMBER, GUEST = 20, 15, 5
 
 
 @pytest.fixture(autouse=True)
@@ -47,40 +44,6 @@ def no_live(monkeypatch):
 def with_live(monkeypatch):
     monkeypatch.setenv("TYPEB_LIVE_URL", "http://live:3000/live/")
     monkeypatch.setenv("LIVE_SERVER_SECRET_KEY", STRONG_SECRET)
-
-
-def client_for(user):
-    token = APIToken.objects.create(user=user, label="test", token=f"plane_api_{uuid4().hex}")
-    client = APIClient()
-    client.credentials(HTTP_X_API_KEY=token.token)
-    return client
-
-
-@pytest.fixture
-def setup(db):
-    admin = UserFactory()
-    workspace = WorkspaceFactory(owner=admin)
-    project = ProjectFactory(workspace=workspace, identifier="PG")
-    other_project = ProjectFactory(workspace=workspace, identifier="OT")
-    users = {"admin": admin, "member": UserFactory(), "guest": UserFactory(), "other_member": UserFactory()}
-    for name, role in (("admin", ADMIN), ("member", MEMBER), ("guest", GUEST), ("other_member", MEMBER)):
-        ProjectMember.objects.create(project=project, workspace=workspace, member=users[name], role=role)
-    ProjectMember.objects.create(project=other_project, workspace=workspace, member=admin, role=ADMIN)
-    base = f"/api/v1/workspaces/{workspace.slug}/projects/{project.id}/pages/"
-    return SimpleNamespace(
-        workspace=workspace,
-        project=project,
-        other_project=other_project,
-        users=users,
-        clients={name: client_for(user) for name, user in users.items()},
-        url=lambda page=None, suffix="": base + (f"{page.id}/" if page else "") + suffix,
-    )
-
-
-def make_page(setup, owner, project=None, **fields):
-    page = Page.objects.create(workspace=setup.workspace, owned_by=owner, **{"name": "Page", **fields})
-    ProjectPage.objects.create(workspace=setup.workspace, project=project or setup.project, page=page)
-    return page
 
 
 @pytest.mark.unit
