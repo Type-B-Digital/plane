@@ -102,6 +102,11 @@ def query_problem(request):
     return None
 
 
+def invalid_query(error):
+    """The 400 for an invalid query. Only the error's message goes out: text written for the caller, no traceback."""
+    return Response({"pql": error.message}, status=status.HTTP_400_BAD_REQUEST)
+
+
 def filter_work_items(request, queryset, workspace_slug, flags=()):
     """Narrows `queryset` by the request's pql and the default scope. Raises PQLError for an invalid query."""
     flags = set(flags)
@@ -196,7 +201,7 @@ class ProjectWorkItemListCreateEndpoint(IssueListCreateAPIEndpoint):
         try:
             work_items = filter_work_items(request, work_items, slug)
         except PQLError as e:
-            return Response({"pql": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+            return invalid_query(e)
         return list_response(self, request, work_items)
 
     @extend_schema(exclude=True)
@@ -223,7 +228,7 @@ class WorkspaceWorkItemListEndpoint(BaseAPIView):
         try:
             work_items = filter_work_items(request, visible_work_items(request.user, slug), slug)
         except PQLError as e:
-            return Response({"pql": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+            return invalid_query(e)
         return list_response(self, request, work_items)
 
 
@@ -295,7 +300,7 @@ class WorkItemCountEndpoint(BaseAPIView):
         try:
             work_items = filter_work_items(request, visible_work_items(request.user, slug), slug)
         except PQLError as e:
-            return Response({"pql": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+            return invalid_query(e)
         return Response(
             {
                 "grouped_by": group_by,
@@ -336,7 +341,7 @@ class ArchivedWorkItemListEndpoint(BaseAPIView):
         try:
             work_items = filter_work_items(request, work_items, slug, flags={ARCHIVED})
         except PQLError as e:
-            return Response({"pql": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+            return invalid_query(e)
         return list_response(self, request, work_items)
 
 

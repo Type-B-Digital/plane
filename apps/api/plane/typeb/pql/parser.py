@@ -34,7 +34,11 @@ COMPARISONS = {"=", "!=", ">", ">=", "<", "<=", "~"}
 
 
 class PQLError(ValueError):
-    """A query that can't be parsed or applied. The message is written for the caller to fix the query."""
+    """A query that can't be parsed or applied. `message` is written for the caller to fix the query."""
+
+    def __init__(self, message):
+        super().__init__(message)
+        self.message = message
 
 
 @dataclass(frozen=True)
