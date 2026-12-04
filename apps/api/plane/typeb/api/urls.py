@@ -3,10 +3,11 @@
 # See the LICENSE file for details.
 
 """Type B additions to the public v1 API, mounted under /api/v1/ next to Plane's own routes: project pages, work item
-page links, work item queries and relations."""
+page links, work item queries, relations and intake triage."""
 
 from django.urls import path
 
+from plane.typeb.api.intake import IntakeStatusEndpoint
 from plane.typeb.api.relations import (
     CustomRelationDetailEndpoint,
     CustomRelationListCreateEndpoint,
@@ -26,6 +27,11 @@ from plane.typeb.api.work_items import (
 )
 
 urlpatterns = [
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/intake-issues/<uuid:issue_id>/status/",
+        IntakeStatusEndpoint.as_view(http_method_names=["patch"]),
+        name="typeb-intake-status",
+    ),
     path(
         "workspaces/<str:slug>/work-items/",
         WorkspaceWorkItemListEndpoint.as_view(http_method_names=["get"]),
