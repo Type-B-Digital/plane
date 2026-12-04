@@ -56,14 +56,15 @@ Everyone runs it on their own machine with their own API key, so Claude acts as 
 
 ## What Claude can do
 
-| Tool                                                                            | Notes                                                                                                                                                                                                                                      |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `workitem`                                                                      | Everything, including PQL filters on lists and counts across the workspace (for example `priority = "urgent" AND assignee = currentUser()`), archiving, labels and assignees. No work item types or epics; this edition doesn't have them. |
-| `cycle`, `module`                                                               | Everything, including PQL on their work item lists.                                                                                                                                                                                        |
-| `page`                                                                          | Project pages: read, create, edit, archive, delete, and link to work items. No workspace pages or collections.                                                                                                                             |
-| `workitem_comment`, `workitem_link`, `workitem_activity`, `workitem_attachment` | Everything.                                                                                                                                                                                                                                |
-| `project`, `state`, `label`, `intake`, `member`                                 | Mostly. Not available: project feature settings and work log summaries, workspace-level states, changing an intake item's status, and changing members or roles.                                                                           |
-| `get_pql_reference`                                                             | The query language reference Claude reads before filtering.                                                                                                                                                                                |
+| Tool                                                                            | Notes                                                                                                                                                                                                                                        |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `workitem`                                                                      | Everything, including PQL filters on lists and counts across the workspace (for example `priority = "urgent" AND assignee = currentUser()`), archiving, labels and assignees. No work item types or epics; this edition doesn't have them.   |
+| `cycle`, `module`                                                               | Everything, including PQL on their work item lists.                                                                                                                                                                                          |
+| `workitem_relation`                                                             | Dependencies (blocking, start and finish before or after) and the built-in relations: relates to, duplicate of, implements. No custom relation types. Two work items can have only one relation, so Claude removes the old one to change it. |
+| `page`                                                                          | Project pages: read, create, edit, archive, delete, and link to work items. No workspace pages or collections.                                                                                                                               |
+| `workitem_comment`, `workitem_link`, `workitem_activity`, `workitem_attachment` | Everything.                                                                                                                                                                                                                                  |
+| `project`, `state`, `label`, `intake`, `member`                                 | Mostly. Not available: project feature settings and work log summaries, workspace-level states, and changing members or roles. Only project and workspace admins can accept, decline or snooze intake requests.                              |
+| `get_pql_reference`                                                             | The query language reference Claude reads before filtering.                                                                                                                                                                                  |
 
 Hidden because this edition doesn't have them:
 
@@ -72,9 +73,9 @@ Hidden because this edition doesn't have them:
 - dashboards and saved views;
 - templates, work logs, work item types and custom properties;
 - page collections, workspace settings and estimates;
-- relations and subscribers.
+- subscribers.
 
-Claude can still find blocking and duplicate work items with PQL (`blockedBy("WEB-5")`), but it can't change relations.
+Claude can also find related work items with PQL, for example `blockedBy("WEB-5")`.
 
 ### Page edits
 

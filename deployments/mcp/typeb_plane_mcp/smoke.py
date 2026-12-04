@@ -4,8 +4,8 @@
 
 """Checks the MCP server against a Plane instance, calling each tool action Claude relies on through the MCP layer.
 
-It reads across the workspace and writes only in the project named by SMOKE_PROJECT_ID: a label, a work item, a page,
-a cycle and a module, each named "MCP smoke test <time>", all deleted again at the end. Run it against staging after
+It reads across the workspace and writes only in the project named by SMOKE_PROJECT_ID: a label, two work items, an
+intake request, a page, a cycle and a module, each named "MCP smoke test <time>", all deleted again at the end. Run it against staging after
 each deploy, with an API key for a project member:
 
     PLANE_BASE_URL=... PLANE_API_KEY=... PLANE_WORKSPACE_SLUG=... SMOKE_PROJECT_ID=... typeb-plane-mcp-smoke
@@ -29,8 +29,12 @@ class Failed(Exception):
     pass
 
 
-# A feature switched off on the smoke test's project (Project settings > Features) is skipped, not failed.
-FEATURE_OFF = "not enabled for this project"
+# Skipped, not failed: a feature switched off on the smoke test's project (Project settings > Features), and intake
+# triage when the API key's user isn't a project admin.
+SKIPPED = {
+    "not enabled for this project": "the feature is switched off on this project",
+    "Only project admins": "only project admins can do this, and the API key's user isn't one",
+}
 
 
 def payload(result):
@@ -64,7 +68,7 @@ class Smoke:
         result = await self.client.call_tool(tool, arguments, raise_on_error=False)
         data = payload(result)
         if result.is_error and "429" in str(data):
-            # Plane allows API_KEY_RATE_LIMIT requests a minute per key (60 by default); a run makes about 75.
+            # Plane allows API_KEY_RATE_LIMIT requests a minute per key (60 by default); a run makes about 90.
             print("wait  rate limited, retrying in a minute")
             await asyncio.sleep(61)
             result = await self.client.call_tool(tool, arguments, raise_on_error=False)
@@ -77,8 +81,9 @@ class Smoke:
         try:
             value = await step()
         except Exception as e:
-            if FEATURE_OFF in str(e):
-                print(f"skip  {name}: the feature is switched off on this project")
+            reason = next((reason for marker, reason in SKIPPED.items() if marker in str(e)), None)
+            if reason:
+                print(f"skip  {name}: {reason}")
                 return None
             self.failed += 1
             print(f"FAIL  {name}: {e}")
@@ -219,6 +224,8 @@ class Smoke:
         )
 
         await self.pages(work_item_id)
+        await self.relations(work_item_id, identifier)
+        await self.intake_triage()
         await self.cycles_and_modules(work_item_id, identifier, me)
         await self.archive(work_item_id, identifier, states)
 
@@ -256,6 +263,92 @@ class Smoke:
                     "page", "detach_from_workitem", workitem_id=work_item_id, workitem_page_id=page_link["id"]
                 ),
             )
+
+    async def relations(self, work_item_id, identifier):
+        other = await self.check(
+            "workitem create a second one", lambda: self.project("workitem", "create", name=f"{self.tag} (related)")
+        )
+        if not other:
+            return
+        other_id = other["id"]
+        self.cleanup.append(
+            ("workitem delete the second", lambda: self.project("workitem", "delete", workitem_id=other_id))
+        )
+
+        async def relation(action, **arguments):
+            return await self.project("workitem_relation", action, workitem_id=work_item_id, **arguments)
+
+        async def listed(kind, key):
+            listing = await relation("list")
+            found = [row["id"] for row in listing[kind][key]]
+            if found != [other_id]:
+                raise Failed(f"expected the second work item under {kind} {key!r}, got {len(found)}")
+
+        async def blocked_by_pql():
+            found = rows(await self.project("workitem", "list", pql=f'blockedBy("{identifier}")'))
+            if [row["id"] for row in found] != [other_id]:
+                raise Failed(f"expected the second work item to be blocked by {identifier}, got {len(found)}")
+
+        dependency = await self.check(
+            "workitem_relation create a dependency",
+            lambda: relation("create", workitem_ids=[other_id], relation_type="blocking"),
+        )
+        if dependency:
+            await self.check("workitem_relation list it", lambda: listed("dependencies", "blocking"))
+            await self.check("workitem list finds it with blockedBy()", blocked_by_pql)
+            await self.check(
+                "workitem_relation delete it",
+                lambda: relation("delete", related_workitem_id=other_id, is_dependency=True),
+            )
+
+        definitions = await self.check(
+            "workitem_relation list_definitions", lambda: self.call("workitem_relation", "list_definitions")
+        )
+        relates_to = next(
+            (row for row in (definitions or {}).get("custom_definitions", []) if row["outward"] == "relates to"), None
+        )
+        if relates_to is None:
+            return
+        custom = await self.check(
+            "workitem_relation create a relates to",
+            lambda: relation(
+                "create",
+                workitem_ids=[other_id],
+                relation_definition_id=relates_to["id"],
+                relation_definition_label="relates to",
+            ),
+        )
+        if custom:
+            await self.check("workitem_relation list it", lambda: listed("custom", "relates to"))
+            await self.check("workitem_relation delete it", lambda: relation("delete", related_workitem_id=other_id))
+
+    async def intake_triage(self):
+        submitted = await self.check(
+            "intake create", lambda: self.project("intake", "create", name=f"{self.tag} (intake request)")
+        )
+        if not submitted:
+            return
+        work_item_id = submitted["issue"]
+        decided = {}
+
+        async def remove():
+            # Deleting a pending intake item deletes its work item too; an accepted one is an ordinary work item.
+            if decided.get("status") == 1:
+                await self.project("workitem", "delete", workitem_id=work_item_id)
+            else:
+                await self.project("intake", "delete", workitem_id=work_item_id)
+
+        self.cleanup.append(("intake request delete", remove))
+
+        async def accept():
+            decided.update(await self.project("intake", "update", workitem_id=work_item_id, status=1))
+            if decided.get("status") != 1:
+                raise Failed(f"expected status 1 (accepted), got {decided.get('status')}")
+            stored = await self.project("intake", "retrieve", workitem_id=work_item_id)
+            if stored.get("status") != 1:
+                raise Failed(f"retrieve shows status {stored.get('status')}, not 1 (accepted)")
+
+        await self.check("intake update accepts it", accept)
 
     async def cycles_and_modules(self, work_item_id, identifier, me):
         async def filtered(tool, **ids):

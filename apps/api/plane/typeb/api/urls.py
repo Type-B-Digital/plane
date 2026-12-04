@@ -2,11 +2,20 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Type B additions to the public v1 API, mounted under /api/v1/ next to Plane's own routes: project pages and work item
-page links."""
+"""Type B additions to the public v1 API, mounted under /api/v1/ next to Plane's own routes: project pages, work item
+page links, work item queries, relations and intake triage."""
 
 from django.urls import path
 
+from plane.typeb.api.intake import IntakeStatusEndpoint
+from plane.typeb.api.relations import (
+    CustomRelationDetailEndpoint,
+    CustomRelationListCreateEndpoint,
+    DependencyDetailEndpoint,
+    DependencyListCreateEndpoint,
+    RelationDefinitionDetailEndpoint,
+    RelationDefinitionListEndpoint,
+)
 from plane.typeb.api.views import PageArchiveEndpoint, PageDetailEndpoint, PageListCreateEndpoint
 from plane.typeb.api.work_item_pages import WorkItemPageLinkDetailEndpoint, WorkItemPageLinkListCreateEndpoint
 from plane.typeb.api.work_items import (
@@ -18,6 +27,11 @@ from plane.typeb.api.work_items import (
 )
 
 urlpatterns = [
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/intake-issues/<uuid:issue_id>/status/",
+        IntakeStatusEndpoint.as_view(http_method_names=["patch"]),
+        name="typeb-intake-status",
+    ),
     path(
         "workspaces/<str:slug>/work-items/",
         WorkspaceWorkItemListEndpoint.as_view(http_method_names=["get"]),
@@ -52,6 +66,38 @@ urlpatterns = [
         "workspaces/<str:slug>/projects/<uuid:project_id>/work-items/<uuid:work_item_id>/pages/<uuid:pk>/",
         WorkItemPageLinkDetailEndpoint.as_view(http_method_names=["get", "delete"]),
         name="typeb-work-item-page-detail",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/work-items/<uuid:work_item_id>/dependencies/",
+        DependencyListCreateEndpoint.as_view(http_method_names=["get", "post"]),
+        name="typeb-work-item-dependencies",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/work-items/<uuid:work_item_id>/dependencies/"
+        "<uuid:related_work_item_id>/",
+        DependencyDetailEndpoint.as_view(http_method_names=["delete"]),
+        name="typeb-work-item-dependency-detail",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/work-items/<uuid:work_item_id>/work-item-relations/",
+        CustomRelationListCreateEndpoint.as_view(http_method_names=["get", "post"]),
+        name="typeb-work-item-relations",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/work-items/<uuid:work_item_id>/work-item-relations/"
+        "<uuid:related_work_item_id>/",
+        CustomRelationDetailEndpoint.as_view(http_method_names=["delete"]),
+        name="typeb-work-item-relation-detail",
+    ),
+    path(
+        "workspaces/<str:slug>/work-item-relation-definitions/",
+        RelationDefinitionListEndpoint.as_view(http_method_names=["get", "post"]),
+        name="typeb-work-item-relation-definitions",
+    ),
+    path(
+        "workspaces/<str:slug>/work-item-relation-definitions/<uuid:definition_id>/",
+        RelationDefinitionDetailEndpoint.as_view(http_method_names=["patch", "delete"]),
+        name="typeb-work-item-relation-definition-detail",
     ),
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/pages/",
