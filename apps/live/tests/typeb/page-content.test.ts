@@ -72,6 +72,26 @@ describe("replacePageContent", () => {
     expect(contentHTML).toContain("New body");
   });
 
+  it("keeps attributes that aren't strings: heading levels, checked tasks, list starts and cell spans", () => {
+    const html =
+      "<h2>Heading two</h2><h3>Heading three</h3>" +
+      '<ul data-type="taskList"><li data-type="taskItem" data-checked="true"><p>Done</p></li>' +
+      '<li data-type="taskItem" data-checked="false"><p>To do</p></li></ul>' +
+      '<ol start="3"><li><p>Third</p></li></ol>' +
+      '<table><tbody><tr><td colspan="2"><p>Wide</p></td></tr></tbody></table>';
+    const doc = docFrom("<p>Old body</p>", "Title");
+
+    replacePageContent(doc, { descriptionHTML: html });
+
+    const { contentHTML } = formatsOf(doc);
+    expect(contentHTML).toMatch(/<h2[^>]*>Heading two<\/h2><h3[^>]*>Heading three<\/h3>/);
+    expect(contentHTML).toMatch(/data-checked="true"[^]*Done[^]*data-checked="false"[^]*To do/);
+    expect(contentHTML).toMatch(/<ol[^>]* start="3"/);
+    expect(contentHTML).toMatch(/<td[^>]* colspan="2"/);
+    // The same as converting the HTML directly: nothing else is lost either.
+    expect(contentHTML).toBe(formatsOf(docFrom(html)).contentHTML);
+  });
+
   it("changes only the title when only a name is given", () => {
     const doc = docFrom("<p>Body</p>", "Old title");
     replacePageContent(doc, { name: "New title" });

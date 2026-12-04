@@ -41,14 +41,33 @@ export type TApplyPageContentChangeParams = {
 // The class openDirectConnection returns; the package's exported `DirectConnection` is a narrower interface.
 type TDirectConnection = Awaited<ReturnType<Hocuspocus["openDirectConnection"]>>;
 
+type TContentNode = Y.XmlElement | Y.XmlText;
+
+// Editor documents hold only elements and text; hooks are a Yjs feature ProseMirror documents don't use.
+const isContentNode = (node: TContentNode | Y.XmlHook): node is TContentNode => !(node instanceof Y.XmlHook);
+
+/**
+ * Copies a node and everything inside it, ready to insert into another document.
+ *
+ * Yjs's own `XmlElement.clone()` keeps only attributes whose value is a string. The editor stores others as numbers,
+ * booleans or arrays (a heading's level, a task's checked state, a list's start number, a table cell's span), so with
+ * it every heading an API write sent became a level 1 heading and every task unchecked.
+ */
+const copyNode = (node: TContentNode): TContentNode => {
+  if (node instanceof Y.XmlText) return node.clone();
+  const copy = new Y.XmlElement(node.nodeName);
+  // Yjs's typings call every attribute value a string. At runtime each value keeps the type the editor stored, and
+  // setAttribute stores it as it is.
+  for (const [key, value] of Object.entries(node.getAttributes())) {
+    if (value !== undefined) copy.setAttribute(key, value);
+  }
+  copy.insert(0, node.toArray().filter(isContentNode).map(copyNode));
+  return copy;
+};
+
 const copyFragment = (from: Y.XmlFragment, to: Y.XmlFragment) => {
   to.delete(0, to.length);
-  // Editor documents hold only elements and text; hooks are a Yjs feature ProseMirror documents don't use.
-  const nodes = from.toArray().filter((node): node is Y.XmlElement | Y.XmlText => !(node instanceof Y.XmlHook));
-  to.insert(
-    0,
-    nodes.map((node) => node.clone())
-  );
+  to.insert(0, from.toArray().filter(isContentNode).map(copyNode));
 };
 
 /**

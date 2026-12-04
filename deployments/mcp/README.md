@@ -76,6 +76,10 @@ Hidden because this edition doesn't have them:
 
 Claude can still find blocking and duplicate work items with PQL (`blockedBy("WEB-5")`), but it can't change relations.
 
+### Page edits
+
+Claude's page edits show up straight away for anyone with the page open. An edit replaces the whole page with Claude's version, though, so anything typed between Claude reading the page and saving its edit is lost. Claude is told to re-read a page just before editing it, but don't ask it to edit a page someone is typing in.
+
 ## Rate limit
 
 Plane allows each API key `API_KEY_RATE_LIMIT` requests a minute, 60 by default. Some Claude requests take several calls, and a long session can hit the limit, which shows up as "429 Too Many Requests". To raise it, set `API_KEY_RATE_LIMIT=300/minute` in the server's `plane.env` (see `deployments/typeb/README.md`).
