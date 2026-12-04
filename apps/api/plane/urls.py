@@ -24,6 +24,8 @@ urlpatterns = [
     path("api/v1/", include("plane.api.urls")),
     # Type B: our additions to the v1 API (see TYPEB_CHANGES.md)
     path("api/v1/", include("plane.typeb.api.urls")),
+    # Type B: the parts of Plane's v2 API we serve (see TYPEB_CHANGES.md)
+    path("api/v2/", include("plane.typeb.api.v2_urls")),
     path("auth/", include("plane.authentication.urls")),
     path("", include("plane.web.urls")),
 ]

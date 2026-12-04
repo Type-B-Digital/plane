@@ -34,10 +34,8 @@ UNAVAILABLE_TOOLS = frozenset(
         "release_label",
         "release_tag",
         "template",
-        "view",
         "work_log",
         "workitem_property",
-        "workitem_relation",
         "workitem_subscriber",
         "workitem_type",
         "workspace",
@@ -62,9 +60,16 @@ have are hidden. Notes on the tools that remain:
 - member: only me, list_workspace and list_project work. Adding or removing project members, changing roles and
   listing roles don't.
 - project: worklog_summary, get_features and update_features aren't available.
-- intake: changing an intake item's status (accept, decline, snooze, mark duplicate) isn't available.
-- Relations between work items (blocking, duplicates) can be found with pql (blockedBy(), blocks(), duplicateOf(),
-  linkedTo()) but not created or removed here.
+- intake update with status (accept, decline, snooze, mark duplicate): project and workspace admins only. Accepting
+  moves the work item into the project's default state.
+- view: read-only, list and retrieve. Views are made and changed in the app, so create, update and delete fail. A
+  view's pql_filters.stripped is its filters as PQL: pass it to workitem list, with the view's project_id for a
+  project view or without one for a workspace view ("" means no filter). If pql_filters is null, pql_filters_error
+  says why.
+- workitem_relation: the six dependency types, plus three built-in relation definitions (relates to, duplicate of,
+  implements / implemented by). create_definition, update_definition and delete_definition aren't available. Two work
+  items can have only one relation: to change it, delete the current one (is_dependency says which kind) first. pql
+  finds related work items too: blockedBy(), blocks(), duplicateOf(), linkedTo().
 
 Work items always belong to a project; ask which if one isn't named.
 """

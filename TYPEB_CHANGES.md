@@ -10,7 +10,7 @@ New code of our own lives in its own files and folders and isn't listed file by 
 | `apps/admin/caddy/Caddyfile`                             | No per-client rate limit on the admin app's files, as in `apps/web/caddy/Caddyfile`                  | 2026-12-04 |
 | `apps/api/migrations_lockfile.txt`                       | Has a `typeb:` line for our app's migrations. `makemigrations` writes it; don't edit it by hand      | 2026-12-04 |
 | `apps/api/plane/bgtasks/page_version_task.py`            | Reads `description_json`, so page versions get saved; upstream's open fix for makeplane/plane#10150  | 2026-12-03 |
-| `apps/api/plane/urls.py`                                 | Mounts our v1 routes: `plane.typeb.api.overrides` before Plane's own, so they win; `.urls` after     | 2026-12-03 |
+| `apps/api/plane/urls.py`                                 | Mounts our v1 routes (`overrides` before Plane's own, so they win; `urls` after) and our v2 routes   | 2026-12-03 |
 | `apps/live/src/services/page/handler.ts`                 | A document opened for an API page write loads from the content the API sent                          | 2026-12-03 |
 | `apps/live/src/controllers/index.ts`                     | Registers our page-write route                                                                       | 2026-12-03 |
 | `apps/proxy/Caddyfile.ce`                                | Answers `/live/typeb/*` with 404, so the page-write route is only reachable inside the network       | 2026-12-03 |
