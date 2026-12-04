@@ -7,6 +7,7 @@
 Under /api/v1/workspaces/<slug>/:
 
 - GET projects/<id>/work-items/?pql=...                      a project's work items; without pql, Plane's own list runs
+- GET projects/<id>/cycles/<id>/cycle-issues/?pql=..., and the same for modules/<id>/module-issues/
 - GET work-items/?pql=...                                    across every project the user can see
 - GET work-items/count/?pql=...&group_by=...&sub_group_by=...
 - GET projects/<id>/archived-work-items/?pql=...
@@ -49,12 +50,15 @@ from rest_framework.response import Response
 # Module imports
 from plane.api.serializers import IssueSerializer
 from plane.api.views.base import BaseAPIView
+from plane.api.views.cycle import CycleIssueListCreateAPIEndpoint
 from plane.api.views.issue import IssueListCreateAPIEndpoint, is_restricted_guest, visible_issue_q
+from plane.api.views.module import ModuleIssueListCreateAPIEndpoint
 from plane.app.permissions import ProjectEntityPermission, WorkspaceUserPermission
 from plane.app.serializers import IssueSerializer as AppIssueSerializer
 from plane.bgtasks.issue_activities_task import issue_activity
-from plane.db.models import CycleIssue, FileAsset, Issue, IssueLink
+from plane.db.models import CycleIssue, FileAsset, Issue, IssueLink, ModuleIssue
 from plane.typeb.pql import ARCHIVED, PQLError, build_filter, default_scope
+from plane.typeb.pql.filters import linked
 from plane.utils.host import base_host
 from plane.utils.order_queryset import ISSUE_ORDER_BY_ALLOWLIST, sanitize_order_by
 
@@ -184,29 +188,58 @@ def list_response(view, request, work_items):
     )
 
 
-class ProjectWorkItemListCreateEndpoint(IssueListCreateAPIEndpoint):
-    """Plane's v1 work item list and create, plus pql on the list. A list without pql runs Plane's own code."""
+def project_list_response(view, request, slug, project_id, within=Q()):
+    """A project's work items (narrowed by `within`, such as one cycle's) filtered by the request's pql."""
+    if problem := query_problem(request):
+        return problem
+    work_items = Issue.objects.filter(workspace__slug=slug, project_id=project_id, project__archived_at__isnull=True)
+    if is_restricted_guest(request.user.id, project_id, slug):
+        work_items = work_items.filter(created_by=request.user)
+    try:
+        work_items = filter_work_items(request, work_items.filter(within), slug)
+    except PQLError as e:
+        return invalid_query(e)
+    return list_response(view, request, work_items)
 
-    @extend_schema(exclude=True)  # Plane's own view documents this path.
+
+# The overrides below replace Plane's views on the routes in overrides.py. Each runs Plane's own code unless the
+# request has pql, which Plane's views would otherwise ignore or refuse. Plane's views document these paths.
+
+
+class ProjectWorkItemListCreateEndpoint(IssueListCreateAPIEndpoint):
+    @extend_schema(exclude=True)
     def get(self, request, slug, project_id):
         if not request.GET.get("pql"):
             return super().get(request, slug, project_id)
-        if problem := query_problem(request):
-            return problem
-        work_items = Issue.objects.filter(
-            workspace__slug=slug, project_id=project_id, project__archived_at__isnull=True
-        )
-        if is_restricted_guest(request.user.id, project_id, slug):
-            work_items = work_items.filter(created_by=request.user)
-        try:
-            work_items = filter_work_items(request, work_items, slug)
-        except PQLError as e:
-            return invalid_query(e)
-        return list_response(self, request, work_items)
+        return project_list_response(self, request, slug, project_id)
 
     @extend_schema(exclude=True)
     def post(self, request, slug, project_id):
         return super().post(request, slug, project_id)
+
+
+class CycleWorkItemListCreateEndpoint(CycleIssueListCreateAPIEndpoint):
+    @extend_schema(exclude=True)
+    def get(self, request, slug, project_id, cycle_id):
+        if not request.GET.get("pql"):
+            return super().get(request, slug, project_id, cycle_id)
+        return project_list_response(self, request, slug, project_id, linked(CycleIssue, cycle_id=cycle_id))
+
+    @extend_schema(exclude=True)
+    def post(self, request, slug, project_id, cycle_id):
+        return super().post(request, slug, project_id, cycle_id)
+
+
+class ModuleWorkItemListCreateEndpoint(ModuleIssueListCreateAPIEndpoint):
+    @extend_schema(exclude=True)
+    def get(self, request, slug, project_id, module_id):
+        if not request.GET.get("pql"):
+            return super().get(request, slug, project_id, module_id)
+        return project_list_response(self, request, slug, project_id, linked(ModuleIssue, module_id=module_id))
+
+    @extend_schema(exclude=True)
+    def post(self, request, slug, project_id, module_id):
+        return super().post(request, slug, project_id, module_id)
 
 
 class WorkspaceWorkItemListEndpoint(BaseAPIView):

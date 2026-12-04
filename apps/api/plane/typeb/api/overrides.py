@@ -10,13 +10,27 @@ own and falls back to it for anything it doesn't add.
 
 from django.urls import path
 
-from plane.typeb.api.work_items import ProjectWorkItemListCreateEndpoint
+from plane.typeb.api.work_items import (
+    CycleWorkItemListCreateEndpoint,
+    ModuleWorkItemListCreateEndpoint,
+    ProjectWorkItemListCreateEndpoint,
+)
 
+# Plane's work item lists, plus pql filtering. Plane's own list refuses pql; its cycle and module lists ignore it.
 urlpatterns = [
-    # Plane's list, plus pql filtering.
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/work-items/",
         ProjectWorkItemListCreateEndpoint.as_view(http_method_names=["get", "post"]),
         name="typeb-project-work-items",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/cycles/<uuid:cycle_id>/cycle-issues/",
+        CycleWorkItemListCreateEndpoint.as_view(http_method_names=["get", "post"]),
+        name="typeb-cycle-work-items",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/modules/<uuid:module_id>/module-issues/",
+        ModuleWorkItemListCreateEndpoint.as_view(http_method_names=["get", "post"]),
+        name="typeb-module-work-items",
     ),
 ]

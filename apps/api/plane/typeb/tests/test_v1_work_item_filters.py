@@ -294,6 +294,29 @@ class TestProjectList:
 
 @pytest.mark.unit
 @pytest.mark.django_db
+class TestCycleAndModuleLists:
+    """Plane's own cycle and module lists ignore pql; ours apply it to the cycle's or module's work items."""
+
+    def test_filters_a_cycles_and_a_modules_work_items(self, setup, board):
+        high = item(setup, board, "In both, high", priority="high")
+        low = item(setup, board, "In both, low", priority="low")
+        item(setup, board, "Outside, high", priority="high")
+        for work_item in (high, low):
+            link(CycleIssue, work_item, cycle=board.cycles["active"])
+            link(ModuleIssue, work_item, module=board.module)
+        lists = (
+            url(setup, f"cycles/{board.cycles['active'].id}/cycle-issues/"),
+            url(setup, f"modules/{board.module.id}/module-issues/"),
+        )
+
+        for path in lists:
+            assert names(setup.clients["admin"].get(path)) == ["In both, high", "In both, low"], path
+            assert names(query(setup, 'priority = "high"', path=path)) == ["In both, high"], path
+            assert query(setup, "priority = high", path=path).status_code == 400, path
+
+
+@pytest.mark.unit
+@pytest.mark.django_db
 class TestWorkspaceList:
     def test_lists_work_items_in_projects_the_user_is_in(self, setup, board):
         item(setup, board, "Here")

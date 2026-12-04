@@ -1,0 +1,23 @@
+[project]
+name = "typeb-plane-mcp"
+version = "0.1.0"
+description = "Plane's MCP server set up for Type B's Plane: the official server without the tools this edition can't serve"
+requires-python = ">=3.11"
+license = { text = "AGPL-3.0-only" }
+# Pinned: the wrapper hides tools by name and relies on this version's server factory.
+dependencies = ["plane-mcp-server==0.3.7"]
+
+[project.scripts]
+typeb-plane-mcp = "typeb_plane_mcp.server:main"
+typeb-plane-mcp-smoke = "typeb_plane_mcp.smoke:main"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["typeb_plane_mcp"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
