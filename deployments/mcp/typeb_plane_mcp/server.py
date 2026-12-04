@@ -55,6 +55,9 @@ have are hidden. Notes on the tools that remain:
   work item types or epics, so type_id and isEpic() match nothing.
 - page: project pages only, so always pass project_id; set_collection isn't available. Attaching pages to work items
   works.
+- page update replaces the whole body with the description_html you send, and people with the page open see it at
+  once. Retrieve the page right before updating it and send back all of it, changed where needed. Anything typed in
+  between is lost, so don't hold a copy across other work, and say so if the user is editing the page right now.
 - state: pass project_id; there are no workspace-level states.
 - member: only me, list_workspace and list_project work. Adding or removing project members, changing roles and
   listing roles don't.
