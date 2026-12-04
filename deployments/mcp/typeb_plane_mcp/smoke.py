@@ -126,6 +126,7 @@ class Smoke:
         states = rows(await self.check("state list", lambda: self.project("state", "list")) or [])
         for action in ("label", "cycle", "module", "intake", "page"):
             await self.check(f"{action} list", lambda action=action: self.project(action, "list"))
+        await self.views()
         await self.check("get_pql_reference", lambda: self.call("get_pql_reference", detail="brief"))
 
         await self.check("workitem list", lambda: self.project("workitem", "list"))
@@ -149,6 +150,29 @@ class Smoke:
         if not (me and project):
             return
         await self.writes(me, project, states)
+
+    async def views(self):
+        project_views = await self.check("view list for the project", lambda: self.project("view", "list"))
+        await self.check("view list for the workspace", lambda: self.call("view", "list"))
+
+        async def first_view():
+            found = await self.project("view", "retrieve", view_id=project_views[0]["id"])
+            if "pql_filters" not in found:
+                raise Failed("the view has no pql_filters")
+
+        if project_views:
+            await self.check("view retrieve has its filters as pql", first_view)
+
+        async def refused():
+            try:
+                await self.project("view", "create", name=self.tag)
+            except Failed as error:
+                if "read-only" in str(error):
+                    return
+                raise
+            raise Failed("creating a view should be refused: views are read-only here")
+
+        await self.check("view create is refused", refused)
 
     async def writes(self, me, project, states):
         label = await self.check("label create", lambda: self.project("label", "create", name=self.tag))

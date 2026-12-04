@@ -34,7 +34,6 @@ UNAVAILABLE_TOOLS = frozenset(
         "release_label",
         "release_tag",
         "template",
-        "view",
         "work_log",
         "workitem_property",
         "workitem_subscriber",
@@ -63,6 +62,10 @@ have are hidden. Notes on the tools that remain:
 - project: worklog_summary, get_features and update_features aren't available.
 - intake update with status (accept, decline, snooze, mark duplicate): project and workspace admins only. Accepting
   moves the work item into the project's default state.
+- view: read-only, list and retrieve. Views are made and changed in the app, so create, update and delete fail. A
+  view's pql_filters.stripped is its filters as PQL: pass it to workitem list, with the view's project_id for a
+  project view or without one for a workspace view ("" means no filter). If pql_filters is null, pql_filters_error
+  says why.
 - workitem_relation: the six dependency types, plus three built-in relation definitions (relates to, duplicate of,
   implements / implemented by). create_definition, update_definition and delete_definition aren't available. Two work
   items can have only one relation: to change it, delete the current one (is_dependency says which kind) first. pql
