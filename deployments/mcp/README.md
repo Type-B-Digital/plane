@@ -1,0 +1,107 @@
+# Claude in Plane (MCP)
+
+Claude reads and changes our Plane through Plane's official MCP server, [`plane-mcp-server`](https://github.com/makeplane/plane-mcp-server) 0.3.7. This folder runs that server unchanged except for two things:
+
+- It hides the tools for paid-edition features our Plane doesn't have, so Claude never tries them.
+- It replaces the server's instructions with notes on what works here.
+
+Everyone runs it on their own machine with their own API key, so Claude acts as them, with their permissions.
+
+## Set up
+
+1. **Install uv**, which fetches and runs the server: `brew install uv`, or see [uv's install guide](https://docs.astral.sh/uv/getting-started/installation/).
+2. **Create an API key** in Plane: profile settings → **API tokens** (`<your Plane URL>/settings/profile/api-tokens/`). Treat it like a password. Anyone holding it can act as you in Plane.
+3. **Add the server to Claude.** You need three values:
+   - **`PLANE_BASE_URL`:** our Plane's address, without `/api`.
+   - **`PLANE_WORKSPACE_SLUG`:** the workspace part of Plane's URLs, as in `<your Plane URL>/<slug>/projects/`.
+   - **`PLANE_API_KEY`:** your key.
+
+   **Claude Code**, in a terminal:
+
+   ```bash
+   claude mcp add plane --scope user \
+     -e PLANE_BASE_URL=<your Plane URL> \
+     -e PLANE_WORKSPACE_SLUG=<workspace slug> \
+     -e PLANE_API_KEY=<your API key> \
+     -- uvx --from "git+https://github.com/Type-B-Digital/plane@typeb/main#subdirectory=deployments/mcp" typeb-plane-mcp
+   ```
+
+   **Claude Desktop**: Settings → Developer → Edit Config. Add this to `claude_desktop_config.json`, then restart Claude:
+
+   ```json
+   {
+     "mcpServers": {
+       "plane": {
+         "command": "uvx",
+         "args": [
+           "--from",
+           "git+https://github.com/Type-B-Digital/plane@typeb/main#subdirectory=deployments/mcp",
+           "typeb-plane-mcp"
+         ],
+         "env": {
+           "PLANE_BASE_URL": "<your Plane URL>",
+           "PLANE_WORKSPACE_SLUG": "<workspace slug>",
+           "PLANE_API_KEY": "<your API key>"
+         }
+       }
+     }
+   }
+   ```
+
+   If Claude Desktop says it can't find `uvx`, replace `"uvx"` with the full path that `which uvx` prints.
+
+4. **Try it:** ask Claude "What are my open work items in Plane?". The first start takes a minute while uv downloads the server.
+
+`PLANE_BASE_URL` is required. Without it, the server would send your key to Plane's cloud. uv keeps the version it first downloaded. To pick up later changes to this folder, run `uv cache clean` and restart Claude.
+
+## What Claude can do
+
+| Tool                                                                            | Notes                                                                                                                                                                                                                                      |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `workitem`                                                                      | Everything, including PQL filters on lists and counts across the workspace (for example `priority = "urgent" AND assignee = currentUser()`), archiving, labels and assignees. No work item types or epics; this edition doesn't have them. |
+| `cycle`, `module`                                                               | Everything, including PQL on their work item lists.                                                                                                                                                                                        |
+| `page`                                                                          | Project pages: read, create, edit, archive, delete, and link to work items. No workspace pages or collections.                                                                                                                             |
+| `workitem_comment`, `workitem_link`, `workitem_activity`, `workitem_attachment` | Everything.                                                                                                                                                                                                                                |
+| `project`, `state`, `label`, `intake`, `member`                                 | Mostly. Not available: project feature settings and work log summaries, workspace-level states, changing an intake item's status, and changing members or roles.                                                                           |
+| `get_pql_reference`                                                             | The query language reference Claude reads before filtering.                                                                                                                                                                                |
+
+Hidden because this edition doesn't have them:
+
+- customers and customer requests;
+- initiatives, milestones and releases;
+- dashboards and saved views;
+- templates, work logs, work item types and custom properties;
+- page collections, workspace settings and estimates;
+- relations and subscribers.
+
+Claude can still find blocking and duplicate work items with PQL (`blockedBy("WEB-5")`), but it can't change relations.
+
+## Rate limit
+
+Plane allows each API key `API_KEY_RATE_LIMIT` requests a minute, 60 by default. Some Claude requests take several calls, and a long session can hit the limit, which shows up as "429 Too Many Requests". To raise it, set `API_KEY_RATE_LIMIT=300/minute` in the server's `plane.env` (see `deployments/typeb/README.md`).
+
+## Check a deploy
+
+`typeb-plane-mcp-smoke` runs about 60 checks through the MCP server, covering every tool action above that Claude uses day to day.
+
+- **Reads** span the workspace.
+- **Writes** happen in one project you choose. It creates a label, a work item, a page, a cycle and a module named "MCP smoke test <time>", and deletes them again.
+- **Which project:** use a scratch project with cycles and modules switched on (project settings → Features), and an API key of one of its members.
+- **Rate limit:** at the default limit, it waits a minute when it gets there.
+
+Run it against staging after each deploy, and before changing the server version below:
+
+```bash
+PLANE_BASE_URL=<staging URL> PLANE_WORKSPACE_SLUG=<slug> PLANE_API_KEY=<key> SMOKE_PROJECT_ID=<project id> \
+  uvx --from "git+https://github.com/Type-B-Digital/plane@typeb/main#subdirectory=deployments/mcp" typeb-plane-mcp-smoke
+```
+
+## Maintaining it
+
+- `typeb_plane_mcp/server.py` holds the hidden tools and Claude's instructions.
+- The server version is pinned in `pyproject.toml`. Before raising it:
+  - check that the hidden tool names still exist;
+  - run the smoke test against staging.
+- The tool list was checked against our v1 API routes: each tool's SDK calls were resolved against the routes the API serves.
+- When we add an API feature, take its tool out of `UNAVAILABLE_TOOLS` and add a check to `typeb_plane_mcp/smoke.py`.
+- The server logs each tool call. Our wrapper leaves out arguments and results; set `LOG_PAYLOADS=true` in the server's environment to include them while debugging.

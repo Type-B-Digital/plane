@@ -2,7 +2,7 @@
 
 This is Type B's fork of [makeplane/plane](https://github.com/makeplane/plane), and Type B has modified it. This file lists every upstream file we change, so upstream merges know where to look. It also serves as the AGPL notice that the work was modified.
 
-New code of our own lives in its own files and folders and isn't listed file by file: the `plane.typeb` Django app in `apps/api/plane/typeb/`, `apps/live/src/typeb/` and its tests in `apps/live/tests/typeb/`, `deployments/r2/`, `deployments/typeb/`, `.github/typeb/`, and the `.github/workflows/typeb-*.yml` workflows.
+New code of our own lives in its own files and folders and isn't listed file by file: the `plane.typeb` Django app in `apps/api/plane/typeb/`, `apps/live/src/typeb/` and its tests in `apps/live/tests/typeb/`, `deployments/mcp/`, `deployments/r2/`, `deployments/typeb/`, `.github/typeb/`, and the `.github/workflows/typeb-*.yml` workflows.
 
 | Upstream file                                            | What we changed                                                                                      | Since      |
 | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------- |

@@ -1,0 +1,92 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
+"""Runs Plane's official MCP server over stdio, without the tools Type B's Plane can't serve.
+
+The server is plane-mcp-server's own, unchanged. Tools for paid-edition features this instance doesn't have are
+hidden, so Claude never tries them, and the server's instructions are replaced with notes on what works here.
+"""
+
+import os
+import sys
+
+# The server logs every tool call's arguments and results by default, and MCP clients keep server logs on disk. Keep
+# work item content out of them unless someone turns it on to debug. Read when plane_mcp.server is imported.
+os.environ.setdefault("LOG_PAYLOADS", "false")
+
+from plane_mcp.server import get_stdio_mcp  # noqa: E402
+
+# Tools whose endpoints this instance doesn't have (checked against its v1 API routes). Hidden tools can't be called.
+UNAVAILABLE_TOOLS = frozenset(
+    {
+        "collection",
+        "customer",
+        "customer_property",
+        "customer_request",
+        "dashboard",
+        "initiative",
+        "milestone",
+        # Plane's v1 estimate routes exist but aren't mounted, and they'd let members change what the app keeps
+        # for admins.
+        "project_estimate",
+        "release",
+        "release_label",
+        "release_tag",
+        "template",
+        "view",
+        "work_log",
+        "workitem_property",
+        "workitem_relation",
+        "workitem_subscriber",
+        "workitem_type",
+        "workspace",
+    }
+)
+
+INSTRUCTIONS = """
+## This Plane instance
+
+Type B's Plane: Plane's Community Edition with some paid-edition API features added. Tools for features it doesn't
+have are hidden. Notes on the tools that remain:
+
+- pql works on workitem list, list_archived and count, and on cycle and module list_workitems; call
+  get_pql_reference first. Milestones, teamspaces and custom properties (cf[...]) can't be used in pql. There are no
+  work item types or epics, so type_id and isEpic() match nothing.
+- page: project pages only, so always pass project_id; set_collection isn't available. Attaching pages to work items
+  works.
+- state: pass project_id; there are no workspace-level states.
+- member: only me, list_workspace and list_project work. Adding or removing project members, changing roles and
+  listing roles don't.
+- project: worklog_summary, get_features and update_features aren't available.
+- intake: changing an intake item's status (accept, decline, snooze, mark duplicate) isn't available.
+- Relations between work items (blocking, duplicates) can be found with pql (blockedBy(), blocks(), duplicateOf(),
+  linkedTo()) but not created or removed here.
+
+Work items always belong to a project; ask which if one isn't named.
+"""
+
+REQUIRED_SETTINGS = ("PLANE_BASE_URL", "PLANE_API_KEY", "PLANE_WORKSPACE_SLUG")
+
+
+def build_server():
+    server = get_stdio_mcp()
+    server.instructions = INSTRUCTIONS
+    server.disable(names=set(UNAVAILABLE_TOOLS))
+    return server
+
+
+def check_settings():
+    missing = [name for name in REQUIRED_SETTINGS if not os.getenv(name)]
+    if missing:
+        # PLANE_BASE_URL is required too: the server would otherwise send the API key to Plane's cloud.
+        sys.exit(f"Set {', '.join(missing)}. See deployments/mcp/README.md in Type-B-Digital/plane.")
+
+
+def main():
+    check_settings()
+    build_server().run()
+
+
+if __name__ == "__main__":
+    main()
