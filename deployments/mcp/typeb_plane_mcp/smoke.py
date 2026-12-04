@@ -64,7 +64,7 @@ class Smoke:
         result = await self.client.call_tool(tool, arguments, raise_on_error=False)
         data = payload(result)
         if result.is_error and "429" in str(data):
-            # Plane allows API_KEY_RATE_LIMIT requests a minute per key (60 by default); a run makes about 70.
+            # Plane allows API_KEY_RATE_LIMIT requests a minute per key (60 by default); a run makes about 75.
             print("wait  rate limited, retrying in a minute")
             await asyncio.sleep(61)
             result = await self.client.call_tool(tool, arguments, raise_on_error=False)
@@ -89,6 +89,21 @@ class Smoke:
 
     async def project(self, tool, action, **arguments):
         return await self.call(tool, action, project_id=self.project_id, **arguments)
+
+    async def finds_only(self, tool, action, work_item_id, identifier, **arguments):
+        """pql for the work item lists just it, and pql for a work item that doesn't exist lists nothing.
+
+        The second query is what shows pql was applied: a server that ignores pql returns the whole list, and in a
+        new cycle, module or project that can be just this work item.
+        """
+        found = rows(await self.project(tool, action, pql=f'id = "{identifier}"', **arguments))
+        if [row["id"] for row in found] != [work_item_id]:
+            raise Failed(f"expected only {identifier}, got {len(found)} work items")
+        # Work item numbers start at 1, so number 0 never exists.
+        missing = f"{identifier.rpartition('-')[0]}-0"
+        found = rows(await self.project(tool, action, pql=f'id = "{missing}"', **arguments))
+        if found:
+            raise Failed(f'pql id = "{missing}" listed {len(found)} work items, so pql was ignored')
 
     async def run(self):
         async def listing():
@@ -147,17 +162,15 @@ class Smoke:
         self.cleanup.append(("workitem delete", lambda: self.project("workitem", "delete", workitem_id=work_item_id)))
         identifier = f"{project['identifier']}-{work_item['sequence_id']}"
 
-        async def find_by_pql():
-            found = rows(await self.project("workitem", "list", pql=f'id = "{identifier}"'))
-            if [row["id"] for row in found] != [work_item_id]:
-                raise Failed(f"expected only {identifier}, got {len(found)} work items")
-
         await self.check("workitem retrieve", lambda: self.project("workitem", "retrieve", workitem_id=work_item_id))
         await self.check(
             "workitem retrieve_by_identifier",
             lambda: self.call("workitem", "retrieve_by_identifier", workitem_identifier=identifier),
         )
-        await self.check("workitem list finds it by pql", find_by_pql)
+        await self.check(
+            "workitem list finds it by pql",
+            lambda: self.finds_only("workitem", "list", work_item_id, identifier),
+        )
         await self.check(
             "workitem update",
             lambda: self.project("workitem", "update", workitem_id=work_item_id, priority="high"),
@@ -246,9 +259,7 @@ class Smoke:
 
     async def cycles_and_modules(self, work_item_id, identifier, me):
         async def filtered(tool, **ids):
-            found = rows(await self.project(tool, "list_workitems", pql=f'id = "{identifier}"', **ids))
-            if [row["id"] for row in found] != [work_item_id]:
-                raise Failed(f"expected only {identifier}, got {len(found)} work items")
+            await self.finds_only(tool, "list_workitems", work_item_id, identifier, **ids)
 
         today = date.today()
         cycle = await self.check(
@@ -296,13 +307,11 @@ class Smoke:
             await self.project("workitem", "archive", workitem_id=work_item_id)
             return True
 
-        async def find_archived():
-            found = rows(await self.project("workitem", "list_archived", pql=f'id = "{identifier}"'))
-            if [row["id"] for row in found] != [work_item_id]:
-                raise Failed("the archived work item isn't in list_archived")
-
         if await self.check("workitem archive", complete_and_archive):
-            await self.check("workitem list_archived finds it by pql", find_archived)
+            await self.check(
+                "workitem list_archived finds it by pql",
+                lambda: self.finds_only("workitem", "list_archived", work_item_id, identifier),
+            )
             await self.check(
                 "workitem unarchive",
                 lambda: self.project("workitem", "archive", workitem_id=work_item_id, archive=False),
