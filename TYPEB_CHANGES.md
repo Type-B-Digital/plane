@@ -6,6 +6,8 @@ New code of our own lives in its own files and folders and isn't listed file by 
 
 | Upstream file                                            | What we changed                                                                                      | Since      |
 | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------- |
+| `apps/web/caddy/Caddyfile`                               | No per-client rate limit on the app's files: a page load needs ~350, upstream allowed 300 a minute   | 2026-12-04 |
+| `apps/admin/caddy/Caddyfile`                             | No per-client rate limit on the admin app's files, as in `apps/web/caddy/Caddyfile`                  | 2026-12-04 |
 | `apps/api/migrations_lockfile.txt`                       | Has a `typeb:` line for our app's migrations. `makemigrations` writes it; don't edit it by hand      | 2026-12-04 |
 | `apps/api/plane/bgtasks/page_version_task.py`            | Reads `description_json`, so page versions get saved; upstream's open fix for makeplane/plane#10150  | 2026-12-03 |
 | `apps/api/plane/urls.py`                                 | Mounts our v1 routes: `plane.typeb.api.overrides` before Plane's own, so they win; `.urls` after     | 2026-12-03 |
