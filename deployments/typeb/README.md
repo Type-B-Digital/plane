@@ -68,6 +68,16 @@ docker compose -f docker-compose.yaml -f docker-compose.typeb.yml --env-file pla
 
 **Staging** runs `TYPEB_RELEASE=main` with its own database and R2 bucket. After each `typeb/main` build, run `pull` and `up -d` again. **Production** pins a release such as `v1.5.1-1`. To roll back, set the previous release and run the same two commands. Migrations don't roll back, so if the newer release added any, restore the database backup taken before the upgrade.
 
+### Changing SECRET_KEY
+
+Plane encrypts its stored secrets, such as the SMTP password and OAuth client secrets, with a key derived from `SECRET_KEY`. After changing the key, move them to it rather than retyping them. With the old key in the shell's `OLD_SECRET_KEY`:
+
+```bash
+docker compose -f docker-compose.yaml -f docker-compose.typeb.yml --env-file plane.env run --rm -e OLD_SECRET_KEY api python manage.py typeb_reencrypt_secrets
+```
+
+It never prints the values, `--dry-run` only reports, and running it again changes nothing. A secret that reads with neither key is left alone and reported, so it can be entered again in the admin app. Changing the key also signs everyone out. The 1.3 installer shipped a published default `SECRET_KEY`; an install still using it should change it.
+
 ### Pages in the API
 
 Our v1 API reads and writes project pages at `/api/v1/workspaces/<slug>/projects/<project id>/pages/`, the paths Plane's MCP server and SDK use. It also links pages to work items at `.../work-items/<work item id>/pages/`. These links exist only in the API so far: the web app doesn't show them. Changing a page's content or title goes through the live server, so open editors receive the change instead of saving over it. That needs two settings:
