@@ -3,11 +3,12 @@
 # See the LICENSE file for details.
 
 """Type B additions to the public v1 API, mounted under /api/v1/ next to Plane's own routes: project pages, work item
-page links, work item queries, relations and intake triage."""
+page links, work item queries, relations, intake triage and roles."""
 
 from django.urls import path
 
 from plane.typeb.api.intake import IntakeStatusEndpoint
+from plane.typeb.api.roles import RoleDetailEndpoint, RoleListEndpoint
 from plane.typeb.api.relations import (
     CustomRelationDetailEndpoint,
     CustomRelationListCreateEndpoint,
@@ -88,6 +89,16 @@ urlpatterns = [
         "<uuid:related_work_item_id>/",
         CustomRelationDetailEndpoint.as_view(http_method_names=["delete"]),
         name="typeb-work-item-relation-detail",
+    ),
+    path(
+        "workspaces/<str:slug>/roles/",
+        RoleListEndpoint.as_view(http_method_names=["get"]),
+        name="typeb-roles",
+    ),
+    path(
+        "workspaces/<str:slug>/roles/<uuid:role_id>/",
+        RoleDetailEndpoint.as_view(http_method_names=["get"]),
+        name="typeb-role-detail",
     ),
     path(
         "workspaces/<str:slug>/work-item-relation-definitions/",

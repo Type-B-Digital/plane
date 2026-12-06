@@ -57,8 +57,8 @@ have are hidden. Notes on the tools that remain:
   once. Retrieve the page right before updating it and send back all of it, changed where needed. Anything typed in
   between is lost, so don't hold a copy across other work, and say so if the user is editing the page right now.
 - state: pass project_id; there are no workspace-level states.
-- member: only me, list_workspace and list_project work. Adding or removing project members, changing roles and
-  listing roles don't.
+- member: me, list_workspace, list_project, list_roles and retrieve_role work. Roles are Admin, Member and Guest, in
+  both the workspace and project namespaces. Adding or removing project members and changing roles happen in the app.
 - project: worklog_summary, get_features and update_features aren't available.
 - intake update with status (accept, decline, snooze, mark duplicate): project and workspace admins only. Accepting
   moves the work item into the project's default state.
