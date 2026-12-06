@@ -23,7 +23,7 @@ These need a repo admin.
 
 ## Images and tags
 
-`.github/workflows/typeb-images.yml` builds six images under `ghcr.io/type-b-digital/`: `plane-frontend`, `plane-space`, `plane-admin`, `plane-live`, `plane-backend` and `plane-proxy`. They're the same images as makeplane's, built from our code. Only `linux/amd64` is built.
+`.github/workflows/typeb-images.yml` builds seven images under `ghcr.io/type-b-digital/`: `plane-frontend`, `plane-space`, `plane-admin`, `plane-live`, `plane-backend` and `plane-proxy`, the same images as makeplane's built from our code, and `plane-mcp`, the team's MCP server for Claude (`deployments/mcp/`). Only `linux/amd64` is built.
 
 | Built from                                                           | Tags                                                                                  |
 | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
@@ -82,6 +82,14 @@ Without them, reading pages and changing their other fields still works. So does
 Work item lists take a `pql` parameter in Plane's query language, as the MCP server sends it: a project's list, a cycle's and a module's lists, the workspace-wide list at `.../work-items/`, the count at `.../work-items/count/` and the archived list at `.../projects/<project id>/archived-work-items/`. The API also archives and restores work items. None of this needs settings. Fields for features this edition doesn't have (milestones, teamspaces, custom properties) return 400 with a message saying so.
 
 To connect Claude, see `deployments/mcp/README.md`. That guide also covers raising `API_KEY_RATE_LIMIT`, which Claude can hit at the default 60 requests a minute.
+
+### The shared MCP server
+
+The override runs `mcp`, the team's MCP server for Claude, and the proxy sends `<WEB_URL>/mcp` to it. Claude Code connects there with each person's own API key; see `deployments/mcp/README.md`. It reaches the API inside the Compose network (`http://api:8000`) and needs one setting:
+
+- **`MCP_WORKSPACE_SLUG`** in `plane.env`: the workspace part of Plane's URLs. Requests that don't name a workspace get this one, so people only configure their key.
+
+It checks every request's key with the API, so each Claude request costs about twice as many API calls. Raise `API_KEY_RATE_LIMIT` as that guide says.
 
 ## Upstream releases
 

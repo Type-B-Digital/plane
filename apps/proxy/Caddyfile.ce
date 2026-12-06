@@ -15,6 +15,10 @@
 
 	reverse_proxy /api/* api:8000
 
+	# Type B: the team's shared MCP server (see TYPEB_CHANGES.md)
+	reverse_proxy /mcp mcp:8211
+	reverse_proxy /mcp/* mcp:8211
+
 	reverse_proxy /auth/* api:8000
 
 	reverse_proxy /static/* api:8000

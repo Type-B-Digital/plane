@@ -5,10 +5,13 @@
 """Checks the MCP server against a Plane instance, calling each tool action Claude relies on through the MCP layer.
 
 It reads across the workspace and writes only in the project named by SMOKE_PROJECT_ID: a label, two work items, an
-intake request, a page, a cycle and a module, each named "MCP smoke test <time>", all deleted again at the end. Run it against staging after
-each deploy, with an API key for a project member:
+intake request, a page, a cycle and a module, each named "MCP smoke test <time>", all deleted again at the end. Run it
+against staging after each deploy, with an API key for a project member:
 
     PLANE_BASE_URL=... PLANE_API_KEY=... PLANE_WORKSPACE_SLUG=... SMOKE_PROJECT_ID=... typeb-plane-mcp-smoke
+
+By default it runs the server in-process, as the stdio set-up does. With SMOKE_MCP_URL, such as
+https://plane.example.com/mcp, it checks the team's shared server instead, sending only the API key, like Claude Code.
 
 It prints one line per check and exits non-zero if any failed.
 """
@@ -21,6 +24,7 @@ import time
 from datetime import date, timedelta
 
 from fastmcp import Client
+from fastmcp.client.transports import StreamableHttpTransport
 
 from typeb_plane_mcp.server import UNAVAILABLE_TOOLS, build_server, check_settings
 
@@ -444,8 +448,16 @@ class Smoke:
             await self.check(f"clean up: {name}", step)
 
 
+def connect():
+    """A client for the in-process server, or for the shared server at SMOKE_MCP_URL."""
+    url = os.getenv("SMOKE_MCP_URL", "").strip()
+    if not url:
+        return Client(build_server())
+    return Client(StreamableHttpTransport(url, headers={"Authorization": f"Bearer {os.environ['PLANE_API_KEY']}"}))
+
+
 async def smoke(project_id):
-    async with Client(build_server()) as client:
+    async with connect() as client:
         run = Smoke(client, project_id)
         try:
             await run.run()
