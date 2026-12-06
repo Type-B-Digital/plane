@@ -121,6 +121,11 @@ class Smoke:
         me = await self.check("member me", lambda: self.call("member", "me"))
         await self.check("member list_workspace", lambda: self.call("member", "list_workspace"))
         await self.check("member list_project", lambda: self.project("member", "list_project"))
+        roles = await self.check("member list_roles", lambda: self.call("member", "list_roles"))
+        if roles:
+            await self.check(
+                "member retrieve_role", lambda: self.call("member", "retrieve_role", role_id=rows(roles)[0]["id"])
+            )
         await self.check("project list", lambda: self.call("project", "list"))
         project = await self.check("project retrieve", lambda: self.project("project", "retrieve"))
         states = rows(await self.check("state list", lambda: self.project("state", "list")) or [])
