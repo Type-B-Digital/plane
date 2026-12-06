@@ -29,6 +29,22 @@ services:
   proxy:
     image: ${TYPEB_REGISTRY:-ghcr.io/type-b-digital}/plane-proxy:${TYPEB_RELEASE:?Set TYPEB_RELEASE in plane.env}
 
+  # The team's shared MCP server for Claude, at <WEB_URL>/mcp through the proxy. Each request carries the person's own
+  # Plane API key. See deployments/mcp/README.md.
+  mcp:
+    image: ${TYPEB_REGISTRY:-ghcr.io/type-b-digital}/plane-mcp:${TYPEB_RELEASE:?Set TYPEB_RELEASE in plane.env}
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+    environment:
+      PLANE_BASE_URL: ${WEB_URL:?Set WEB_URL in plane.env}
+      PLANE_INTERNAL_BASE_URL: http://api:8000
+      # The workspace for requests that don't send x-workspace-slug, so clients only need their key.
+      PLANE_WORKSPACE_SLUG: ${MCP_WORKSPACE_SLUG:-}
+    depends_on:
+      - api
+
   # Files live in Cloudflare R2, so the bundled MinIO starts only when asked for, to copy
   # files off it during the move: add --profile minio to the command.
   plane-minio:

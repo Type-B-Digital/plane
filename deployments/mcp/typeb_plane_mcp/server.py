@@ -6,6 +6,7 @@
 
 The server is plane-mcp-server's own, unchanged. Tools for paid-edition features this instance doesn't have are
 hidden, so Claude never tries them, and the server's instructions are replaced with notes on what works here.
+typeb_plane_mcp.http_server runs the same set-up over HTTP, once for the team.
 """
 
 import os
@@ -77,11 +78,15 @@ Work items always belong to a project; ask which if one isn't named.
 REQUIRED_SETTINGS = ("PLANE_BASE_URL", "PLANE_API_KEY", "PLANE_WORKSPACE_SLUG")
 
 
-def build_server():
-    server = get_stdio_mcp()
+def configure(server):
+    """Applies this instance's instructions and hides the tools it can't serve."""
     server.instructions = INSTRUCTIONS
     server.disable(names=set(UNAVAILABLE_TOOLS))
     return server
+
+
+def build_server():
+    return configure(get_stdio_mcp())
 
 
 def check_settings():

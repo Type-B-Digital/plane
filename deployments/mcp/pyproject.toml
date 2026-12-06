@@ -9,6 +9,7 @@ dependencies = ["plane-mcp-server==0.3.7"]
 
 [project.scripts]
 typeb-plane-mcp = "typeb_plane_mcp.server:main"
+typeb-plane-mcp-http = "typeb_plane_mcp.http_server:main"
 typeb-plane-mcp-smoke = "typeb_plane_mcp.smoke:main"
 
 [build-system]

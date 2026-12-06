@@ -13,7 +13,7 @@ New code of our own lives in its own files and folders and isn't listed file by 
 | `apps/api/plane/urls.py`                                 | Mounts our v1 routes (`overrides` before Plane's own, so they win; `urls` after) and our v2 routes   | 2026-12-03 |
 | `apps/live/src/services/page/handler.ts`                 | A document opened for an API page write loads from the content the API sent                          | 2026-12-03 |
 | `apps/live/src/controllers/index.ts`                     | Registers our page-write route                                                                       | 2026-12-03 |
-| `apps/proxy/Caddyfile.ce`                                | Answers `/live/typeb/*` with 404, so the page-write route is only reachable inside the network       | 2026-12-03 |
+| `apps/proxy/Caddyfile.ce`                                | Answers `/live/typeb/*` with 404, so only the network reaches it; routes `/mcp` to our MCP server    | 2026-12-03 |
 | `apps/api/plane/settings/common.py`                      | Adds our `plane.typeb` app to `INSTALLED_APPS`                                                       | 2026-12-02 |
 | `apps/api/plane/settings/storage.py`                     | `AWS_S3_UPLOAD_METHOD=PUT` makes `generate_presigned_post` return a presigned PUT, for Cloudflare R2 | 2026-12-01 |
 | `apps/api/plane/tests/unit/settings/test_storage.py`     | Tests for the PUT mode                                                                               | 2026-12-01 |
