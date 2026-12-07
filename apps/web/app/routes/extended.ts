@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { route } from "@react-router/dev/routes";
+import { layout, route } from "@react-router/dev/routes";
 import type { RouteConfigEntry } from "@react-router/dev/routes";
 
 export const extendedRoutes: RouteConfigEntry[] = [
@@ -12,4 +12,20 @@ export const extendedRoutes: RouteConfigEntry[] = [
   // whose slug is "oauth" keeps its own pages.
   route("oauth/continue", "routes/typeb/oauth-continue.tsx"),
   route("oauth/connections", "routes/typeb/oauth-connections.tsx"),
+  // Type B: project settings > Time tracking (see TYPEB_CHANGES.md). mergeRoutes merges layouts by file, so these
+  // repeat core.ts's layout files to put the page inside the project settings layout.
+  layout("./(all)/layout.tsx", [
+    layout("./(all)/[workspaceSlug]/layout.tsx", [
+      layout("./(all)/[workspaceSlug]/(settings)/layout.tsx", [
+        layout("./(all)/[workspaceSlug]/(settings)/settings/projects/layout.tsx", [
+          layout("./(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/layout.tsx", [
+            route(
+              ":workspaceSlug/settings/projects/:projectId/features/time-tracking",
+              "routes/typeb/project-time-tracking.tsx"
+            ),
+          ]),
+        ]),
+      ]),
+    ]),
+  ]),
 ];

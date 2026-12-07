@@ -28,6 +28,8 @@ import { useProjectEstimates } from "@/hooks/store/estimates";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useMember } from "@/hooks/store/use-member";
 import { useProject } from "@/hooks/store/use-project";
+// Type B: work logs (see TYPEB_CHANGES.md)
+import { WorkItemTimeTracking } from "@/components/typeb/time-tracking";
 // local imports
 import { IssueCycleSelect } from "./cycle-select";
 import { IssueLabel } from "./label";
@@ -178,6 +180,9 @@ export const IssueDetailSidebarSections = observer(function IssueDetailSidebarSe
           </>
         )}
       </div>
+
+      {/* Type B: work logs, where the project has time tracking on (see TYPEB_CHANGES.md) */}
+      <WorkItemTimeTracking workspaceSlug={workspaceSlug} projectId={projectId} workItemId={issueId} />
 
       {auditRows.length > 0 && (
         <div className={cn("flex flex-col gap-1 py-6", { "opacity-60": disabled })}>

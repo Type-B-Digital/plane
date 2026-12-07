@@ -445,5 +445,67 @@
       "label": "Epik Başlığı",
       "required": "Epik başlığı gereklidir."
     }
+  },
+  "work_logs": {
+    "title": "Zaman takibi",
+    "log_time": "Zaman kaydet",
+    "total_logged": "{duration} kaydedildi",
+    "empty": "Henüz zaman kaydedilmedi.",
+    "former_member": "Eski üye",
+    "entry_actions": "Çalışma kaydı eylemleri",
+    "delete_confirm": "Bu kayıt silinsin mi?",
+    "form": {
+      "duration_label": "Harcanan süre",
+      "duration_placeholder": "örn. 1h 30m",
+      "duration_hint": "Örneğin 1h 30m, 45m veya 1,5 (saat).",
+      "duration_preview": "{duration} kaydedilecek.",
+      "duration_invalid": "1h 30m, 45m veya 1,5 gibi bir süre girin.",
+      "duration_too_long": "Bir kayıt en fazla {duration} olabilir.",
+      "day_label": "Çalışılan gün",
+      "day_invalid": "Bugünü veya daha önceki bir günü seçin.",
+      "description_label": "Ne üzerinde çalıştınız?",
+      "description_placeholder": "İsteğe bağlı",
+      "save": "Kaydet"
+    },
+    "toasts": {
+      "logged": "{duration} kaydedildi.",
+      "updated": "Çalışma kaydı güncellendi.",
+      "deleted": "Çalışma kaydı silindi.",
+      "error_title": "Çalışma kaydı kaydedilemedi",
+      "error_message": "Bir şeyler yanlış gitti. Lütfen tekrar deneyin."
+    },
+    "summary": {
+      "title": "Kaydedilen zaman",
+      "description": "Bu projenin iş öğelerine kaydedilen zaman.",
+      "off": "Bu projenin iş öğelerine zaman kaydetmek için zaman takibini etkinleştirin.",
+      "period": "Dönem",
+      "periods": {
+        "this_week": "Bu hafta",
+        "last_week": "Geçen hafta",
+        "this_month": "Bu ay",
+        "last_month": "Geçen ay",
+        "all_time": "Tüm zamanlar"
+      },
+      "total": "Toplam",
+      "hours": "{hours} saat",
+      "entries_label": "Kayıtlar",
+      "entries": "{count, plural, one {# kayıt} other {# kayıt}}",
+      "empty": "Bu dönemde kaydedilen zaman yok.",
+      "by_member": "Üyeye göre",
+      "by_work_item": "İş öğesine göre"
+    },
+    "export": {
+      "title": "Zaman çizelgesini dışa aktar",
+      "description": "Bu projenin seçili döneme ait çalışma kayıtlarını CSV dosyası olarak indirin.",
+      "button": "CSV olarak dışa aktar",
+      "queued": "Dışa aktarımınız hazırlanıyor. Hazır olduğunda aşağıda görünecek.",
+      "download": "İndir",
+      "status": {
+        "queued": "Sıraya alındı",
+        "processing": "Hazırlanıyor",
+        "completed": "Hazır",
+        "failed": "Başarısız"
+      }
+    }
   }
 }

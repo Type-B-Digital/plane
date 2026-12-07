@@ -445,5 +445,67 @@
       "label": "Tiêu đề sử thi",
       "required": "Tiêu đề sử thi là bắt buộc"
     }
+  },
+  "work_logs": {
+    "title": "Theo dõi thời gian",
+    "log_time": "Ghi thời gian",
+    "total_logged": "Đã ghi {duration}",
+    "empty": "Chưa ghi thời gian nào.",
+    "former_member": "Cựu thành viên",
+    "entry_actions": "Hành động cho nhật ký công việc",
+    "delete_confirm": "Xóa bản ghi này?",
+    "form": {
+      "duration_label": "Thời gian đã dành",
+      "duration_placeholder": "ví dụ: 1h 30m",
+      "duration_hint": "Ví dụ: 1h 30m, 45m hoặc 1,5 (giờ).",
+      "duration_preview": "Sẽ ghi {duration}.",
+      "duration_invalid": "Nhập thời gian như 1h 30m, 45m hoặc 1,5.",
+      "duration_too_long": "Mỗi bản ghi tối đa {duration}.",
+      "day_label": "Ngày làm việc",
+      "day_invalid": "Chọn hôm nay hoặc một ngày trước đó.",
+      "description_label": "Bạn đã làm gì?",
+      "description_placeholder": "Không bắt buộc",
+      "save": "Lưu"
+    },
+    "toasts": {
+      "logged": "Đã ghi {duration}.",
+      "updated": "Đã cập nhật nhật ký công việc.",
+      "deleted": "Đã xóa nhật ký công việc.",
+      "error_title": "Không thể lưu nhật ký công việc",
+      "error_message": "Đã xảy ra lỗi. Vui lòng thử lại."
+    },
+    "summary": {
+      "title": "Thời gian đã ghi",
+      "description": "Thời gian đã ghi cho các mục công việc của dự án này.",
+      "off": "Bật theo dõi thời gian để ghi thời gian cho các mục công việc của dự án này.",
+      "period": "Khoảng thời gian",
+      "periods": {
+        "this_week": "Tuần này",
+        "last_week": "Tuần trước",
+        "this_month": "Tháng này",
+        "last_month": "Tháng trước",
+        "all_time": "Toàn bộ thời gian"
+      },
+      "total": "Tổng",
+      "hours": "{hours} giờ",
+      "entries_label": "Bản ghi",
+      "entries": "{count, plural, one {# bản ghi} other {# bản ghi}}",
+      "empty": "Không có thời gian nào được ghi trong khoảng thời gian này.",
+      "by_member": "Theo thành viên",
+      "by_work_item": "Theo mục công việc"
+    },
+    "export": {
+      "title": "Xuất bảng chấm công",
+      "description": "Tải xuống nhật ký công việc của dự án này trong khoảng thời gian đã chọn dưới dạng tệp CSV.",
+      "button": "Xuất CSV",
+      "queued": "Đang chuẩn bị bản xuất của bạn. Bản xuất sẽ hiển thị bên dưới khi sẵn sàng.",
+      "download": "Tải xuống",
+      "status": {
+        "queued": "Đang chờ",
+        "processing": "Đang chuẩn bị",
+        "completed": "Sẵn sàng",
+        "failed": "Thất bại"
+      }
+    }
   }
 }

@@ -445,5 +445,67 @@
       "label": "Název epiku",
       "required": "Název epiku je povinný."
     }
+  },
+  "work_logs": {
+    "title": "Sledování času",
+    "log_time": "Zaznamenat čas",
+    "total_logged": "Zaznamenáno: {duration}",
+    "empty": "Zatím není zaznamenán žádný čas.",
+    "former_member": "Bývalý člen",
+    "entry_actions": "Akce pracovního záznamu",
+    "delete_confirm": "Smazat tento záznam?",
+    "form": {
+      "duration_label": "Strávený čas",
+      "duration_placeholder": "např. 1h 30m",
+      "duration_hint": "Například 1h 30m, 45m nebo 1,5 (v hodinách).",
+      "duration_preview": "Zaznamená se {duration}.",
+      "duration_invalid": "Zadejte čas, například 1h 30m, 45m nebo 1,5.",
+      "duration_too_long": "Jeden záznam může mít nejvýše {duration}.",
+      "day_label": "Den práce",
+      "day_invalid": "Vyberte dnešní nebo dřívější den.",
+      "description_label": "Na čem jste pracovali?",
+      "description_placeholder": "Volitelné",
+      "save": "Uložit"
+    },
+    "toasts": {
+      "logged": "Zaznamenáno: {duration}.",
+      "updated": "Pracovní záznam byl aktualizován.",
+      "deleted": "Pracovní záznam byl smazán.",
+      "error_title": "Pracovní záznam se nepodařilo uložit",
+      "error_message": "Něco se pokazilo. Zkuste to prosím znovu."
+    },
+    "summary": {
+      "title": "Zaznamenaný čas",
+      "description": "Čas zaznamenaný na pracovních položkách tohoto projektu.",
+      "off": "Povolte sledování času, abyste mohli zaznamenávat čas na pracovních položkách tohoto projektu.",
+      "period": "Období",
+      "periods": {
+        "this_week": "Tento týden",
+        "last_week": "Minulý týden",
+        "this_month": "Tento měsíc",
+        "last_month": "Minulý měsíc",
+        "all_time": "Celé období"
+      },
+      "total": "Celkem",
+      "hours": "{hours} h",
+      "entries_label": "Záznamy",
+      "entries": "{count, plural, one {# záznam} few {# záznamy} many {# záznamu} other {# záznamů}}",
+      "empty": "V tomto období není zaznamenán žádný čas.",
+      "by_member": "Podle členů",
+      "by_work_item": "Podle pracovních položek"
+    },
+    "export": {
+      "title": "Export časového výkazu",
+      "description": "Stáhněte si pracovní záznamy tohoto projektu za vybrané období jako soubor CSV.",
+      "button": "Exportovat CSV",
+      "queued": "Export se připravuje. Až bude hotový, zobrazí se níže.",
+      "download": "Stáhnout",
+      "status": {
+        "queued": "Ve frontě",
+        "processing": "Připravuje se",
+        "completed": "Připraveno",
+        "failed": "Selhalo"
+      }
+    }
   }
 }

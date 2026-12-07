@@ -445,5 +445,67 @@
       "label": "エピックのタイトル",
       "required": "エピックのタイトルは必須です。"
     }
+  },
+  "work_logs": {
+    "title": "時間追跡",
+    "log_time": "時間を記録",
+    "total_logged": "{duration}記録済み",
+    "empty": "まだ時間が記録されていません。",
+    "former_member": "元メンバー",
+    "entry_actions": "作業ログのアクション",
+    "delete_confirm": "このエントリーを削除しますか？",
+    "form": {
+      "duration_label": "作業時間",
+      "duration_placeholder": "例：1h 30m",
+      "duration_hint": "1h 30m、45m、1.5（時間）などの形式で入力できます。",
+      "duration_preview": "{duration}を記録します。",
+      "duration_invalid": "1h 30m、45m、1.5などの形式で時間を入力してください。",
+      "duration_too_long": "1件のエントリーに記録できるのは最大{duration}です。",
+      "day_label": "作業日",
+      "day_invalid": "今日またはそれ以前の日付を選択してください。",
+      "description_label": "どのような作業をしましたか？",
+      "description_placeholder": "任意",
+      "save": "保存"
+    },
+    "toasts": {
+      "logged": "{duration}を記録しました。",
+      "updated": "作業ログを更新しました。",
+      "deleted": "作業ログを削除しました。",
+      "error_title": "作業ログを保存できませんでした",
+      "error_message": "問題が発生しました。もう一度お試しください。"
+    },
+    "summary": {
+      "title": "記録された時間",
+      "description": "このプロジェクトの作業項目に記録された時間です。",
+      "off": "このプロジェクトの作業項目に時間を記録するには、時間追跡を有効にしてください。",
+      "period": "期間",
+      "periods": {
+        "this_week": "今週",
+        "last_week": "先週",
+        "this_month": "今月",
+        "last_month": "先月",
+        "all_time": "全期間"
+      },
+      "total": "合計",
+      "hours": "{hours}時間",
+      "entries_label": "エントリー",
+      "entries": "{count, plural, one {# 件のエントリー} other {# 件のエントリー}}",
+      "empty": "この期間に記録された時間はありません。",
+      "by_member": "メンバー別",
+      "by_work_item": "作業項目別"
+    },
+    "export": {
+      "title": "タイムシートをエクスポート",
+      "description": "選択した期間のこのプロジェクトの作業ログをCSVファイルとしてダウンロードします。",
+      "button": "CSVをエクスポート",
+      "queued": "エクスポートを準備しています。準備ができると下に表示されます。",
+      "download": "ダウンロード",
+      "status": {
+        "queued": "待機中",
+        "processing": "準備中",
+        "completed": "準備完了",
+        "failed": "失敗"
+      }
+    }
   }
 }

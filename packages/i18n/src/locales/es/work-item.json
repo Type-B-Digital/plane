@@ -445,5 +445,67 @@
       "label": "Título del Epic",
       "required": "El título del epic es obligatorio."
     }
+  },
+  "work_logs": {
+    "title": "Seguimiento de tiempo",
+    "log_time": "Registrar tiempo",
+    "total_logged": "Tiempo registrado: {duration}",
+    "empty": "Aún no se ha registrado tiempo.",
+    "former_member": "Antiguo miembro",
+    "entry_actions": "Acciones del registro de trabajo",
+    "delete_confirm": "¿Eliminar este registro?",
+    "form": {
+      "duration_label": "Tiempo dedicado",
+      "duration_placeholder": "p. ej., 1h 30m",
+      "duration_hint": "Por ejemplo, 1h 30m, 45m o 1,5 (horas).",
+      "duration_preview": "Tiempo a registrar: {duration}.",
+      "duration_invalid": "Ingrese un tiempo como 1h 30m, 45m o 1,5.",
+      "duration_too_long": "Un registro no puede superar {duration}.",
+      "day_label": "Día trabajado",
+      "day_invalid": "Elija hoy o un día anterior.",
+      "description_label": "¿En qué trabajó?",
+      "description_placeholder": "Opcional",
+      "save": "Guardar"
+    },
+    "toasts": {
+      "logged": "Tiempo registrado: {duration}.",
+      "updated": "Registro de trabajo actualizado.",
+      "deleted": "Registro de trabajo eliminado.",
+      "error_title": "No se pudo guardar el registro de trabajo",
+      "error_message": "Algo salió mal. Inténtelo de nuevo."
+    },
+    "summary": {
+      "title": "Tiempo registrado",
+      "description": "Tiempo registrado en los elementos de trabajo de este proyecto.",
+      "off": "Active el seguimiento de tiempo para registrar tiempo en los elementos de trabajo de este proyecto.",
+      "period": "Período",
+      "periods": {
+        "this_week": "Esta semana",
+        "last_week": "La semana pasada",
+        "this_month": "Este mes",
+        "last_month": "El mes pasado",
+        "all_time": "Todo el período"
+      },
+      "total": "Total",
+      "hours": "{hours} horas",
+      "entries_label": "Registros",
+      "entries": "{count, plural, one {# registro} other {# registros}}",
+      "empty": "No se registró tiempo en este período.",
+      "by_member": "Por miembro",
+      "by_work_item": "Por elemento de trabajo"
+    },
+    "export": {
+      "title": "Exportar hoja de horas",
+      "description": "Descargue los registros de trabajo de este proyecto del período seleccionado como archivo CSV.",
+      "button": "Exportar CSV",
+      "queued": "Preparando su exportación. Aparecerá abajo cuando esté lista.",
+      "download": "Descargar",
+      "status": {
+        "queued": "En cola",
+        "processing": "Preparando",
+        "completed": "Disponible",
+        "failed": "Error"
+      }
+    }
   }
 }

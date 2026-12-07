@@ -445,5 +445,67 @@
       "label": "Epic-Titel",
       "required": "Ein Titel für das Epic ist erforderlich."
     }
+  },
+  "work_logs": {
+    "title": "Zeiterfassung",
+    "log_time": "Zeit erfassen",
+    "total_logged": "{duration} erfasst",
+    "empty": "Noch keine Zeit erfasst.",
+    "former_member": "Ehemaliges Mitglied",
+    "entry_actions": "Aktionen für den Arbeitsbericht",
+    "delete_confirm": "Diesen Eintrag löschen?",
+    "form": {
+      "duration_label": "Aufgewendete Zeit",
+      "duration_placeholder": "z. B. 1h 30m",
+      "duration_hint": "Zum Beispiel 1h 30m, 45m oder 1,5 (Stunden).",
+      "duration_preview": "Es werden {duration} erfasst.",
+      "duration_invalid": "Geben Sie eine Zeit wie 1h 30m, 45m oder 1,5 ein.",
+      "duration_too_long": "Ein Eintrag darf höchstens {duration} umfassen.",
+      "day_label": "Gearbeitet am",
+      "day_invalid": "Wählen Sie heute oder einen früheren Tag.",
+      "description_label": "Woran haben Sie gearbeitet?",
+      "description_placeholder": "Optional",
+      "save": "Speichern"
+    },
+    "toasts": {
+      "logged": "{duration} erfasst.",
+      "updated": "Arbeitsbericht aktualisiert.",
+      "deleted": "Arbeitsbericht gelöscht.",
+      "error_title": "Arbeitsbericht konnte nicht gespeichert werden",
+      "error_message": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+    },
+    "summary": {
+      "title": "Erfasste Zeit",
+      "description": "Für die Arbeitselemente dieses Projekts erfasste Zeit.",
+      "off": "Aktivieren Sie die Zeiterfassung, um Zeit für die Arbeitselemente dieses Projekts zu erfassen.",
+      "period": "Zeitraum",
+      "periods": {
+        "this_week": "Diese Woche",
+        "last_week": "Letzte Woche",
+        "this_month": "Dieser Monat",
+        "last_month": "Letzter Monat",
+        "all_time": "Gesamter Zeitraum"
+      },
+      "total": "Gesamt",
+      "hours": "{hours} Stunden",
+      "entries_label": "Einträge",
+      "entries": "{count, plural, one {# Eintrag} other {# Einträge}}",
+      "empty": "In diesem Zeitraum wurde keine Zeit erfasst.",
+      "by_member": "Nach Mitglied",
+      "by_work_item": "Nach Arbeitselement"
+    },
+    "export": {
+      "title": "Stundenzettel exportieren",
+      "description": "Laden Sie die Arbeitsberichte dieses Projekts für den ausgewählten Zeitraum als CSV-Datei herunter.",
+      "button": "CSV exportieren",
+      "queued": "Ihr Export wird vorbereitet. Er erscheint unten, sobald er fertig ist.",
+      "download": "Herunterladen",
+      "status": {
+        "queued": "In Warteschlange",
+        "processing": "Wird vorbereitet",
+        "completed": "Bereit",
+        "failed": "Fehlgeschlagen"
+      }
+    }
   }
 }

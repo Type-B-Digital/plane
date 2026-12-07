@@ -445,5 +445,67 @@
       "label": "Epic Title",
       "required": "Epic title is required."
     }
+  },
+  "work_logs": {
+    "title": "Time tracking",
+    "log_time": "Log time",
+    "total_logged": "{duration} logged",
+    "empty": "No time logged yet.",
+    "former_member": "Former member",
+    "entry_actions": "Work log actions",
+    "delete_confirm": "Delete this entry?",
+    "form": {
+      "duration_label": "Time spent",
+      "duration_placeholder": "e.g. 1h 30m",
+      "duration_hint": "Such as 1h 30m, 45m or 1.5 (hours).",
+      "duration_preview": "Logs {duration}.",
+      "duration_invalid": "Enter a time such as 1h 30m, 45m or 1.5.",
+      "duration_too_long": "One entry can be at most {duration}.",
+      "day_label": "Day worked",
+      "day_invalid": "Pick today or an earlier day.",
+      "description_label": "What did you work on?",
+      "description_placeholder": "Optional",
+      "save": "Save"
+    },
+    "toasts": {
+      "logged": "{duration} logged.",
+      "updated": "Work log updated.",
+      "deleted": "Work log deleted.",
+      "error_title": "Couldn't save the work log",
+      "error_message": "Something went wrong. Try again."
+    },
+    "summary": {
+      "title": "Logged time",
+      "description": "Time logged on this project's work items.",
+      "off": "Turn on time tracking to log time on this project's work items.",
+      "period": "Period",
+      "periods": {
+        "this_week": "This week",
+        "last_week": "Last week",
+        "this_month": "This month",
+        "last_month": "Last month",
+        "all_time": "All time"
+      },
+      "total": "Total",
+      "hours": "{hours} hours",
+      "entries_label": "Entries",
+      "entries": "{count, plural, one {# entry} other {# entries}}",
+      "empty": "No time logged in this period.",
+      "by_member": "By member",
+      "by_work_item": "By work item"
+    },
+    "export": {
+      "title": "Export timesheet",
+      "description": "Download this project's work logs for the selected period as a CSV file.",
+      "button": "Export CSV",
+      "queued": "Preparing your export. It appears below when it's ready.",
+      "download": "Download",
+      "status": {
+        "queued": "Queued",
+        "processing": "Preparing",
+        "completed": "Ready",
+        "failed": "Failed"
+      }
+    }
   }
 }
