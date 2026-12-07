@@ -35,7 +35,6 @@ UNAVAILABLE_TOOLS = frozenset(
         "release_label",
         "release_tag",
         "template",
-        "work_log",
         "workitem_property",
         "workitem_subscriber",
         "workitem_type",
@@ -60,7 +59,12 @@ have are hidden. Notes on the tools that remain:
 - state: pass project_id; there are no workspace-level states.
 - member: me, list_workspace, list_project, list_roles and retrieve_role work. Roles are Admin, Member and Guest, in
   both the workspace and project namespaces. Adding or removing project members and changing roles happen in the app.
-- project: worklog_summary, get_features and update_features aren't available.
+- project: worklog_summary gives each work item's total time as [{issue_id, duration}], with duration in minutes
+  (not seconds), for the work items with time logged. get_features and update_features aren't available.
+- work_log: time spent on a work item, in minutes. Only where the project has time tracking on (a project admin turns
+  it on in Project settings > Features > Time tracking); elsewhere the calls fail with "not enabled for this project".
+  A log is always the signed-in person's own and is dated today. Guests can't log time; people change and delete only
+  their own logs, project admins anyone's.
 - intake update with status (accept, decline, snooze, mark duplicate): project and workspace admins only. Accepting
   moves the work item into the project's default state.
 - view: read-only, list and retrieve. Views are made and changed in the app, so create, update and delete fail. A
