@@ -66,7 +66,11 @@ docker compose -f docker-compose.yaml -f docker-compose.typeb.yml --env-file pla
 - The override keeps the bundled MinIO stopped. To copy files off it during the move to R2, add `--profile minio` to the command.
 - Don't run the CLI installer's upgrade on these servers. It downloads makeplane's `docker-compose.yaml` over ours.
 
-**Staging** runs `TYPEB_RELEASE=main` with its own database and R2 bucket. After each `typeb/main` build, run `pull` and `up -d` again. **Production** pins a release such as `v1.5.1-1`. To roll back, set the previous release and run the same two commands. Migrations don't roll back, so if the newer release added any, restore the database backup taken before the upgrade.
+**Staging** runs `TYPEB_RELEASE=main` with its own database and R2 bucket. After each `typeb/main` build, run `pull` and `up -d` again. **Production** pins a release such as `v1.5.1-1`. To roll back, set the previous release and run the same two commands. Migrations don't roll back, so if the newer release added any, restore the database backup taken before the upgrade: run `sudo systemctl start typeb-plane-backup` before each upgrade.
+
+### Backups
+
+`backup/` backs up the database, every uploaded file and the config every night. It encrypts them with age and keeps them in a separate R2 bucket, in daily, weekly, monthly and yearly tiers whose retention the bucket enforces. Before uploading, each run proves its dump restores. Setup, retention and restores are in [backup/README.md](backup/README.md).
 
 ### Changing SECRET_KEY
 

@@ -1,0 +1,14 @@
+[Unit]
+Description=Back up Plane (database, files and config)
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=__USER__
+ExecStart=/usr/local/bin/plane-backup /etc/typeb-plane-backup.env
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+TimeoutStartSec=3h
