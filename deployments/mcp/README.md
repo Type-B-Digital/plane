@@ -5,65 +5,57 @@ Claude reads and changes our Plane through Plane's official MCP server, [`plane-
 - It hides the tools for paid-edition features our Plane doesn't have, so Claude never tries them.
 - It replaces the server's instructions with notes on what works here.
 
-Everyone uses their own API key, so Claude acts as them, with their permissions. There are two ways to connect:
+The team shares one copy of it, running next to Plane at `<your Plane URL>/mcp`. Everyone connects as themselves, with their own permissions, in one of two ways:
 
-| Claude app                                        | How it connects                                                                                       |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Claude Code (terminal, IDE, the desktop Code tab) | The team's shared server at `<your Plane URL>/mcp`. Nothing to install.                               |
-| Claude Desktop's chat                             | The same server, run on your own machine with uv.                                                     |
-| claude.ai in a browser, and the mobile apps       | Not yet. They connect to remote servers only through OAuth sign-in, which our edition of Plane lacks. |
+| Claude app                                          | How it connects                                                            |
+| --------------------------------------------------- | -------------------------------------------------------------------------- |
+| claude.ai in a browser, Claude Desktop, mobile apps | A connector you sign in to with your Plane account. Nothing to install.    |
+| Claude Code (terminal, IDE, the desktop Code tab)   | The same sign-in, or your Plane API key if you prefer. Nothing to install. |
 
 ## Set up
 
-1. **Create an API key** in Plane: profile settings → **API tokens** (`<your Plane URL>/settings/profile/api-tokens/`). Treat it like a password. Anyone holding it can act as you in Plane.
-2. **Add the server to Claude.**
+### claude.ai, Claude Desktop and the mobile apps
 
-   **Claude Code**, in a terminal:
+1. In Claude, open **Settings → Connectors**, choose **Add custom connector**, name it Plane, and enter `<your Plane URL>/mcp`. On a Team or Enterprise plan, an owner may need to add it for the organization first; then each person connects it themselves.
+2. Choose **Connect**. A browser page opens:
+   - The MCP server asks whether to allow the app (it names it, for example Claude, and where it'll send you back). Allow it.
+   - Sign in to Plane if you aren't already.
+   - Plane shows who you're signed in as. Pick the workspace and choose **Allow**.
+3. **Try it:** ask Claude "What are my open work items in Plane?".
 
-   ```bash
-   claude mcp add --transport http --scope user plane <your Plane URL>/mcp --header "Authorization: Bearer <your API key>"
-   ```
+Connectors you add on claude.ai also show up in Claude Desktop and the mobile apps. Claude keeps you connected as long as you use it at least every 90 days; after that, it asks you to sign in again.
 
-   The shared server checks your key with Plane on every request and never stores it.
+### Claude Code
 
-   **Claude Desktop's chat** runs the server locally. First **install uv**, which fetches and runs it: `brew install uv`, or see [uv's install guide](https://docs.astral.sh/uv/getting-started/installation/). You need three values:
-   - **`PLANE_BASE_URL`:** our Plane's address, without `/api`.
-   - **`PLANE_WORKSPACE_SLUG`:** the workspace part of Plane's URLs, as in `<your Plane URL>/<slug>/projects/`.
-   - **`PLANE_API_KEY`:** your key.
+Add the server, then sign in from Claude Code:
 
-   Then open Settings → Developer → Edit Config, add this to `claude_desktop_config.json`, and restart Claude:
+```bash
+claude mcp add --transport http --scope user plane <your Plane URL>/mcp
+```
 
-   ```json
-   {
-     "mcpServers": {
-       "plane": {
-         "command": "uvx",
-         "args": [
-           "--from",
-           "git+https://github.com/Type-B-Digital/plane@typeb/main#subdirectory=deployments/mcp",
-           "typeb-plane-mcp"
-         ],
-         "env": {
-           "PLANE_BASE_URL": "<your Plane URL>",
-           "PLANE_WORKSPACE_SLUG": "<workspace slug>",
-           "PLANE_API_KEY": "<your API key>"
-         }
-       }
-     }
-   }
-   ```
+In Claude Code, run `/mcp`, pick **plane** and choose **Authenticate**. The same pages as above open in your browser.
 
-   If Claude Desktop says it can't find `uvx`, replace `"uvx"` with the full path that `which uvx` prints.
+To use an API key instead (for scripts, or a machine without a browser), create one in Plane under profile settings → **API tokens** (`<your Plane URL>/settings/profile/api-tokens/`) and add it as a header. Treat the key like a password: anyone holding it can act as you in Plane.
 
-   Claude Code can run it locally the same way, for example against a Plane that doesn't run the shared server yet:
+```bash
+claude mcp add --transport http --scope user plane <your Plane URL>/mcp --header "Authorization: Bearer <your API key>"
+```
 
-   ```bash
-   claude mcp add plane --scope user -e PLANE_BASE_URL=<your Plane URL> -e PLANE_WORKSPACE_SLUG=<workspace slug> -e PLANE_API_KEY=<your API key> -- uvx --from "git+https://github.com/Type-B-Digital/plane@typeb/main#subdirectory=deployments/mcp" typeb-plane-mcp
-   ```
+With a key, Claude works in our main workspace (`MCP_WORKSPACE_SLUG`); with a sign-in, in the one you picked.
 
-3. **Try it:** ask Claude "What are my open work items in Plane?". Locally, the first start takes a minute while uv downloads the server.
+### Disconnecting
 
-Locally, `PLANE_BASE_URL` is required. Without it, the server would send your key to Plane's cloud. uv keeps the version it first downloaded. To pick up later changes to this folder, run `uv cache clean` and restart Claude. The shared server updates with Plane.
+Remove the connector in Claude, or disconnect it in Plane at `<your Plane URL>/auth/o/connections/`, which ends its access at once. An admin can end anyone's with `typeb_oauth_app revoke` (see `deployments/typeb/README.md`).
+
+### Running it locally
+
+For a Plane that doesn't run the shared server, Claude Code or Claude Desktop can run this server on your own machine with [uv](https://docs.astral.sh/uv/getting-started/installation/) and an API key:
+
+```bash
+claude mcp add plane --scope user -e PLANE_BASE_URL=<your Plane URL> -e PLANE_WORKSPACE_SLUG=<workspace slug> -e PLANE_API_KEY=<your API key> -- uvx --from "git+https://github.com/Type-B-Digital/plane@typeb/main#subdirectory=deployments/mcp" typeb-plane-mcp
+```
+
+`PLANE_BASE_URL` is our Plane's address, without `/api`; it's required, because without it the server would send your key to Plane's cloud. `PLANE_WORKSPACE_SLUG` is the workspace part of Plane's URLs, as in `<your Plane URL>/<slug>/projects/`. uv keeps the version it first downloaded; to pick up later changes to this folder, run `uv cache clean` and restart Claude. Don't use `uvx plane-mcp-server` itself: it would show Claude the tools our Plane can't serve, and its instructions describe features we don't have.
 
 ## What Claude can do
 
@@ -95,15 +87,17 @@ Claude's page edits show up straight away for anyone with the page open. An edit
 
 ## Rate limit
 
-Plane allows each API key `API_KEY_RATE_LIMIT` requests a minute, 60 by default. Some Claude requests take several calls, and a long session can hit the limit, which shows up as "429 Too Many Requests". The shared server also checks the key with Plane on every request, so it uses about twice as many. To raise the limit, set `API_KEY_RATE_LIMIT=300/minute` in the server's `plane.env` (see `deployments/typeb/README.md`).
+Plane allows each API key, and each sign-in connection, `API_KEY_RATE_LIMIT` requests a minute, 60 by default. Some Claude requests take several calls, and a long session can hit the limit, which shows up as "429 Too Many Requests". The shared server also checks the key or token with Plane, at most once a minute or five for each, so it uses a few more. To raise the limit, set `API_KEY_RATE_LIMIT=300/minute` in the server's `plane.env` (see `deployments/typeb/README.md`).
 
 ## The shared server
 
-It runs as the `mcp` service in our Compose override, next to Plane, and Plane's proxy sends `/mcp` to it (see `deployments/typeb/README.md`). It's the same set-up served over HTTP by `typeb-plane-mcp-http`, in plane-mcp-server's header mode:
+It runs as the `mcp` service in our Compose override, next to Plane, and Plane's proxy sends `/mcp` and the `/.well-known/oauth-*` discovery documents to it (see `deployments/typeb/README.md`). It's the same set-up served over HTTP by `typeb-plane-mcp-http`, taking two kinds of sign-in at the same address:
 
-- Every request carries the caller's key as `Authorization: Bearer <key>`, and the server checks it against `/api/v1/users/me/` before doing anything. There's no other login.
-- `MCP_WORKSPACE_SLUG` in `plane.env` is the workspace for requests that don't send an `x-workspace-slug` header, so clients only need their key.
-- Tool calls' arguments and results stay out of its logs (`LOG_PAYLOADS=false`), and so do keys. One exception: when a query fails to parse, the official server logs that query.
+- **OAuth.** plane-mcp-server's OAuth mode, in front of our Plane's own OAuth (`apps/api/plane/typeb/oauth/`, at Plane's paid-edition paths `/auth/o/...`). MCP clients register with the server themselves (dynamic client registration) and get tokens of the server's own; the server keeps the Plane tokens behind them, encrypted, in Redis, and refreshes them. Plane's tokens act as the person in the one workspace they approved, and Plane only accepts them there. The server's own app in Plane is made with `typeb_oauth_app create`; Plane has no self-service registration. Client redirect URIs are limited to known MCP clients (Claude's, local ports for Claude Code, and the official server's list).
+- **API keys.** `Authorization: Bearer plane_api_...`, checked against `/api/v1/users/me/`, as before. `MCP_WORKSPACE_SLUG` is the workspace for requests that don't send an `x-workspace-slug` header, so clients only need their key.
+- A key or token Plane accepted is remembered by its hash for a few minutes, and when Plane answers 429 for one it accepted before, the earlier answer stands. Every tool call still sends the key or token to Plane, so revoking one takes effect at once.
+- Without `MCP_OAUTH_CLIENT_ID` and `MCP_OAUTH_CLIENT_SECRET`, only API keys work.
+- Tool calls' arguments and results stay out of its logs (`LOG_PAYLOADS=false`), and so do keys and tokens. One exception: when a query fails to parse, the official server logs that query.
 
 ## Check a deploy
 
@@ -121,7 +115,7 @@ PLANE_BASE_URL=<staging URL> PLANE_WORKSPACE_SLUG=<slug> PLANE_API_KEY=<key> SMO
   uvx --from "git+https://github.com/Type-B-Digital/plane@typeb/main#subdirectory=deployments/mcp" typeb-plane-mcp-smoke
 ```
 
-That runs the server in-process. To check the shared server instead, add `SMOKE_MCP_URL=<staging URL>/mcp`.
+That runs the server in-process. To check the shared server instead, add `SMOKE_MCP_URL=<staging URL>/mcp`; it then also checks the OAuth discovery documents. The sign-in itself needs a browser: try it from Claude Code (`/mcp`, then **Authenticate**) after each deploy that touches it.
 
 ## Maintaining it
 

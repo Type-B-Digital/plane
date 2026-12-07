@@ -99,11 +99,24 @@ To connect Claude, see `deployments/mcp/README.md`. That guide also covers raisi
 
 ### The shared MCP server
 
-The override runs `mcp`, the team's MCP server for Claude, and the proxy sends `<WEB_URL>/mcp` to it. Claude Code connects there with each person's own API key; see `deployments/mcp/README.md`. It reaches the API inside the Compose network (`http://api:8000`) and needs one setting:
+The override runs `mcp`, the team's MCP server for Claude, and the proxy sends `<WEB_URL>/mcp` to it, along with the two `/.well-known/oauth-*` documents that tell Claude where to sign in. People connect with a Plane sign-in (OAuth) or their own API key; see `deployments/mcp/README.md`. It reaches the API inside the Compose network (`http://api:8000`) and keeps its OAuth state in Plane's Redis. Settings, in `plane.env`:
 
-- **`MCP_WORKSPACE_SLUG`** in `plane.env`: the workspace part of Plane's URLs. Requests that don't name a workspace get this one, so people only configure their key.
+- **`MCP_WORKSPACE_SLUG`**: the workspace part of Plane's URLs. API key requests that don't name a workspace get this one, so people only configure their key. (With OAuth, people pick the workspace when they approve.)
+- **`MCP_OAUTH_CLIENT_ID`** and **`MCP_OAUTH_CLIENT_SECRET`**: the MCP server's app in Plane, which turns on sign-in for claude.ai, Claude's mobile apps and Claude Desktop. Make it once, after the API has started, then restart `mcp`:
 
-It checks every request's key with the API, so each Claude request costs about twice as many API calls. Raise `API_KEY_RATE_LIMIT` as that guide says.
+  ```bash
+  docker compose -f docker-compose.yaml -f docker-compose.typeb.yml --env-file plane.env exec api \
+    python manage.py typeb_oauth_app create --name Claude --redirect-uri <WEB_URL>/mcp/auth/callback
+  ```
+
+  It prints the client ID and secret once. Left empty, only API keys work.
+
+- **`MCP_OAUTH_SIGNING_KEY`** (optional): signs the tokens the MCP server gives Claude, and encrypts the Plane tokens it keeps. Defaults to the client secret. Changing it, or the client secret, signs everyone out of Claude; they connect again.
+- **`MCP_REDIS_URL`** (optional): where the OAuth state goes. Defaults to database 3 of Plane's own Redis, `redis://plane-redis:6379/3`.
+
+`typeb_oauth_app list` shows the app and how many people are connected, `typeb_oauth_app revoke --email <address>` (or `--all`) ends connections, and `rotate-secret` and `disable` do what they say. People can see and disconnect their own at `<WEB_URL>/auth/o/connections/`.
+
+It checks each request's key or token with the API, so each Claude request costs about twice as many API calls. Raise `API_KEY_RATE_LIMIT` as that guide says. The limit counts each OAuth connection like one API key.
 
 ## Upstream releases
 

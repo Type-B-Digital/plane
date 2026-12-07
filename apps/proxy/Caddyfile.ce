@@ -15,9 +15,11 @@
 
 	reverse_proxy /api/* api:8000
 
-	# Type B: the team's shared MCP server (see TYPEB_CHANGES.md)
+	# Type B: the team's shared MCP server, and the documents OAuth clients use to find its sign-in (see TYPEB_CHANGES.md)
 	reverse_proxy /mcp mcp:8211
 	reverse_proxy /mcp/* mcp:8211
+	reverse_proxy /.well-known/oauth-protected-resource* mcp:8211
+	reverse_proxy /.well-known/oauth-authorization-server* mcp:8211
 
 	reverse_proxy /auth/* api:8000
 

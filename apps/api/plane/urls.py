@@ -26,6 +26,8 @@ urlpatterns = [
     path("api/v1/", include("plane.typeb.api.urls")),
     # Type B: the parts of Plane's v2 API we serve (see TYPEB_CHANGES.md)
     path("api/v2/", include("plane.typeb.api.v2_urls")),
+    # Type B: OAuth for apps such as Claude, at Plane's paid-edition paths (see TYPEB_CHANGES.md)
+    path("auth/o/", include("plane.typeb.oauth.urls")),
     path("auth/", include("plane.authentication.urls")),
     path("", include("plane.web.urls")),
 ]

@@ -29,8 +29,8 @@ services:
   proxy:
     image: ${TYPEB_REGISTRY:-ghcr.io/type-b-digital}/plane-proxy:${TYPEB_RELEASE:?Set TYPEB_RELEASE in plane.env}
 
-  # The team's shared MCP server for Claude, at <WEB_URL>/mcp through the proxy. Each request carries the person's own
-  # Plane API key. See deployments/mcp/README.md.
+  # The team's shared MCP server for Claude, at <WEB_URL>/mcp through the proxy. People connect with a Plane sign-in
+  # (OAuth) or their own Plane API key. See deployments/mcp/README.md.
   mcp:
     image: ${TYPEB_REGISTRY:-ghcr.io/type-b-digital}/plane-mcp:${TYPEB_RELEASE:?Set TYPEB_RELEASE in plane.env}
     deploy:
@@ -42,8 +42,16 @@ services:
       PLANE_INTERNAL_BASE_URL: http://api:8000
       # The workspace for requests that don't send x-workspace-slug, so clients only need their key.
       PLANE_WORKSPACE_SLUG: ${MCP_WORKSPACE_SLUG:-}
+      # OAuth sign-in for Claude apps: this server's app in Plane (typeb_oauth_app create). Left empty, only API keys
+      # work. The signing key is optional (it defaults to the client secret).
+      PLANE_OAUTH_PROVIDER_CLIENT_ID: ${MCP_OAUTH_CLIENT_ID:-}
+      PLANE_OAUTH_PROVIDER_CLIENT_SECRET: ${MCP_OAUTH_CLIENT_SECRET:-}
+      MCP_OAUTH_SIGNING_KEY: ${MCP_OAUTH_SIGNING_KEY:-}
+      # Where OAuth state is kept (encrypted): Plane's own Redis, in a database of its own.
+      REDIS_URL: ${MCP_REDIS_URL:-redis://plane-redis:6379/3}
     depends_on:
       - api
+      - plane-redis
 
   # Files live in Cloudflare R2, so the bundled MinIO starts only when asked for, to copy
   # files off it during the move: add --profile minio to the command.

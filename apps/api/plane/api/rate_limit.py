@@ -17,6 +17,9 @@ class ApiKeyRateThrottle(SimpleRateThrottle):
         # Retrieve the API key from the request header
         api_key = request.headers.get("X-Api-Key")
         if not api_key:
+            # Type B: an OAuth access token counts under its connection (see TYPEB_CHANGES.md)
+            api_key = getattr(request.auth, "throttle_key", None)
+        if not api_key:
             return None  # Allow the request if there's no API key
 
         # Use the API key as part of the cache key
