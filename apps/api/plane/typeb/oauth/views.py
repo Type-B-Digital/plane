@@ -14,6 +14,7 @@ from urllib.parse import unquote, urlencode
 from django.core.cache import cache
 from django.http import HttpResponseRedirect, JsonResponse
 from django.shortcuts import render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views import View
@@ -319,10 +320,10 @@ class ConnectionsView(View):
         try:
             connection_id = uuid.UUID(request.POST.get("connection", ""))
         except ValueError:
-            return HttpResponseRedirect(request.path)
+            return HttpResponseRedirect(reverse("typeb-oauth-connections"))
         connection = OAuthConnection.objects.filter(
             pk=connection_id, user=request.user, revoked_at__isnull=True
         ).first()
         if connection is not None:
             revoke_connection(connection)
-        return HttpResponseRedirect(request.path)
+        return HttpResponseRedirect(reverse("typeb-oauth-connections"))

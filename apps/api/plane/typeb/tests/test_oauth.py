@@ -381,7 +381,8 @@ class TestRevoking:
         assert page.status_code == 200
         assert b"last used just now" in page.content
         [connection] = page.context["connections"]
-        oauth.browser.post(CONNECTIONS, {"connection": str(connection.id)})
+        response = oauth.browser.post(CONNECTIONS, {"connection": str(connection.id)})
+        assert response["Location"] == CONNECTIONS
         assert api(tokens["access_token"]).get("/api/v1/users/me/").status_code in (401, 403)
         assert not oauth.browser.get(CONNECTIONS).context["connections"]
 
