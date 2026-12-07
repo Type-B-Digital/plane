@@ -7,8 +7,10 @@
 import uuid
 
 from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
+from django.utils import timezone
 
 from plane.db.models import ProjectBaseModel
 
@@ -38,6 +40,38 @@ class WorkItemPageLink(ProjectBaseModel):
 
     def __str__(self):
         return f"{self.issue_id} -> {self.page_id}"
+
+
+# The longest single entry: a week of minutes. Catches typos such as hours sent as minutes times sixty.
+WORK_LOG_MAX_MINUTES = 7 * 24 * 60
+
+
+class WorkLog(ProjectBaseModel):
+    """Time someone spent on a work item, as in Plane's work log API. Only used where the project has time tracking
+    on (Project.is_time_tracking_enabled).
+
+    duration is in minutes. logged_at is the day the work was done, in the logger's time zone; it defaults to the day
+    the entry is made. Deleting the work item soft-deletes its logs with it.
+    """
+
+    issue = models.ForeignKey("db.Issue", on_delete=models.CASCADE, related_name="typeb_work_logs")
+    logged_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="typeb_work_logs")
+    duration = models.PositiveIntegerField(validators=[MinValueValidator(1), MaxValueValidator(WORK_LOG_MAX_MINUTES)])
+    description = models.TextField(blank=True, default="")
+    logged_at = models.DateField(default=timezone.localdate)
+
+    class Meta:
+        verbose_name = "Work Log"
+        verbose_name_plural = "Work Logs"
+        db_table = "typeb_work_logs"
+        ordering = ("-logged_at", "-created_at")
+        indexes = [
+            models.Index(fields=["project", "logged_at"], name="typeb_work_log_project_day"),
+            models.Index(fields=["issue", "logged_at"], name="typeb_work_log_issue_day"),
+        ]
+
+    def __str__(self):
+        return f"{self.duration}m on {self.issue_id} by {self.logged_by_id}"
 
 
 # OAuth: lets apps such as Claude act as a person in one workspace after they approve it. The secrets (client secret,
