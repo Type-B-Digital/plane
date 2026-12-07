@@ -57,6 +57,14 @@ age-keygen -o plane-backups.key
 
 It prints the public key (`age1…`). Put the file's contents in your password manager, as a secure note, then delete the file. Ask a second person to do the same. Both public keys go into the server's config. Only someone holding one of the private keys can restore.
 
+**Key type.** age 1.4 and newer makes post-quantum keys by default (`age1pq1…`, about 2,000 characters). Only age 1.3 and newer can encrypt to them, and some servers' own packages are older: Ubuntu 24.04 ships 1.1.1. Either install a newer age on the server before `install.sh` (which then keeps it), here for an x86 Linux server:
+
+```bash
+cd /tmp && curl -fsSLO https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz && tar xzf age-v1.4.0-linux-amd64.tar.gz && sudo install -m 755 age/age age/age-keygen /usr/local/bin/ && rm -rf age age-v1.4.0-linux-amd64.tar.gz && age --version
+```
+
+or make a classic key instead, which every age version can use: `age-keygen -pq=false -o plane-backups.key`. `install.sh` warns about an older age, won't switch the timer on if age can't encrypt for the configured keys, and each backup checks this before it starts.
+
 ### 2. The bucket
 
 In the Cloudflare dashboard, under R2:
@@ -89,7 +97,7 @@ sudo bash install.sh "$USER"
 
 `install.sh` does the following:
 
-- installs `age` if it's missing (on apt systems);
+- installs `age` if it's missing (on apt systems), and warns if it's too old for post-quantum keys (see the key type above);
 - installs `plane-backup` and `plane-restore` into `/usr/local/bin`;
 - creates `/etc/typeb-plane-backup.env` from the example, owned by you and readable only by you;
 - installs the `typeb-plane-backup` systemd service and timer.
@@ -108,7 +116,7 @@ sudo systemctl start typeb-plane-backup
 journalctl -u typeb-plane-backup -n 40 --no-pager
 ```
 
-The last line sums up the run. Then run `sudo bash install.sh "$USER"` again: it sees the filled-in config and switches the nightly timer on. `systemctl list-timers typeb-plane-backup` shows the next run. Missed runs, for example while the server was off, run at the next boot.
+The last line sums up the run. Then run `sudo bash install.sh "$USER"` again: it sees the filled-in config, checks that age can encrypt for its keys, and switches the nightly timer on. `systemctl list-timers typeb-plane-backup` shows the next run. Missed runs, for example while the server was off, run at the next boot.
 
 **Health check.** A backup that fails quietly is worse than none, so give it a check that alerts when a night is missed. On [healthchecks.io](https://healthchecks.io), for example, create a check with period 1 day and grace 2 hours, and put its ping URL in `BACKUP_HEALTHCHECK_URL`. Each run pings `/start`, then the URL itself when it succeeds or `/fail` with the step that broke.
 
