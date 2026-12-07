@@ -92,6 +92,15 @@ mkdir -p "$WORK/out"
 healthcheck /start
 log "Backup $STAMP of $PLANE_DIR"
 
+# Before any work: a key this age can't use (post-quantum age1pq1... keys need age 1.3 or newer) would otherwise only
+# fail after the dump, the restore test and the file copy.
+STEP="checking that age can encrypt for BACKUP_AGE_RECIPIENTS"
+if ! age_problem=$(printf 'check' | age "${RECIPIENT_ARGS[@]}" 2>&1 >/dev/null); then
+  log "age $(age --version 2>/dev/null || true) can't encrypt for BACKUP_AGE_RECIPIENTS: $age_problem"
+  log "Post-quantum keys (age1pq1...) need age 1.3 or newer; see 'Keys to read the backups' in the README."
+  exit 1
+fi
+
 # rclone runs from its image with its remotes in a private env file: src is Plane's file bucket, dest the backups.
 provider() { case "$1" in *r2.cloudflarestorage.com*) echo Cloudflare ;; *) echo Other ;; esac; }
 STEP="reading the file storage settings"
