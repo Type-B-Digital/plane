@@ -1,0 +1,26 @@
+{% extends "typeb/oauth/base.html" %}
+{% block title %}Allow {{ application.name }}? · Plane{% endblock %}
+{% block content %}
+<h1>Allow {{ application.name }} to use Plane as you?</h1>
+<p>You're signed in as <strong>{{ user.display_name|default:user.email }}</strong>{% if user.display_name %} ({{ user.email }}){% endif %}.</p>
+<p>It will be able to {% if can_write %}see and change{% else %}see{% endif %} what you can in the workspace you pick:
+  work items, comments, pages, cycles, modules and more. It can't do anything you can't.</p>
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="request" value="{{ request_id }}">
+  <fieldset>
+    <legend>Workspace</legend>
+    {% for workspace in workspaces %}
+    <label class="choice">
+      <input type="radio" name="workspace" value="{{ workspace.id }}" required{% if forloop.first %} checked{% endif %}>
+      <span>{{ workspace.name }}</span>
+    </label>
+    {% endfor %}
+  </fieldset>
+  <div class="actions">
+    <button class="primary" type="submit" name="decision" value="allow">Allow</button>
+    <button type="submit" name="decision" value="deny" formnovalidate>Cancel</button>
+  </div>
+</form>
+<p class="small" style="margin-top: 20px">You can disconnect it at any time in <a href="/auth/o/connections/">Connected apps</a>.</p>
+{% endblock %}

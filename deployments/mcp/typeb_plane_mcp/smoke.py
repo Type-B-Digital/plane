@@ -11,7 +11,8 @@ against staging after each deploy, with an API key for a project member:
     PLANE_BASE_URL=... PLANE_API_KEY=... PLANE_WORKSPACE_SLUG=... SMOKE_PROJECT_ID=... typeb-plane-mcp-smoke
 
 By default it runs the server in-process, as the stdio set-up does. With SMOKE_MCP_URL, such as
-https://plane.example.com/mcp, it checks the team's shared server instead, sending only the API key, like Claude Code.
+https://plane.example.com/mcp, it checks the team's shared server instead, sending only the API key, like Claude Code,
+and also checks the documents OAuth clients read to find its sign-in.
 
 It prints one line per check and exits non-zero if any failed.
 """
@@ -22,7 +23,9 @@ import os
 import sys
 import time
 from datetime import date, timedelta
+from urllib.parse import urlsplit
 
+import httpx
 from fastmcp import Client
 from fastmcp.client.transports import StreamableHttpTransport
 
@@ -456,10 +459,49 @@ def connect():
     return Client(StreamableHttpTransport(url, headers={"Authorization": f"Bearer {os.environ['PLANE_API_KEY']}"}))
 
 
+async def oauth_discovery(run, url):
+    """The documents OAuth clients such as claude.ai read to find the sign-in, when the shared server has OAuth on."""
+    async with httpx.AsyncClient(timeout=15) as http:
+        challenge = await http.post(url, json={})
+        header = challenge.headers.get("www-authenticate", "")
+        if challenge.status_code != 401 or "resource_metadata=" not in header:
+            print("skip  oauth discovery: the shared server has no OAuth set up (API keys only)")
+            return
+
+        async def protected_resource():
+            metadata_url = header.split('resource_metadata="', 1)[1].split('"', 1)[0]
+            metadata = (await http.get(metadata_url)).raise_for_status().json()
+            if metadata.get("resource", "").rstrip("/") != url.rstrip("/"):
+                raise Failed(f"resource is {metadata.get('resource')}, not {url}")
+            return metadata["authorization_servers"][0]
+
+        issuer = await run.check("oauth: protected resource document", protected_resource)
+        if not issuer:
+            return
+
+        async def authorization_server():
+            parts = urlsplit(issuer)
+            # RFC 8414: the issuer's path goes after the well-known part.
+            metadata_url = (
+                f"{parts.scheme}://{parts.netloc}/.well-known/oauth-authorization-server{parts.path.rstrip('/')}"
+            )
+            metadata = (await http.get(metadata_url)).raise_for_status().json()
+            for field in ("authorization_endpoint", "token_endpoint", "registration_endpoint"):
+                if not metadata.get(field):
+                    raise Failed(f"the authorization server document has no {field}")
+            if "S256" not in metadata.get("code_challenge_methods_supported", []):
+                raise Failed("the authorization server doesn't offer PKCE S256")
+
+        await run.check("oauth: authorization server document", authorization_server)
+
+
 async def smoke(project_id):
     async with connect() as client:
         run = Smoke(client, project_id)
         try:
+            url = os.getenv("SMOKE_MCP_URL", "").strip()
+            if url:
+                await oauth_discovery(run, url)
             await run.run()
         finally:
             await run.clean_up()
