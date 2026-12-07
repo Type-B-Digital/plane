@@ -4,7 +4,8 @@
 
 """Work logs in the v1 API, at the paths and in the shapes Plane's MCP server and SDK use, and the WorkLog model."""
 
-from datetime import timedelta
+from datetime import datetime, timedelta
+from datetime import timezone as dt_timezone
 from unittest import mock
 
 import pytest
@@ -142,16 +143,21 @@ class TestLogTime:
         assert response.status_code == 400
         assert not WorkLog.objects.exists()
 
-    def test_refuses_a_day_in_the_future(self, tracked):
+    @pytest.mark.parametrize(("day", "status"), [("2026-12-08", 201), ("2026-12-09", 400)])
+    def test_takes_the_persons_today_even_where_their_profile_is_a_day_behind(self, tracked, day, status):
+        # 20:00 UTC on 7 December: already 8 December in Colombo (UTC+5:30), and in Kiribati (UTC+14) until 10:00.
+        # The member's profile is on UTC, so the server's own "today" for them is still the 7th.
         work_item = make_work_item(tracked, tracked.users["admin"])
-        tomorrow = timezone.localdate() + timedelta(days=1)
+        evening = datetime(2026, 12, 7, 20, 0, tzinfo=dt_timezone.utc)
 
-        response = tracked.clients["member"].post(
-            url(tracked, work_item), {"duration": 30, "logged_at": tomorrow.isoformat()}, format="json"
-        )
+        with mock.patch("plane.typeb.worklogs.timezone.now", return_value=evening):
+            response = tracked.clients["member"].post(
+                url(tracked, work_item), {"duration": 30, "logged_at": day}, format="json"
+            )
 
-        assert response.status_code == 400
-        assert "logged_at" in response.json()
+        assert response.status_code == status
+        if status == 400:
+            assert "logged_at" in response.json()
 
     def test_guests_cannot_log_time(self, tracked):
         Project.objects.filter(pk=tracked.project.pk).update(guest_view_all_features=True)

@@ -82,7 +82,8 @@ export const WorkLogExports = observer(function WorkLogExports(props: Props) {
           {exports.map((item) => (
             <li key={item.id} className="flex items-center gap-3 px-4 py-2.5">
               <span className="grow text-body-xs-regular text-secondary">
-                {renderFormattedDate(item.created_at)} {renderFormattedTime(item.created_at)} ·{" "}
+                {/* A Date, not the ISO string: the string's date part is the UTC day, not the reader's. */}
+                {renderFormattedDate(new Date(item.created_at))} {renderFormattedTime(item.created_at)} ·{" "}
                 {item.provider.toUpperCase()}
               </span>
               <Badge

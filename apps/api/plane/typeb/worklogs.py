@@ -16,6 +16,8 @@ The rules:
 """
 
 # Python imports
+from datetime import timedelta
+from datetime import timezone as dt_timezone
 from decimal import ROUND_HALF_UP, Decimal
 
 # Django imports
@@ -95,6 +97,12 @@ def totals_by_work_item(work_logs):
     ]
 
 
+def latest_day():
+    """The latest date it is anywhere on Earth (UTC+14). A person's browser and their profile's time zone can disagree
+    about what day it is, so "today" for them can be later than the server's today in their profile's zone."""
+    return (timezone.now().astimezone(dt_timezone.utc) + timedelta(hours=14)).date()
+
+
 def hours(minutes):
     """Minutes as hours with two decimals, as a string, for spreadsheets."""
     return str((Decimal(minutes) / 60).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
@@ -150,7 +158,8 @@ class WorkLogWriteSerializer(serializers.ModelSerializer):
     )
     description = serializers.CharField(required=False, allow_blank=True, allow_null=True, max_length=10000)
     logged_at = serializers.DateField(
-        required=False, help_text="The day worked, YYYY-MM-DD; today by default. Can't be in the future."
+        required=False,
+        help_text="The day worked, YYYY-MM-DD; today by default. Can't be a day that hasn't begun anywhere yet.",
     )
 
     class Meta:
@@ -161,8 +170,9 @@ class WorkLogWriteSerializer(serializers.ModelSerializer):
         return (value or "").strip()
 
     def validate_logged_at(self, value):
-        # The request's time zone is the user's (TimezoneMixin), so "today" is their today.
-        if value > timezone.localdate():
+        # Not timezone.localdate(): that's today in the profile's time zone, which can be a day behind the person's
+        # own clock (a profile left on UTC, used from UTC+5:30, just after midnight).
+        if value > latest_day():
             raise serializers.ValidationError("Work can't be logged for a day that hasn't happened yet.")
         return value
 
