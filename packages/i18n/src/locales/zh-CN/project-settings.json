@@ -164,7 +164,9 @@
         },
         "time": {
           "label": "时间",
-          "hours": "小时"
+          "hours": "小时",
+          "minutes": "分钟",
+          "custom": "自定义"
         }
       },
       "edit": {

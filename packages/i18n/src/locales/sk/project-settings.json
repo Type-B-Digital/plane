@@ -164,7 +164,9 @@
         },
         "time": {
           "label": "Čas",
-          "hours": "Hodiny"
+          "hours": "Hodiny",
+          "minutes": "Minúty",
+          "custom": "Vlastné"
         }
       },
       "edit": {

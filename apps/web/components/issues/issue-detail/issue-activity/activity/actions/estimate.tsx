@@ -8,6 +8,7 @@ import { observer } from "mobx-react";
 import { EstimateOutline } from "@makeplane/propel/icons";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
+import { formatMinutes } from "@/components/typeb/estimates/helpers";
 // components
 import { IssueActivityBlockComponent, IssueLink } from "./";
 
@@ -24,6 +25,10 @@ export const IssueEstimateActivity = observer(function IssueEstimateActivity(pro
 
   if (!activity) return <></>;
 
+  // Type B: a time estimate's values are minutes (see TYPEB_CHANGES.md)
+  const value = activity.new_value ? activity.new_value : activity?.old_value;
+  const displayValue = activity.field === "estimate_time" && value ? formatMinutes(Number(value)) : value;
+
   return (
     <IssueActivityBlockComponent
       icon={<EstimateOutline className="h-3.5 w-3.5 text-secondary" aria-hidden="true" />}
@@ -32,7 +37,7 @@ export const IssueEstimateActivity = observer(function IssueEstimateActivity(pro
     >
       <>
         {activity.new_value ? `set the estimate point to ` : `removed the estimate point`}
-        {activity.new_value ? activity.new_value : activity?.old_value}
+        {displayValue}
         {showIssue && (activity.new_value ? ` to ` : ` from `)}
         {showIssue && <IssueLink activityId={activityId} />}.
       </>

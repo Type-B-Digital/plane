@@ -17,6 +17,8 @@ import { validateCycleSnapshot } from "@/components/cycles/analytics-sidebar/iss
 import { EstimateTypeDropdown } from "@/components/cycles/dropdowns";
 // hooks
 import { useCycle } from "@/hooks/store/use-cycle";
+import { useIsTimeEstimate } from "@/components/typeb/estimates/estimate-totals";
+import { chartInHours, minutesToHours } from "@/components/typeb/estimates/helpers";
 
 type ProgressChartProps = {
   workspaceSlug: string;
@@ -38,6 +40,9 @@ export const SidebarChart = observer(function SidebarChart(props: ProgressChartP
   const totalEstimatePoints = cycleDetails?.total_estimate_points || 0;
   const totalIssues = cycleDetails?.total_issues || 0;
   const estimateType = getEstimateTypeByCycleId(cycleId);
+  // Type B: plot a time estimate's minutes as hours (see TYPEB_CHANGES.md)
+  const isTimeEstimate = useIsTimeEstimate(projectId);
+  const inHours = isTimeEstimate && estimateType === "points";
 
   const chartDistributionData =
     estimateType === "points" ? cycleDetails?.estimate_distribution : cycleDetails?.distribution || undefined;
@@ -72,11 +77,19 @@ export const SidebarChart = observer(function SidebarChart(props: ProgressChartP
         <div>
           {cycleStartDate && cycleEndDate && completionChartDistributionData ? (
             <Fragment>
-              <ProgressChart
-                distribution={completionChartDistributionData}
-                totalIssues={estimateType === "points" ? totalEstimatePoints : totalIssues}
-                plotTitle={estimateType === "points" ? t("points") : t("work_items")}
-              />
+              {inHours ? (
+                <ProgressChart
+                  distribution={chartInHours(completionChartDistributionData)}
+                  totalIssues={minutesToHours(totalEstimatePoints)}
+                  plotTitle={t("project_settings.estimates.systems.time.hours")}
+                />
+              ) : (
+                <ProgressChart
+                  distribution={completionChartDistributionData}
+                  totalIssues={estimateType === "points" ? totalEstimatePoints : totalIssues}
+                  plotTitle={estimateType === "points" ? t("points") : t("work_items")}
+                />
+              )}
             </Fragment>
           ) : (
             <Loader className="mt-4 h-[160px] w-full">

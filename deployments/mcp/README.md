@@ -68,6 +68,7 @@ claude mcp add plane --scope user -e PLANE_BASE_URL=<your Plane URL> -e PLANE_WO
 | `page`                                                                          | Project pages: read, create, edit, archive, delete, and link to work items. No workspace pages or collections.                                                                                                                                      |
 | `workitem_comment`, `workitem_link`, `workitem_activity`, `workitem_attachment` | Everything.                                                                                                                                                                                                                                         |
 | `project`, `state`, `label`, `intake`, `member`                                 | Mostly. Not available: project feature settings and work log summaries, workspace-level states, and changing members or roles (Claude can list members and roles). Only project and workspace admins can accept, decline or snooze intake requests. |
+| `project_estimate`                                                              | A project's estimate system (points, categories or time) and its values. Any project member can read them, so Claude can set a work item's estimate; only project admins can change them. Time values are minutes.                                  |
 | `get_pql_reference`                                                             | The query language reference Claude reads before filtering.                                                                                                                                                                                         |
 
 Hidden because this edition doesn't have them:
@@ -76,7 +77,7 @@ Hidden because this edition doesn't have them:
 - initiatives, milestones and releases;
 - dashboards;
 - templates, work logs, work item types and custom properties;
-- page collections, workspace settings and estimates;
+- page collections and workspace settings;
 - subscribers.
 
 Claude can also find related work items with PQL, for example `blockedBy("WEB-5")`.

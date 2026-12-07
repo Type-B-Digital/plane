@@ -24,6 +24,8 @@ import { ModuleProgressStats } from "@/components/modules";
 import { useProjectEstimates } from "@/hooks/store/estimates";
 import { useModule } from "@/hooks/store/use-module";
 import { useWorkItemFilters } from "@/hooks/store/work-item-filters/use-work-item-filters";
+import { EstimateTotalFormatProvider } from "@/components/typeb/estimates/estimate-totals";
+import { formatMinutes } from "@/components/typeb/estimates/helpers";
 // local imports
 import { ModuleProgressSummary } from "./progress-summary";
 import { ModuleSidebarGroup } from "./sidebar-group";
@@ -63,10 +65,18 @@ export const ModuleAnalyticsProgress = observer(function ModuleAnalyticsProgress
   const selectedStateGroups = moduleFilter?.findFirstConditionByPropertyAndOperator("state_group", "in");
   const moduleDetails = getModuleById(moduleId);
   const plotType: TModulePlotType = getPlotTypeByModuleId(moduleId);
-  const isCurrentProjectEstimateEnabled = projectId && areEstimateEnabledByProjectId(projectId) ? true : false;
+  const isCurrentProjectEstimateEnabled = Boolean(projectId && areEstimateEnabledByProjectId(projectId));
   const estimateDetails =
     isCurrentProjectEstimateEnabled && currentActiveEstimateId && estimateById(currentActiveEstimateId);
   const isCurrentEstimateTypeIsPoints = estimateDetails && estimateDetails?.type === EEstimateSystem.POINTS;
+  // Type B: a time estimate has estimate progress too, in minutes shown as hours and minutes (see TYPEB_CHANGES.md)
+  const isTimeEstimate = estimateDetails && estimateDetails?.type === EEstimateSystem.TIME;
+  const plotTypeOptions = isTimeEstimate
+    ? moduleBurnDownChartOptions.map((option) =>
+        option.value === "points" ? { ...option, i18n_label: "project_settings.estimates.systems.time.label" } : option
+      )
+    : moduleBurnDownChartOptions;
+  const formatTotal = isTimeEstimate && plotType === "points" ? formatMinutes : undefined;
   const totalIssues = moduleDetails?.total_issues || 0;
   const totalEstimatePoints = moduleDetails?.total_estimate_points || 0;
   const chartDistributionData =
@@ -136,6 +146,7 @@ export const ModuleAnalyticsProgress = observer(function ModuleAnalyticsProgress
     <div className="flex flex-col gap-5">
       <ModuleProgressSummary
         plotType={plotType}
+        formatValue={formatTotal}
         stateGroupCounts={groupedIssues}
         total={progressTotal}
         percentage={progressPercentage}
@@ -149,17 +160,19 @@ export const ModuleAnalyticsProgress = observer(function ModuleAnalyticsProgress
       {isModuleDateValid ? (
         // assignee and label breakdown
         chartDistributionData && (
-          <ModuleProgressStats
-            distribution={chartDistributionData}
-            handleFiltersUpdate={handleFiltersUpdate}
-            isEditable={isFilterable}
-            moduleId={moduleId}
-            plotType={plotType}
-            selectedFilters={{
-              assignees: selectedAssignees,
-              labels: selectedLabels,
-            }}
-          />
+          <EstimateTotalFormatProvider value={formatTotal}>
+            <ModuleProgressStats
+              distribution={chartDistributionData}
+              handleFiltersUpdate={handleFiltersUpdate}
+              isEditable={isFilterable}
+              moduleId={moduleId}
+              plotType={plotType}
+              selectedFilters={{
+                assignees: selectedAssignees,
+                labels: selectedLabels,
+              }}
+            />
+          </EstimateTotalFormatProvider>
         )
       ) : (
         <div className="flex items-center gap-1">
@@ -181,11 +194,11 @@ export const ModuleAnalyticsProgress = observer(function ModuleAnalyticsProgress
       label={t("common.progress")}
       trailing={
         <div className="flex items-center gap-2">
-          {isCurrentEstimateTypeIsPoints && (
+          {(isCurrentEstimateTypeIsPoints || isTimeEstimate) && (
             <>
               <Select<PlotTypeOption>
-                getValues={() => moduleBurnDownChartOptions}
-                value={moduleBurnDownChartOptions.find((v) => v.value === plotType) ?? null}
+                getValues={() => plotTypeOptions}
+                value={plotTypeOptions.find((v) => v.value === plotType) ?? null}
                 onChange={(val) => void onChange(val as TModulePlotType)}
                 getOptionValue={(option) => option.value}
                 getOptionLabel={(option) => t(option.i18n_label)}
@@ -193,7 +206,7 @@ export const ModuleAnalyticsProgress = observer(function ModuleAnalyticsProgress
                 pinSelected={false}
               >
                 <Select.Trigger variant="select-md" className="w-auto">
-                  <span>{t(moduleBurnDownChartOptions.find((v) => v.value === plotType)?.i18n_label || "none")}</span>
+                  <span>{t(plotTypeOptions.find((v) => v.value === plotType)?.i18n_label || "none")}</span>
                 </Select.Trigger>
               </Select>
               {loader && <Spinner className="h-3 w-3" />}

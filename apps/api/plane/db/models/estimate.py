@@ -13,6 +13,8 @@ from .project import ProjectBaseModel
 class EstimateType(models.TextChoices):
     CATEGORIES = "categories", "Categories"
     POINTS = "points", "Points"
+    # Type B: time estimates, in whole minutes (see TYPEB_CHANGES.md)
+    TIME = "time", "Time"
 
 
 class Estimate(ProjectBaseModel):

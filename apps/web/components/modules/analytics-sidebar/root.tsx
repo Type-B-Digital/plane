@@ -36,6 +36,7 @@ import { MemberSelect } from "@/components/dropdowns/member/member-select";
 import { CreateUpdateModuleLinkModal, ModuleAnalyticsProgress, ModuleLinksList } from "@/components/modules";
 import { ModuleStatusDropdown } from "@/components/modules/module-status-dropdown";
 import { ModuleQuickActions } from "@/components/modules/quick-actions";
+import { formatMinutes } from "@/components/typeb/estimates/helpers";
 // hooks
 import { useProjectEstimates } from "@/hooks/store/estimates";
 import { useModule } from "@/hooks/store/use-module";
@@ -150,7 +151,10 @@ export const ModuleAnalyticsSidebar = observer(function ModuleAnalyticsSidebar(p
   const moduleDetails = getModuleById(moduleId);
   const areEstimateEnabled = projectId && areEstimateEnabledByProjectId(projectId.toString());
   const estimateType = areEstimateEnabled && currentActiveEstimateId && estimateById(currentActiveEstimateId);
-  const isEstimatePointValid = estimateType && estimateType?.type == EEstimateSystem.POINTS ? true : false;
+  // Type B: time estimates have totals too, in minutes (see TYPEB_CHANGES.md)
+  const isTimeEstimate = Boolean(estimateType && estimateType.type === EEstimateSystem.TIME);
+  const isEstimatePointValid = Boolean(estimateType && estimateType?.type == EEstimateSystem.POINTS) || isTimeEstimate;
+  const formatEstimate = (value: number | undefined) => (isTimeEstimate ? formatMinutes(value ?? 0) : value);
 
   const { reset, control } = useForm({
     defaultValues,
@@ -244,7 +248,7 @@ export const ModuleAnalyticsSidebar = observer(function ModuleAnalyticsSidebar(p
   const issueEstimatePointCount =
     moduleDetails.total_estimate_points === 0
       ? "0 work items"
-      : `${moduleDetails.completed_estimate_points}/${moduleDetails.total_estimate_points}`;
+      : `${formatEstimate(moduleDetails.completed_estimate_points)}/${formatEstimate(moduleDetails.total_estimate_points)}`;
 
   const isEditingAllowed = allowPermissions(
     [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
@@ -398,7 +402,10 @@ export const ModuleAnalyticsSidebar = observer(function ModuleAnalyticsSidebar(p
              * NOTE: Render this section when estimate points of he projects is enabled and the estimate system is points
              */}
             {isEstimatePointValid && (
-              <SidebarPropertyListItem icon={WorkItemsOutline} label={t("points")}>
+              <SidebarPropertyListItem
+                icon={WorkItemsOutline}
+                label={isTimeEstimate ? t("project_settings.estimates.systems.time.label") : t("points")}
+              >
                 <span className="px-1.5 text-body-xs-regular text-tertiary">{issueEstimatePointCount}</span>
               </SidebarPropertyListItem>
             )}

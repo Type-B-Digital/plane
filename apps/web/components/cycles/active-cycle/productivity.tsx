@@ -20,6 +20,8 @@ import ProgressChart from "@/components/core/sidebar/progress-chart";
 import { SimpleEmptyState } from "@/components/empty-state/simple-empty-state-root";
 // hooks
 import { useCycle } from "@/hooks/store/use-cycle";
+import { useIsTimeEstimate } from "@/components/typeb/estimates/estimate-totals";
+import { chartInHours, formatMinutes, minutesToHours } from "@/components/typeb/estimates/helpers";
 import { EstimateTypeDropdown } from "../dropdowns/estimate-type-dropdown";
 
 export type ActiveCycleProductivityProps = {
@@ -39,6 +41,9 @@ export const ActiveCycleProductivity = observer(function ActiveCycleProductivity
   // derived values
   const estimateType: TCycleEstimateType = (cycle && getEstimateTypeByCycleId(cycle.id)) || "issues";
   const resolvedPath = resolvedTheme === "light" ? lightChartAsset : darkChartAsset;
+  // Type B: a time estimate's totals are minutes: plot them as hours (see TYPEB_CHANGES.md)
+  const isTimeEstimate = useIsTimeEstimate(projectId);
+  const inHours = isTimeEstimate && estimateType === "points";
 
   const onChange = async (value: TCycleEstimateType) => {
     if (!workspaceSlug || !projectId || !cycle || !cycle.id) return;
@@ -63,7 +68,9 @@ export const ActiveCycleProductivity = observer(function ActiveCycleProductivity
           <>
             <div className="h-full w-full px-2">
               <div className="flex items-center justify-end gap-4 py-1 text-caption-sm-regular text-tertiary">
-                {estimateType === "points" ? (
+                {inHours ? (
+                  <span>{`Pending time - ${formatMinutes(cycle.backlog_estimate_points + cycle.unstarted_estimate_points + cycle.started_estimate_points)}`}</span>
+                ) : estimateType === "points" ? (
                   <span>{`Pending points - ${cycle.backlog_estimate_points + cycle.unstarted_estimate_points + cycle.started_estimate_points}`}</span>
                 ) : (
                   <span>{`Pending work items - ${cycle.backlog_issues + cycle.unstarted_issues + cycle.started_issues}`}</span>
@@ -73,7 +80,13 @@ export const ActiveCycleProductivity = observer(function ActiveCycleProductivity
               <div className="relative h-full">
                 {completionChartDistributionData && (
                   <Fragment>
-                    {estimateType === "points" ? (
+                    {inHours ? (
+                      <ProgressChart
+                        distribution={chartInHours(completionChartDistributionData)}
+                        totalIssues={minutesToHours(cycle.total_estimate_points || 0)}
+                        plotTitle={"hours"}
+                      />
+                    ) : estimateType === "points" ? (
                       <ProgressChart
                         distribution={completionChartDistributionData}
                         totalIssues={cycle.total_estimate_points || 0}

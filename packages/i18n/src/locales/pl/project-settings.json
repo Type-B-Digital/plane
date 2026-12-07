@@ -164,7 +164,9 @@
         },
         "time": {
           "label": "Czas",
-          "hours": "Godziny"
+          "hours": "Godziny",
+          "minutes": "Minuty",
+          "custom": "Własny"
         }
       },
       "edit": {

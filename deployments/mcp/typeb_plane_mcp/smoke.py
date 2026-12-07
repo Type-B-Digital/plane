@@ -41,6 +41,7 @@ class Failed(Exception):
 SKIPPED = {
     "not enabled for this project": "the feature is switched off on this project",
     "Only project admins": "only project admins can do this, and the API key's user isn't one",
+    "Estimate not found": "the project has no estimate",
 }
 
 
@@ -139,6 +140,7 @@ class Smoke:
         for action in ("label", "cycle", "module", "intake", "page"):
             await self.check(f"{action} list", lambda action=action: self.project(action, "list"))
         await self.views()
+        await self.estimates()
         await self.check("get_pql_reference", lambda: self.call("get_pql_reference", detail="brief"))
 
         await self.check("workitem list", lambda: self.project("workitem", "list"))
@@ -185,6 +187,15 @@ class Smoke:
             raise Failed("creating a view should be refused: views are read-only here")
 
         await self.check("view create is refused", refused)
+
+    async def estimates(self):
+        """Read-only: the project's estimate and its values. Changing an estimate is for project admins."""
+        estimate = await self.check("project_estimate retrieve", lambda: self.project("project_estimate", "retrieve"))
+        if estimate:
+            await self.check(
+                "project_estimate list_points",
+                lambda: self.project("project_estimate", "list_points", estimate_id=estimate["id"]),
+            )
 
     async def writes(self, me, project, states):
         label = await self.check("label create", lambda: self.project("label", "create", name=self.tag))

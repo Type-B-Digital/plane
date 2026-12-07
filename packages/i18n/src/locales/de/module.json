@@ -7,6 +7,7 @@
       "progress": {
         "done": "{completed} von {scope, plural, one {# Arbeitselement} other {# Arbeitselementen}} erledigt",
         "points_done": "{completed} von {scope, plural, one {# Punkt} other {# Punkten}} erledigt",
+        "time_done": "{completed} von {scope} erledigt",
         "empty": "Fügen Sie dem Modul Arbeitselemente hinzu, um den Fortschritt zu verfolgen."
       }
     }

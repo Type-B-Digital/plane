@@ -164,7 +164,9 @@
         },
         "time": {
           "label": "時間",
-          "hours": "小時"
+          "hours": "小時",
+          "minutes": "分鐘",
+          "custom": "自訂"
         }
       },
       "edit": {

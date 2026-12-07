@@ -7,6 +7,7 @@
       "progress": {
         "done": "{completed} dari {scope, plural, one {# item kerja} other {# item kerja}} selesai",
         "points_done": "{completed} dari {scope, plural, one {# poin} other {# poin}} selesai",
+        "time_done": "{completed} dari {scope} selesai",
         "empty": "Tambahkan item kerja ke modul untuk melacak progres."
       }
     }

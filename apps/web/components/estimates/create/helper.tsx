@@ -13,6 +13,9 @@ export const isEstimateSystemEnabled = (key: TEstimateSystemKeys) => {
       return true;
     case EEstimateSystem.CATEGORIES:
       return true;
+    // Type B: time estimates (see TYPEB_CHANGES.md)
+    case EEstimateSystem.TIME:
+      return true;
     default:
       return false;
   }

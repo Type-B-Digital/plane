@@ -164,7 +164,9 @@
         },
         "time": {
           "label": "Timp",
-          "hours": "Ore"
+          "hours": "Ore",
+          "minutes": "Minute",
+          "custom": "Personalizat"
         }
       },
       "edit": {

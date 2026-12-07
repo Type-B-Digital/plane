@@ -164,7 +164,9 @@
         },
         "time": {
           "label": "Waktu",
-          "hours": "Jam"
+          "hours": "Jam",
+          "minutes": "Menit",
+          "custom": "Kustom"
         }
       },
       "edit": {

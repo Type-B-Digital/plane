@@ -7,6 +7,7 @@
       "progress": {
         "done": "{completed} of {scope, plural, one {# work item} other {# work items}} done",
         "points_done": "{completed} of {scope, plural, one {# point} other {# points}} done",
+        "time_done": "{completed} of {scope} done",
         "empty": "Add work items to the module to track progress."
       }
     }

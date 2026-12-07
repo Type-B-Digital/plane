@@ -3,10 +3,11 @@
 # See the LICENSE file for details.
 
 """Type B additions to the public v1 API, mounted under /api/v1/ next to Plane's own routes: project pages, work item
-page links, work item queries, relations, intake triage and roles."""
+page links, work item queries, relations, intake triage, roles and project estimates."""
 
 from django.urls import path
 
+from plane.typeb.api.estimates import EstimateEndpoint, EstimatePointDetailEndpoint, EstimatePointListCreateEndpoint
 from plane.typeb.api.intake import IntakeStatusEndpoint
 from plane.typeb.api.roles import RoleDetailEndpoint, RoleListEndpoint
 from plane.typeb.api.relations import (
@@ -28,6 +29,22 @@ from plane.typeb.api.work_items import (
 )
 
 urlpatterns = [
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/estimates/",
+        EstimateEndpoint.as_view(http_method_names=["get", "post", "patch", "delete"]),
+        name="typeb-project-estimate",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/estimates/<uuid:estimate_id>/estimate-points/",
+        EstimatePointListCreateEndpoint.as_view(http_method_names=["get", "post"]),
+        name="typeb-estimate-points",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/estimates/<uuid:estimate_id>/estimate-points/"
+        "<uuid:estimate_point_id>/",
+        EstimatePointDetailEndpoint.as_view(http_method_names=["patch", "delete"]),
+        name="typeb-estimate-point-detail",
+    ),
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/intake-issues/<uuid:issue_id>/status/",
         IntakeStatusEndpoint.as_view(http_method_names=["patch"]),

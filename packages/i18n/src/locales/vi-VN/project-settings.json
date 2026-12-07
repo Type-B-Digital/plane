@@ -164,7 +164,9 @@
         },
         "time": {
           "label": "Thời gian",
-          "hours": "Giờ"
+          "hours": "Giờ",
+          "minutes": "Phút",
+          "custom": "Tùy chỉnh"
         }
       },
       "edit": {

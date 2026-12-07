@@ -7,6 +7,7 @@
       "progress": {
         "done": "已完成 {completed}/{scope, plural, one {# 個工作事項} other {# 個工作事項}}",
         "points_done": "已完成 {completed}/{scope, plural, one {# 點} other {# 點}}",
+        "time_done": "已完成 {completed}/{scope}",
         "empty": "將工作事項加入模組以追蹤進度。"
       }
     }

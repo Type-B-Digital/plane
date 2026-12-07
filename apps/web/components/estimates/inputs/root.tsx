@@ -10,6 +10,7 @@ import { EEstimateSystem } from "@plane/types";
 // local imports
 import { EstimateNumberInput } from "./number-input";
 import { EstimateTextInput } from "./text-input";
+import { EstimateTimeInput } from "@/components/typeb/estimates/time-input";
 
 type TEstimateInputRootProps = {
   estimateType: TEstimateSystemKeys;
@@ -32,8 +33,9 @@ export function EstimateInputRoot(props: TEstimateInputRootProps) {
       );
     case EEstimateSystem.CATEGORIES:
       return <EstimateTextInput size={size} value={value} handleEstimateInputValue={handleEstimateInputValue} />;
+    // Type B: hours and minutes, kept as whole minutes (see TYPEB_CHANGES.md)
     case EEstimateSystem.TIME:
-      return <></>;
+      return <EstimateTimeInput size={size} value={value} handleEstimateInputValue={handleEstimateInputValue} />;
     default:
       return null;
   }

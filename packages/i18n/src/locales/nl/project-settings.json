@@ -164,7 +164,9 @@
         },
         "time": {
           "label": "Tijd",
-          "hours": "Uren"
+          "hours": "Uren",
+          "minutes": "Minuten",
+          "custom": "Aangepast"
         }
       },
       "edit": {
