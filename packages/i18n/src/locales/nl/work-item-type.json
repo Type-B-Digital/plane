@@ -399,6 +399,7 @@
       "deactivate": "Deactiveren",
       "activated_toast": "{name} kan weer aan werkitems worden toegewezen.",
       "deactivated_toast": "{name} kan niet meer aan werkitems worden toegewezen. Werkitems die dit type hebben, behouden het.",
+      "inactive_column": "Dit type is inactief: werkitems kunnen er niet naartoe worden verplaatst.",
       "default_set_toast": "{name} is nu het standaardtype.",
       "default_tooltip": "Nieuwe werkitems krijgen dit type, tenzij er een ander wordt gekozen.",
       "change_error": "Het werkitemtype kon niet worden gewijzigd. Probeer het opnieuw.",

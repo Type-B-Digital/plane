@@ -399,6 +399,7 @@
       "deactivate": "Deactivate",
       "activated_toast": "{name} can be given to work items again.",
       "deactivated_toast": "{name} can no longer be given to work items. Work items that have it keep it.",
+      "inactive_column": "This type is inactive: work items can't be moved to it.",
       "default_set_toast": "{name} is now the default type.",
       "default_tooltip": "New work items get this type unless another one is picked.",
       "change_error": "Couldn't change the work item type. Please try again.",

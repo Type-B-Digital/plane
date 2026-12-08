@@ -399,6 +399,7 @@
       "deactivate": "Devre dışı bırak",
       "activated_toast": "{name} yeniden iş öğelerine atanabilir.",
       "deactivated_toast": "{name} artık iş öğelerine atanamaz. Bu türe sahip iş öğeleri onu korur.",
+      "inactive_column": "Bu tür etkin değil: iş öğeleri bu türe taşınamaz.",
       "default_set_toast": "{name} artık varsayılan tür.",
       "default_tooltip": "Başka bir tür seçilmedikçe yeni iş öğeleri bu türü alır.",
       "change_error": "İş öğesi türü değiştirilemedi. Lütfen tekrar deneyin.",

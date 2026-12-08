@@ -399,6 +399,7 @@
       "deactivate": "Dezactivează",
       "activated_toast": "{name} poate fi atribuit din nou elementelor de lucru.",
       "deactivated_toast": "{name} nu mai poate fi atribuit elementelor de lucru. Elementele care îl au îl păstrează.",
+      "inactive_column": "Acest tip este inactiv: elementele de lucru nu pot fi mutate în el.",
       "default_set_toast": "{name} este acum tipul implicit.",
       "default_tooltip": "Elementele de lucru noi primesc acest tip, dacă nu este ales altul.",
       "change_error": "Tipul elementului de lucru nu a putut fi schimbat. Încercați din nou.",

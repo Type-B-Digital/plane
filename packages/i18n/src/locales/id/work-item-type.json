@@ -399,6 +399,7 @@
       "deactivate": "Nonaktifkan",
       "activated_toast": "{name} dapat diberikan lagi ke item kerja.",
       "deactivated_toast": "{name} tidak dapat lagi diberikan ke item kerja. Item kerja yang sudah memilikinya tetap mempertahankannya.",
+      "inactive_column": "Tipe ini tidak aktif: item kerja tidak dapat dipindahkan ke tipe ini.",
       "default_set_toast": "{name} sekarang menjadi tipe default.",
       "default_tooltip": "Item kerja baru mendapat tipe ini kecuali tipe lain dipilih.",
       "change_error": "Tidak dapat mengubah tipe item kerja. Silakan coba lagi.",

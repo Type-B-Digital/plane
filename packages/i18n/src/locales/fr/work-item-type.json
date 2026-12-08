@@ -399,6 +399,7 @@
       "deactivate": "Désactiver",
       "activated_toast": "{name} peut de nouveau être attribué aux éléments de travail.",
       "deactivated_toast": "{name} ne peut plus être attribué aux éléments de travail. Les éléments qui l'ont le conservent.",
+      "inactive_column": "Ce type est inactif : les éléments de travail ne peuvent pas y être déplacés.",
       "default_set_toast": "{name} est désormais le type par défaut.",
       "default_tooltip": "Les nouveaux éléments de travail reçoivent ce type, sauf si un autre est choisi.",
       "change_error": "Impossible de modifier le type de l'élément de travail. Veuillez réessayer.",

@@ -45,6 +45,7 @@ from plane.typeb.work_item_types import (
     WorkItemTypeWriteSerializer,
     delete_type,
     enable_work_item_types,
+    lock_type,
     name_taken,
     project_types,
     work_items_with_type,
@@ -85,6 +86,18 @@ class WorkItemTypeEndpointMixin:
     def answer(self, issue_type, status_code=status.HTTP_200_OK):
         return Response(WorkItemTypeSerializer(issue_type).data, status=status_code)
 
+    def name_conflict(self, data, issue_type=None):
+        """409 with the other type's id when the request names a type the project already has, else None."""
+        if "name" not in data:
+            return None
+        others = self.types().filter(name__iexact=str(data.get("name") or "").strip())
+        if issue_type is not None:
+            others = others.exclude(pk=issue_type.pk)
+        existing = others.first()
+        if existing is None:
+            return None
+        return error(name_taken(existing.name), status.HTTP_409_CONFLICT, id=str(existing.id))
+
 
 class WorkItemTypeListCreate(WorkItemTypeEndpointMixin):
     @extend_schema(
@@ -114,9 +127,9 @@ class WorkItemTypeListCreate(WorkItemTypeEndpointMixin):
         project = self.project()
         if not project.is_issue_type_enabled:
             return error(TYPES_OFF, status.HTTP_400_BAD_REQUEST)
-        existing = self.types().filter(name__iexact=str(request.data.get("name", "")).strip()).first()
-        if existing is not None:
-            return error(name_taken(existing.name), status.HTTP_409_CONFLICT, id=str(existing.id))
+        conflict = self.name_conflict(request.data)
+        if conflict is not None:
+            return conflict
         serializer = WorkItemTypeWriteSerializer(data=request.data, project_id=project.id)
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -146,10 +159,17 @@ class WorkItemTypeDetail(WorkItemTypeEndpointMixin):
             "project's default. Project admins only."
         ),
         request=WorkItemTypeWriteSerializer,
-        responses={200: WorkItemTypeSerializer, 400: OpenApiResponse(description="Invalid input.")},
+        responses={
+            200: WorkItemTypeSerializer,
+            400: OpenApiResponse(description="Invalid input."),
+            409: OpenApiResponse(description="Another type of the project has that name."),
+        },
     )
     def patch(self, request, slug, project_id, type_id):
         issue_type = self.issue_type()
+        conflict = self.name_conflict(request.data, issue_type)
+        if conflict is not None:
+            return conflict
         serializer = WorkItemTypeWriteSerializer(issue_type, data=request.data, partial=True, project_id=project_id)
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -169,13 +189,15 @@ class WorkItemTypeDetail(WorkItemTypeEndpointMixin):
         },
     )
     def delete(self, request, slug, project_id, type_id):
-        issue_type = self.issue_type()
-        if issue_type.is_default:
-            return error(DEFAULT_CANT_BE_DELETED, status.HTTP_400_BAD_REQUEST)
-        in_use = work_items_with_type(issue_type).count()
-        if in_use:
-            return error(TYPE_IN_USE, status.HTTP_400_BAD_REQUEST, work_item_count=in_use)
-        delete_type(issue_type, project_id)
+        # Checked and deleted in one transaction, with the type locked: a work item given the type meanwhile is counted.
+        with transaction.atomic():
+            issue_type = lock_type(self.issue_type())
+            if issue_type.is_default:
+                return error(DEFAULT_CANT_BE_DELETED, status.HTTP_400_BAD_REQUEST)
+            in_use = work_items_with_type(issue_type).count()
+            if in_use:
+                return error(TYPE_IN_USE, status.HTTP_400_BAD_REQUEST, work_item_count=in_use)
+            delete_type(issue_type, project_id)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

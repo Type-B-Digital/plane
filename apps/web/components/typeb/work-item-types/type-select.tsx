@@ -7,6 +7,7 @@
 // Type B: work item types (see TYPEB_CHANGES.md).
 
 import { observer } from "mobx-react";
+import { useParams } from "next/navigation";
 import { Select } from "@plane/blocks/select";
 import type { SelectVariant } from "@plane/blocks/select";
 import { useTranslation } from "@plane/i18n";
@@ -30,8 +31,9 @@ type Props = {
 /** Picks one of the project's active types. A work item's current type stays listed when it has been deactivated. */
 export const WorkItemTypeSelect = observer(function WorkItemTypeSelect(props: Props) {
   const { projectId, value, onChange, variant, disabled = false, className, tabIndex, showLabel = true } = props;
+  const { workspaceSlug } = useParams();
   const { t } = useTranslation();
-  const { getSelectableTypes, getTypeById } = useWorkItemTypes();
+  const { getSelectableTypes, getTypeById, fetchProjectTypes } = useWorkItemTypes();
   const options = getSelectableTypes(projectId, value);
   const selected = getTypeById(value) ?? null;
   const placeholder = t("issue.display.properties.issue_type");
@@ -42,6 +44,10 @@ export const WorkItemTypeSelect = observer(function WorkItemTypeSelect(props: Pr
       value={selected}
       onChange={(typeId) => {
         if (typeId && typeId !== value) onChange(typeId);
+      }}
+      // Offer the project's types as they are now, not as they were when the store loaded them.
+      onOpenChange={(open) => {
+        if (open && workspaceSlug) void fetchProjectTypes(workspaceSlug.toString(), projectId, true);
       }}
       disabled={disabled}
       placeholder={placeholder}

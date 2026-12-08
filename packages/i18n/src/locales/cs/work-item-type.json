@@ -399,6 +399,7 @@
       "deactivate": "Deaktivovat",
       "activated_toast": "Typ {name} lze znovu přiřazovat pracovním položkám.",
       "deactivated_toast": "Typ {name} už nelze přiřazovat pracovním položkám. Položky, které ho mají, si ho ponechají.",
+      "inactive_column": "Tento typ je neaktivní: pracovní položky do něj nelze přesunout.",
       "default_set_toast": "Typ {name} je nyní výchozí.",
       "default_tooltip": "Nové pracovní položky dostanou tento typ, pokud nevyberete jiný.",
       "change_error": "Typ pracovní položky se nepodařilo změnit. Zkuste to prosím znovu.",

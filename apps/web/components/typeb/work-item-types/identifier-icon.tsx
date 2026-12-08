@@ -6,7 +6,9 @@
 
 // Type B: work item types (see TYPEB_CHANGES.md). Shown before a work item's ID wherever the app shows the ID.
 
+import { useEffect } from "react";
 import { observer } from "mobx-react";
+import { useParams } from "next/navigation";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import type { IIssueDisplayProperties, TIssueIdentifierSize } from "@plane/types";
 // hooks
@@ -27,9 +29,16 @@ type Props = {
 /** The work item's type icon, named in a tooltip, where its project has types on and the layout shows them. */
 export const WorkItemTypeIdentifierIcon = observer(function WorkItemTypeIdentifierIcon(props: Props) {
   const { typeId, projectId, size = "sm", displayProperties } = props;
+  const { workspaceSlug } = useParams();
   const { getProjectById } = useProject();
-  const { getTypeById } = useWorkItemTypes();
+  const { getTypeById, fetchUnknownType } = useWorkItemTypes();
   const workItemType = getTypeById(typeId);
+  const isKnown = Boolean(workItemType);
+
+  // A type made since the store loaded them: load the project's types again (once per type).
+  useEffect(() => {
+    if (typeId && !isKnown && workspaceSlug) fetchUnknownType(workspaceSlug.toString(), projectId, typeId);
+  }, [typeId, isKnown, workspaceSlug, projectId, fetchUnknownType]);
 
   if (!workItemType || !getProjectById(projectId)?.is_issue_type_enabled) return null;
   if (displayProperties && displayProperties.issue_type === false) return null;

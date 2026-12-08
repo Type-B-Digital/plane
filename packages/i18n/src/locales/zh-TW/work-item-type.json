@@ -399,6 +399,7 @@
       "deactivate": "停用",
       "activated_toast": "{name} 可以再次指派給工作項目。",
       "deactivated_toast": "{name} 無法再指派給工作項目。已具有此類型的工作項目會保留它。",
+      "inactive_column": "此類型已停用：無法將工作項目移至此類型。",
       "default_set_toast": "{name} 現在是預設類型。",
       "default_tooltip": "除非選擇其他類型，否則新工作項目將取得此類型。",
       "change_error": "無法變更工作項目類型。請再試一次。",

@@ -399,6 +399,7 @@
       "deactivate": "비활성화",
       "activated_toast": "{name} 유형을 다시 작업 항목에 지정할 수 있습니다.",
       "deactivated_toast": "{name} 유형은 더 이상 작업 항목에 지정할 수 없습니다. 이미 이 유형인 작업 항목은 그대로 유지됩니다.",
+      "inactive_column": "이 유형은 비활성 상태입니다. 작업 항목을 이 유형으로 옮길 수 없습니다.",
       "default_set_toast": "{name} 유형이 이제 기본 유형입니다.",
       "default_tooltip": "다른 유형을 선택하지 않으면 새 작업 항목에 이 유형이 지정됩니다.",
       "change_error": "작업 항목 유형을 변경하지 못했습니다. 다시 시도해 주십시오.",

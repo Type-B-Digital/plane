@@ -27,6 +27,7 @@ one project's settings and linked to that project only. The rules:
 
 # Django imports
 from django.db import transaction
+from django.db.models import Prefetch
 from django.db.models.functions import Lower
 
 # Third party imports
@@ -65,9 +66,20 @@ def name_taken(name):
 # Queries
 
 
+def with_project_links(types):
+    """The types with their live project links loaded in one query, for project_ids in the v1 shape."""
+    return types.prefetch_related(
+        Prefetch(
+            "project_issue_types",
+            queryset=ProjectIssueType.objects.filter(deleted_at__isnull=True).only("id", "issue_type_id", "project_id"),
+            to_attr="live_project_links",
+        )
+    )
+
+
 def project_types(project_id):
     """The project's work item types (epic types included), by level then name."""
-    return (
+    return with_project_links(
         IssueType.objects.filter(
             project_issue_types__project_id=project_id,
             project_issue_types__deleted_at__isnull=True,
@@ -82,7 +94,7 @@ def workspace_types(slug, user):
     project_ids = ProjectMember.objects.filter(
         workspace__slug=slug, member=user, is_active=True, project__archived_at__isnull=True
     ).values("project_id")
-    return (
+    return with_project_links(
         IssueType.objects.filter(
             workspace__slug=slug,
             project_issue_types__project_id__in=project_ids,
@@ -179,9 +191,16 @@ def make_default(issue_type, project_id):
 
 @transaction.atomic
 def delete_type(issue_type, project_id):
-    """Soft-deletes the type and its link to the project. The caller checks it's not the default nor in use."""
+    """Soft-deletes the type and its link to the project. The caller checks it's not the default nor in use, in the
+    same transaction, with the type's row locked (lock_type)."""
     ProjectIssueType.objects.filter(project_id=project_id, issue_type=issue_type).delete()
     issue_type.delete()
+
+
+def lock_type(issue_type):
+    """The type, read again with its row locked until the transaction ends. A work item being given the type holds a
+    lock on that row until it's saved (Postgres's foreign key check), so a count made after this sees it."""
+    return IssueType.objects.select_for_update().get(pk=issue_type.pk)
 
 
 # Serializers
@@ -218,6 +237,9 @@ class WorkItemTypeSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
     def get_project_ids(self, issue_type):
+        links = getattr(issue_type, "live_project_links", None)
+        if links is not None:
+            return [str(link.project_id) for link in links]
         return [
             str(project_id)
             for project_id in issue_type.project_issue_types.filter(deleted_at__isnull=True).values_list(
@@ -242,8 +264,9 @@ def validate_logo_props(value):
 
 
 class WorkItemTypeWriteSerializer(serializers.Serializer):
-    """What a request may set on a project's type. is_epic is accepted only as false; is_default only as true (a type
-    stops being the default when another becomes it)."""
+    """What a request may set on a project's type. is_epic is accepted only as false. is_default true makes the type
+    the default; false changes nothing, except on the default type, which stops being it only when another becomes it.
+    A name another type of the project has is answered 409 by the views, before this runs."""
 
     name = serializers.CharField(max_length=255, trim_whitespace=True)
     description = serializers.CharField(allow_blank=True, required=False, trim_whitespace=False)
@@ -274,7 +297,7 @@ class WorkItemTypeWriteSerializer(serializers.Serializer):
         return value
 
     def validate_is_default(self, value):
-        if value is False and (self.instance is None or self.instance.is_default):
+        if value is False and self.instance is not None and self.instance.is_default:
             raise serializers.ValidationError("A type stops being the default when another type becomes it.")
         return value
 

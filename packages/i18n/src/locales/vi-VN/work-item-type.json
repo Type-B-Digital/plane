@@ -399,6 +399,7 @@
       "deactivate": "Vô hiệu hóa",
       "activated_toast": "{name} có thể được gán lại cho các mục công việc.",
       "deactivated_toast": "{name} không còn được gán cho mục công việc. Các mục công việc đã có loại này vẫn giữ nguyên.",
+      "inactive_column": "Loại này không hoạt động: không thể chuyển mục công việc sang loại này.",
       "default_set_toast": "{name} giờ là loại mặc định.",
       "default_tooltip": "Mục công việc mới sẽ nhận loại này trừ khi chọn loại khác.",
       "change_error": "Không thể thay đổi loại mục công việc. Vui lòng thử lại.",

@@ -31,7 +31,7 @@ export const IssueIdentifier = observer(function IssueIdentifier(props: TIssueId
   const typeId = isUsingStoreData ? issue?.type_id : props.issueTypeId;
   const shouldRenderType = Boolean(typeId) && (displayProperties ? displayProperties.issue_type !== false : true);
 
-  if (!shouldRenderIssueID && !shouldRenderType) return null;
+  if (!shouldRenderIssueID) return null;
 
   return (
     <div className="flex shrink-0 items-center space-x-2">
@@ -43,14 +43,12 @@ export const IssueIdentifier = observer(function IssueIdentifier(props: TIssueId
           displayProperties={displayProperties}
         />
       )}
-      {shouldRenderIssueID && (
-        <IdentifierText
-          identifier={`${projectIdentifier}-${issueSequenceId}`}
-          enableClickToCopyIdentifier={enableClickToCopyIdentifier}
-          variant={variant}
-          size={size}
-        />
-      )}
+      <IdentifierText
+        identifier={`${projectIdentifier}-${issueSequenceId}`}
+        enableClickToCopyIdentifier={enableClickToCopyIdentifier}
+        variant={variant}
+        size={size}
+      />
     </div>
   );
 });

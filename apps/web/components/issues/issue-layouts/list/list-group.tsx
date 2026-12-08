@@ -36,6 +36,8 @@ import type { TSelectionHelper } from "@/hooks/use-multiple-select";
 // local imports
 import { GroupDragOverlay } from "../group-drag-overlay";
 import { ListQuickAddIssueButton, QuickAddIssueRoot } from "../quick-add";
+// Type B: work item types (see TYPEB_CHANGES.md)
+import { isInactiveWorkItemTypeGroup } from "@/components/typeb/work-item-types/group-columns";
 import type { GroupDropLocation } from "../utils";
 import {
   getDestinationFromDropPayload,
@@ -335,7 +337,9 @@ export const ListGroup = observer(function ListGroup(props: Props) {
             !disableIssueCreation &&
             !isGroupByCreatedBy &&
             !isCompletedCycle &&
-            !isWorkflowIssueCreationDisabled && (
+            !isWorkflowIssueCreationDisabled &&
+            // Type B: work item types (see TYPEB_CHANGES.md)
+            !isInactiveWorkItemTypeGroup(group_by, group.id) && (
               <div className="sticky bottom-0 z-[1] w-full flex-shrink-0">
                 <QuickAddIssueRoot
                   layout={EIssueLayoutTypes.LIST}

@@ -28,12 +28,17 @@ const inApiOrder = (types: TWorkItemType[]) =>
 
 export class WorkItemTypeStore {
   typeMap: Record<string, TWorkItemType> = {};
+  /** The warning for a drop on a deactivated type's column, translated by the layouts (columns are built outside React). */
+  inactiveColumnMessage = "";
   private workspaceRequests = new Map<string, Promise<void>>();
   private projectRequests = new Map<string, Promise<void>>();
+  private unknownTypeIds = new Set<string>();
 
   constructor() {
     makeObservable(this, {
       typeMap: observable,
+      inactiveColumnMessage: observable,
+      setInactiveColumnMessage: action,
       setTypes: action,
       replaceProjectTypes: action,
       removeType: action,
@@ -77,6 +82,10 @@ export class WorkItemTypeStore {
     delete this.typeMap[typeId];
   };
 
+  setInactiveColumnMessage = (message: string) => {
+    this.inactiveColumnMessage = message;
+  };
+
   // Requests
 
   /** Loads every type of the user's projects, once per workspace (call again with force after a change elsewhere). */
@@ -105,6 +114,13 @@ export class WorkItemTypeStore {
       });
     this.projectRequests.set(key, request);
     return request;
+  };
+
+  /** Reloads the project's types once for a type the store doesn't know: one made or changed since they loaded. */
+  fetchUnknownType = (workspaceSlug: string, projectId: string, typeId: string) => {
+    if (this.typeMap[typeId] || this.unknownTypeIds.has(typeId)) return;
+    this.unknownTypeIds.add(typeId);
+    void this.fetchProjectTypes(workspaceSlug, projectId, true);
   };
 
   enable = async (workspaceSlug: string, projectId: string) => {
