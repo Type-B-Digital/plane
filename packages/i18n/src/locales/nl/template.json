@@ -222,6 +222,21 @@
             }
           }
         }
+      },
+      "work_item": {
+        "description": "Begin werkitems met de titel, beschrijving en eigenschappen die je team elke keer instelt. Projectbeheerders beheren sjablonen; leden kiezen er een bij het aanmaken van een werkitem.",
+        "edit_title": "Werkitemsjabloon bewerken",
+        "fields": {
+          "template_name": "Naam van het sjabloon",
+          "template_description": "Wanneer te gebruiken",
+          "work_item_description": "Waarmee een werkitem dat met dit sjabloon is gemaakt begint. Wat leeg blijft, vul je zoals gewoonlijk in."
+        },
+        "no_images": "Aan de beschrijving van een sjabloon kunnen geen afbeeldingen worden toegevoegd.",
+        "empty": {
+          "title": "Nog geen werkitemsjablonen",
+          "description": "Sla de titel, beschrijving en eigenschappen op die je steeds opnieuw instelt, en kies het sjabloon wanneer je een werkitem aanmaakt."
+        },
+        "delete_description": "{templateName} verwijderen? Werkitems die er al mee zijn gemaakt, blijven ongewijzigd."
       }
     },
     "empty_state": {
@@ -295,6 +310,12 @@
         "error": {
           "title": "We konden de publicatie van dat sjabloon deze keer niet intrekken.",
           "message": "Probeer het opnieuw in te trekken of kom er later op terug. Als het dan niet lukt, neem dan contact met ons op."
+        }
+      },
+      "apply": {
+        "error": {
+          "title": "We konden dat sjabloon niet gebruiken.",
+          "message": "Het is mogelijk verwijderd. Kies een ander sjabloon of vul het formulier zelf in."
         }
       }
     },

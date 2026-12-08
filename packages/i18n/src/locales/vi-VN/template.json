@@ -222,6 +222,21 @@
             }
           }
         }
+      },
+      "work_item": {
+        "description": "Bắt đầu các mục công việc với tiêu đề, mô tả và thuộc tính mà nhóm của bạn đặt mỗi lần. Quản trị viên dự án quản lý các mẫu; thành viên chọn một mẫu khi tạo mục công việc.",
+        "edit_title": "Chỉnh sửa mẫu mục công việc",
+        "fields": {
+          "template_name": "Tên mẫu",
+          "template_description": "Khi nào sử dụng",
+          "work_item_description": "Nội dung ban đầu của mục công việc được tạo từ mẫu này. Những gì để trống sẽ được điền như bình thường."
+        },
+        "no_images": "Không thể thêm hình ảnh vào mô tả của mẫu.",
+        "empty": {
+          "title": "Chưa có mẫu mục công việc nào",
+          "description": "Lưu tiêu đề, mô tả và thuộc tính mà bạn đặt đi đặt lại, rồi chọn mẫu khi tạo mục công việc."
+        },
+        "delete_description": "Xóa {templateName}? Các mục công việc đã tạo từ mẫu này vẫn giữ nguyên."
       }
     },
     "empty_state": {
@@ -295,6 +310,12 @@
         "error": {
           "title": "Chúng tôi không thể gỡ xuất bản mẫu đó lần này.",
           "message": "Thử gỡ xuất bản nó lại hoặc quay lại nó sau. Nếu vẫn còn vấn đề, liên hệ với chúng tôi."
+        }
+      },
+      "apply": {
+        "error": {
+          "title": "Chúng tôi không thể sử dụng mẫu đó.",
+          "message": "Có thể mẫu đã bị xóa. Hãy chọn mẫu khác hoặc tự điền biểu mẫu."
         }
       }
     },

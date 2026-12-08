@@ -222,6 +222,21 @@
             }
           }
         }
+      },
+      "work_item": {
+        "description": "Začínejte pracovní položky s názvem, popisem a vlastnostmi, které váš tým nastavuje pokaždé. Správci projektu šablony spravují, členové si šablonu vyberou při vytváření pracovní položky.",
+        "edit_title": "Upravit šablonu pracovní položky",
+        "fields": {
+          "template_name": "Název šablony",
+          "template_description": "Kdy ji použít",
+          "work_item_description": "S čím začne pracovní položka vytvořená z této šablony. Vše, co necháte prázdné, se vyplní jako obvykle."
+        },
+        "no_images": "Do popisu šablony nelze přidávat obrázky.",
+        "empty": {
+          "title": "Zatím žádné šablony pracovních položek",
+          "description": "Uložte si název, popis a vlastnosti, které nastavujete stále znovu, a při vytváření pracovní položky vyberte šablonu."
+        },
+        "delete_description": "Smazat {templateName}? Pracovní položky, které z ní už vznikly, zůstanou beze změny."
       }
     },
     "empty_state": {
@@ -295,6 +310,12 @@
         "error": {
           "title": "Nepodařilo se stáhnout šablonu.",
           "message": "Zkuste ji stáhnout znovu nebo se k ní vraťte později. Pokud ji stále nemůžete stáhnout, kontaktujte nás."
+        }
+      },
+      "apply": {
+        "error": {
+          "title": "Tuto šablonu se nepodařilo použít.",
+          "message": "Možná byla smazána. Vyberte jinou, nebo formulář vyplňte sami."
         }
       }
     },

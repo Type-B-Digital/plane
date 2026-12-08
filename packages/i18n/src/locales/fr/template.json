@@ -222,6 +222,21 @@
             }
           }
         }
+      },
+      "work_item": {
+        "description": "Commencez les éléments de travail avec le titre, la description et les propriétés que votre équipe définit à chaque fois. Les administrateurs du projet gèrent les modèles ; les membres en choisissent un lorsqu'ils créent un élément de travail.",
+        "edit_title": "Modifier le modèle d'élément de travail",
+        "fields": {
+          "template_name": "Nom du modèle",
+          "template_description": "Quand l'utiliser",
+          "work_item_description": "Ce avec quoi commence un élément de travail créé à partir de ce modèle. Ce qui reste vide se remplit comme d'habitude."
+        },
+        "no_images": "Impossible d'ajouter des images à la description d'un modèle.",
+        "empty": {
+          "title": "Aucun modèle d'élément de travail pour l'instant",
+          "description": "Enregistrez le titre, la description et les propriétés que vous définissez sans cesse, puis choisissez le modèle lorsque vous créez un élément de travail."
+        },
+        "delete_description": "Supprimer {templateName} ? Les éléments de travail déjà créés à partir de ce modèle restent inchangés."
       }
     },
     "empty_state": {
@@ -295,6 +310,12 @@
         "error": {
           "title": "Nous n'avons pas pu retirer ce modèle cette fois-ci.",
           "message": "Essayez de le retirer à nouveau ou revenez-y plus tard. Si vous ne pouvez toujours pas le retirer, contactez-nous."
+        }
+      },
+      "apply": {
+        "error": {
+          "title": "Nous n'avons pas pu utiliser ce modèle.",
+          "message": "Il a peut-être été supprimé. Choisissez-en un autre ou remplissez le formulaire vous-même."
         }
       }
     },

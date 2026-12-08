@@ -11,3 +11,4 @@ export * from "./epic.service";
 export * from "./work-item-type.service";
 export * from "./work-item-types";
 export * from "./worklog.service";
+export * from "./work-item-template.service";

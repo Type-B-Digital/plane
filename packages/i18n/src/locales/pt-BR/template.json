@@ -222,6 +222,21 @@
             }
           }
         }
+      },
+      "work_item": {
+        "description": "Comece os itens de trabalho com o título, a descrição e as propriedades que sua equipe define todas as vezes. Os administradores do projeto gerenciam os modelos; os membros escolhem um ao criar um item de trabalho.",
+        "edit_title": "Editar modelo de item de trabalho",
+        "fields": {
+          "template_name": "Nome do modelo",
+          "template_description": "Quando usar",
+          "work_item_description": "Com o que começa um item de trabalho criado a partir deste modelo. O que ficar vazio é preenchido normalmente."
+        },
+        "no_images": "Não é possível adicionar imagens à descrição de um modelo.",
+        "empty": {
+          "title": "Ainda não há modelos de item de trabalho",
+          "description": "Salve o título, a descrição e as propriedades que você define repetidamente e escolha o modelo ao criar um item de trabalho."
+        },
+        "delete_description": "Excluir {templateName}? Os itens de trabalho já criados a partir dele permanecem como estão."
       }
     },
     "empty_state": {
@@ -295,6 +310,12 @@
         "error": {
           "title": "Não conseguimos remover esse modelo desta vez.",
           "message": "Tente removê-lo novamente ou volte a ele mais tarde. Se você não conseguir removê-lo, entre em contato conosco."
+        }
+      },
+      "apply": {
+        "error": {
+          "title": "Não conseguimos usar esse modelo.",
+          "message": "Ele pode ter sido excluído. Escolha outro ou preencha o formulário você mesmo."
         }
       }
     },

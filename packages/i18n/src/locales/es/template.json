@@ -222,6 +222,21 @@
             }
           }
         }
+      },
+      "work_item": {
+        "description": "Empiece los elementos de trabajo con el título, la descripción y las propiedades que su equipo define cada vez. Los administradores del proyecto gestionan las plantillas; los miembros eligen una al crear un elemento de trabajo.",
+        "edit_title": "Editar plantilla de elemento de trabajo",
+        "fields": {
+          "template_name": "Nombre de la plantilla",
+          "template_description": "Cuándo usarla",
+          "work_item_description": "Con qué empieza un elemento de trabajo creado a partir de esta plantilla. Lo que quede vacío se completa como siempre."
+        },
+        "no_images": "No se pueden añadir imágenes a la descripción de una plantilla.",
+        "empty": {
+          "title": "Aún no hay plantillas de elementos de trabajo",
+          "description": "Guarde el título, la descripción y las propiedades que define una y otra vez, y elija la plantilla al crear un elemento de trabajo."
+        },
+        "delete_description": "¿Eliminar {templateName}? Los elementos de trabajo ya creados a partir de ella no cambian."
       }
     },
     "empty_state": {
@@ -295,6 +310,12 @@
         "error": {
           "title": "No pudimos retirar esa plantilla esta vez.",
           "message": "Intenta retirarla de nuevo o vuelve a intentarlo más tarde. Si no puedes retirarla entonces, contacta con nosotros."
+        }
+      },
+      "apply": {
+        "error": {
+          "title": "No pudimos usar esa plantilla.",
+          "message": "Es posible que se haya eliminado. Elija otra o complete el formulario usted mismo."
         }
       }
     },

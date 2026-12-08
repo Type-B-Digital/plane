@@ -5,8 +5,9 @@
 """Checks the MCP server against a Plane instance, calling each tool action Claude relies on through the MCP layer.
 
 It reads across the workspace and writes only in the project named by SMOKE_PROJECT_ID: a label, five work items (one
-an epic), an intake request, a page, a cycle, a module, a work log and a work item type, each named "MCP smoke test
-<time>", all deleted again at the end. Run it against staging after each deploy, with an API key for a project member:
+an epic), an intake request, a page, a cycle, a module, a work log, a work item type and a work item template, each
+named "MCP smoke test <time>", all deleted again at the end. Run it against staging after each deploy, with an API
+key for a project member:
 
     PLANE_BASE_URL=... PLANE_API_KEY=... PLANE_WORKSPACE_SLUG=... SMOKE_PROJECT_ID=... typeb-plane-mcp-smoke
 
@@ -41,6 +42,7 @@ class Failed(Exception):
 SKIPPED = {
     "not enabled for this project": "the feature is switched off on this project",
     "Only project admins": "only project admins can do this, and the API key's user isn't one",
+    "Guests can't use": "guests can't use templates, and the API key's user is one",
     "Estimate not found": "the project has no estimate",
     "Work item types are off": "work item types are off on this project",
     "Epics are off": "epics are off on this project",
@@ -279,6 +281,7 @@ class Smoke:
         await self.work_logs(work_item_id)
         await self.work_item_types()
         await self.epics(project)
+        await self.templates(label)
         await self.pages(work_item_id)
         await self.relations(work_item_id, identifier)
         await self.intake_triage()
@@ -440,6 +443,47 @@ class Smoke:
         await self.check("workitem list finds it with isEpic()", listed_by_is_epic)
         if child:
             await self.check("workitem list finds the epic's work item with childOf()", children)
+
+    async def templates(self, label):
+        """Lists work item templates in the project and across the workspace, then makes one that sets a priority and
+        the smoke test's label, changes its priority (the label stays), and deletes it. Changing templates is for
+        project admins, so those steps skip for anyone else."""
+
+        async def template(action, **arguments):
+            return await self.project("template", action, kind="workitem", **arguments)
+
+        await self.check("template list for the project", lambda: template("list"))
+        await self.check("template list for the workspace", lambda: self.call("template", "list", kind="workitem"))
+
+        data = {"name": "Smoke: ", "priority": "low", "labels": [label["id"]] if label else []}
+        created = await self.check(
+            "template create", lambda: template("create", name=self.tag, template_data=json.dumps(data))
+        )
+        if not created:
+            return
+        template_id = created["id"]
+        cleanup = ("template delete", lambda: template("delete", template_id=template_id))
+        self.cleanup.append(cleanup)
+
+        async def listed():
+            found = [row["id"] for row in rows(await template("list"))]
+            if template_id not in found:
+                raise Failed(f"the new template isn't in the project's {len(found)}")
+
+        async def merged():
+            changed = await template("update", template_id=template_id, template_data=json.dumps({"priority": "high"}))
+            kept = [row["id"] for row in changed["template_data"]["labels"]]
+            if changed["template_data"]["priority"] != "high" or kept != data["labels"]:
+                raise Failed(f"expected priority high and the label kept, got {changed['template_data']}")
+
+        await self.check("template list finds it", listed)
+
+        async def deleted():
+            await template("delete", template_id=template_id)
+            self.cleanup.remove(cleanup)
+
+        await self.check("template update merges template_data", merged)
+        await self.check("template delete", deleted)
 
     async def pages(self, work_item_id):
         page = await self.check(

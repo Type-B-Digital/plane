@@ -222,6 +222,21 @@
             }
           }
         }
+      },
+      "work_item": {
+        "description": "İş öğelerini ekibinizin her seferinde ayarladığı başlık, açıklama ve özelliklerle başlatın. Şablonları proje yöneticileri yönetir; üyeler bir iş öğesi oluştururken şablon seçer.",
+        "edit_title": "İş öğesi şablonunu düzenle",
+        "fields": {
+          "template_name": "Şablon adı",
+          "template_description": "Ne zaman kullanılır",
+          "work_item_description": "Bu şablondan oluşturulan bir iş öğesinin başlangıç içeriği. Boş bırakılan her şey her zamanki gibi doldurulur."
+        },
+        "no_images": "Şablon açıklamasına görsel eklenemez.",
+        "empty": {
+          "title": "Henüz iş öğesi şablonu yok",
+          "description": "Tekrar tekrar ayarladığınız başlığı, açıklamayı ve özellikleri kaydedin, ardından iş öğesi oluştururken şablonu seçin."
+        },
+        "delete_description": "\"{templateName}\" silinsin mi? Bundan önceden oluşturulmuş iş öğeleri olduğu gibi kalır."
       }
     },
     "empty_state": {
@@ -295,6 +310,12 @@
         "error": {
           "title": "Şablonu yayından kaldıramadık.",
           "message": "Tekrar yayından kaldırmayı deneyin veya daha sonra tekrar gelin. O zaman kaldıramazsanız bizimle iletişime geçin."
+        }
+      },
+      "apply": {
+        "error": {
+          "title": "Bu şablonu kullanamadık.",
+          "message": "Silinmiş olabilir. Başka bir şablon seçin veya formu kendiniz doldurun."
         }
       }
     },
