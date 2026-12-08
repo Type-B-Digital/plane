@@ -222,6 +222,21 @@
             }
           }
         }
+      },
+      "work_item": {
+        "description": "Crei gli elementi di lavoro partendo dal titolo, dalla descrizione e dalle proprietà che il team imposta ogni volta. Gli amministratori del progetto gestiscono i modelli; i membri ne scelgono uno quando creano un elemento di lavoro.",
+        "edit_title": "Modifica modello di elemento di lavoro",
+        "fields": {
+          "template_name": "Nome del modello",
+          "template_description": "Quando usarlo",
+          "work_item_description": "Ciò con cui inizia un elemento di lavoro creato da questo modello. Ciò che resta vuoto si compila come di consueto."
+        },
+        "no_images": "Non è possibile aggiungere immagini alla descrizione di un modello.",
+        "empty": {
+          "title": "Nessun modello di elemento di lavoro",
+          "description": "Salvi il titolo, la descrizione e le proprietà che imposta ogni volta, poi scelga il modello quando crea un elemento di lavoro."
+        },
+        "delete_description": "Eliminare {templateName}? Gli elementi di lavoro già creati da questo modello restano invariati."
       }
     },
     "empty_state": {
@@ -295,6 +310,12 @@
         "error": {
           "title": "Non è stato possibile rimuovere quel modello questa volta.",
           "message": "Prova a rimuoverlo di nuovo o torna più tardi. Se non riesci a rimuoverlo, contattaci."
+        }
+      },
+      "apply": {
+        "error": {
+          "title": "Non è stato possibile usare quel modello.",
+          "message": "Potrebbe essere stato eliminato. Ne scelga un altro o compili il modulo manualmente."
         }
       }
     },

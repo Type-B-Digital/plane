@@ -3,8 +3,8 @@
 # See the LICENSE file for details.
 
 """Type B additions to the public v1 API, mounted under /api/v1/ next to Plane's own routes: project pages, work item
-page links, work item queries, relations, intake triage, roles, work logs, project estimates, work item types and
-project features."""
+page links, work item queries, relations, intake triage, roles, work logs, project estimates, work item types,
+project features and work item templates."""
 
 from django.urls import path
 
@@ -28,6 +28,12 @@ from plane.typeb.api.work_item_types import (
     WorkspaceWorkItemTypesEndpoint,
 )
 from plane.typeb.api.work_item_pages import WorkItemPageLinkDetailEndpoint, WorkItemPageLinkListCreateEndpoint
+from plane.typeb.api.work_item_templates import (
+    TemplateDetailEndpoint,
+    TemplateListCreateEndpoint,
+    WorkspaceTemplateDetailEndpoint,
+    WorkspaceTemplateListEndpoint,
+)
 from plane.typeb.api.work_items import (
     ArchivedWorkItemListEndpoint,
     WorkItemArchiveEndpoint,
@@ -211,3 +217,33 @@ urlpatterns = WORK_LOG_URLS + [
         name="typeb-workspace-features",
     ),
 ]
+
+# Work item templates, at the paths the SDK calls. Its project template update leaves off the trailing slash, and
+# Django can't redirect a PATCH, so the paths by id are routed with and without it.
+TEMPLATE_URLS = [
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/workitems/templates/",
+        TemplateListCreateEndpoint.as_view(http_method_names=["get", "post"]),
+        name="typeb-project-work-item-templates",
+    ),
+    path(
+        "workspaces/<str:slug>/workitems/templates/",
+        WorkspaceTemplateListEndpoint.as_view(http_method_names=["get", "post"]),
+        name="typeb-workspace-work-item-templates",
+    ),
+]
+for slash in ("/", ""):
+    TEMPLATE_URLS += [
+        path(
+            f"workspaces/<str:slug>/projects/<uuid:project_id>/workitems/templates/<uuid:pk>{slash}",
+            TemplateDetailEndpoint.as_view(http_method_names=["get", "patch", "delete"]),
+            name=f"typeb-project-work-item-template-detail{'' if slash else '-no-slash'}",
+        ),
+        path(
+            f"workspaces/<str:slug>/workitems/templates/<uuid:pk>{slash}",
+            WorkspaceTemplateDetailEndpoint.as_view(http_method_names=["get", "patch", "delete"]),
+            name=f"typeb-workspace-work-item-template-detail{'' if slash else '-no-slash'}",
+        ),
+    ]
+
+urlpatterns += TEMPLATE_URLS

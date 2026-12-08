@@ -31,7 +31,6 @@ UNAVAILABLE_TOOLS = frozenset(
         "release",
         "release_label",
         "release_tag",
-        "template",
         "workitem_property",
         "workitem_subscriber",
         "workspace",
@@ -79,6 +78,14 @@ have are hidden. Notes on the tools that remain:
   their own logs, project admins anyone's.
 - intake update with status (accept, decline, snooze, mark duplicate): project and workspace admins only. Accepting
   moves the work item into the project's default state.
+- template: work item templates only (kind workitem); page and project templates aren't available. A template
+  belongs to a project, so pass project_id to create one. Listing without project_id gives the templates of every
+  project you're in, each with its project; update and delete work with or without project_id. Project admins create,
+  update and delete templates, members list them, guests can't see them. template_data is the work item it starts:
+  name, description_html, priority (urgent, high, medium, low or none), state and estimate_point (one id each), and
+  labels, assignees and modules (lists of ids). update merges the template_data keys you pass. Listing leaves out
+  references that no longer exist, such as a deleted label. To make a work item from a template, list it and pass its
+  values to workitem create.
 - view: read-only, list and retrieve. Views are made and changed in the app, so create, update and delete fail. A
   view's pql_filters.stripped is its filters as PQL: pass it to workitem list, with the view's project_id for a
   project view or without one for a workspace view ("" means no filter). If pql_filters is null, pql_filters_error

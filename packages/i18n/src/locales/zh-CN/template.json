@@ -222,6 +222,21 @@
             }
           }
         }
+      },
+      "work_item": {
+        "description": "创建工作项时直接带上团队每次都要设置的标题、描述和属性。模板由项目管理员管理，成员在创建工作项时选择模板。",
+        "edit_title": "编辑工作项模板",
+        "fields": {
+          "template_name": "模板名称",
+          "template_description": "使用场景",
+          "work_item_description": "从此模板创建的工作项的初始内容。留空的内容照常填写。"
+        },
+        "no_images": "模板描述中不能添加图片。",
+        "empty": {
+          "title": "还没有工作项模板",
+          "description": "保存您反复设置的标题、描述和属性，然后在创建工作项时选择该模板。"
+        },
+        "delete_description": "要删除“{templateName}”吗？已从该模板创建的工作项不会改变。"
       }
     },
     "empty_state": {
@@ -295,6 +310,12 @@
         "error": {
           "title": "这次我们无法移除该模板。",
           "message": "尝试再次移除它或稍后再回来。如果那时您仍无法移除它，请联系我们。"
+        }
+      },
+      "apply": {
+        "error": {
+          "title": "无法使用该模板。",
+          "message": "该模板可能已被删除。请选择其他模板，或自行填写表单。"
         }
       }
     },

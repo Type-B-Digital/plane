@@ -71,6 +71,7 @@ claude mcp add plane --scope user -e PLANE_BASE_URL=<your Plane URL> -e PLANE_WO
 | `work_log`                                                                      | Logs, lists, changes and deletes time spent on work items, in minutes, in projects with time tracking on. A log is always your own and dated today. You change only your own logs; project admins change anyone's. Guests can't log time.                                                                                                                                                                                       |
 | `project`, `state`, `label`, `intake`, `member`                                 | Mostly. `project worklog_summary` gives each work item's total time logged, in minutes. `project get_features` shows a project's features; project admins can turn them on and off with `update_features` (work item types only on). Not available: workspace-level states, and changing members or roles (Claude can list members and roles). Only project and workspace admins can accept, decline or snooze intake requests. |
 | `project_estimate`                                                              | A project's estimate system (points, categories or time) and its values. Any project member can read them, so Claude can set a work item's estimate; only project admins can change them. Time values are minutes.                                                                                                                                                                                                              |
+| `template`                                                                      | Work item templates in a project: list, create, change and delete. Members can list them; only project admins change them. Page and project templates aren't available. Claude makes a work item from a template by reading it first.                                                                                                                                                                                           |
 | `get_pql_reference`                                                             | The query language reference Claude reads before filtering.                                                                                                                                                                                                                                                                                                                                                                     |
 
 Hidden because this edition doesn't have them:
@@ -78,7 +79,7 @@ Hidden because this edition doesn't have them:
 - customers and customer requests;
 - initiatives, milestones and releases;
 - dashboards;
-- templates and custom properties;
+- custom properties;
 - page collections and workspace settings;
 - subscribers.
 

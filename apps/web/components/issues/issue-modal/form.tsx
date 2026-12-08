@@ -47,6 +47,8 @@ import {
 import { WorkItemTypeFormSelect } from "@/components/typeb/work-item-types/form-type-select";
 // helpers
 // hooks
+// Type B: work item templates (see TYPEB_CHANGES.md)
+import { WorkItemTemplateSelect } from "@/components/typeb/templates";
 import { useIssueModal } from "@/hooks/context/use-issue-modal";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
@@ -377,6 +379,9 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
                   />
                   {/* Type B: work item types (see TYPEB_CHANGES.md) */}
                   <WorkItemTypeFormSelect control={control} projectId={projectId} handleFormChange={handleFormChange} />
+                  {!data?.id && (
+                    <WorkItemTemplateSelect workspaceSlug={workspaceSlug?.toString()} projectId={projectId} />
+                  )}
                 </div>
               </div>
               {watch("parent_id") && selectedParentIssue && (

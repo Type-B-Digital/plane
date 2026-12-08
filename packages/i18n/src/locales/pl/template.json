@@ -222,6 +222,21 @@
             }
           }
         }
+      },
+      "work_item": {
+        "description": "Elementy pracy mogą od razu mieć tytuł, opis i właściwości, które zespół ustawia za każdym razem. Szablonami zarządzają administratorzy projektu, a członkowie wybierają szablon podczas tworzenia elementu pracy.",
+        "edit_title": "Edytuj szablon elementu pracy",
+        "fields": {
+          "template_name": "Nazwa szablonu",
+          "template_description": "Kiedy go używać",
+          "work_item_description": "Zawartość, od której zaczyna się element pracy utworzony z tego szablonu. Pola pozostawione puste wypełnia się jak zwykle."
+        },
+        "no_images": "Do opisu szablonu nie można dodawać obrazów.",
+        "empty": {
+          "title": "Brak szablonów elementów pracy",
+          "description": "Tytuł, opis i właściwości ustawiane wciąż od nowa można zapisać jako szablon i wybrać go podczas tworzenia elementu pracy."
+        },
+        "delete_description": "Usunąć {templateName}? Elementy pracy już z niego utworzone pozostaną bez zmian."
       }
     },
     "empty_state": {
@@ -295,6 +310,12 @@
         "error": {
           "title": "Nie mogliśmy wycofać tego szablonu z publikacji.",
           "message": "Spróbuj wycofać go ponownie lub wróć do tego później. Jeśli nadal nie możesz go wycofać, skontaktuj się z nami."
+        }
+      },
+      "apply": {
+        "error": {
+          "title": "Nie udało się użyć tego szablonu.",
+          "message": "Szablon mógł zostać usunięty. Należy wybrać inny szablon lub wypełnić formularz ręcznie."
         }
       }
     },

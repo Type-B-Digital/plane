@@ -10,6 +10,8 @@ import { observer } from "mobx-react";
 import type { ISearchIssueResponse, TIssue } from "@plane/types";
 // components
 import { IssueModalContext } from "@/components/issues/issue-modal/context";
+// Type B: work item templates (see TYPEB_CHANGES.md)
+import { useWorkItemTemplateModalState } from "@/components/typeb/templates";
 // hooks
 import { useUser } from "@/hooks/store/user/user-user";
 // Type B: work item types (see TYPEB_CHANGES.md)
@@ -23,9 +25,10 @@ export type TIssueModalProviderProps = {
 };
 
 export const IssueModalProvider = observer(function IssueModalProvider(props: TIssueModalProviderProps) {
-  const { children, allowedProjectIds } = props;
+  const { children, allowedProjectIds, templateId, dataForPreload } = props;
   // states
   const [selectedParentIssue, setSelectedParentIssue] = useState<ISearchIssueResponse | null>(null);
+  const templateState = useWorkItemTemplateModalState(templateId, dataForPreload);
   // store hooks
   const { projectsWithCreatePermissions } = useUser();
   const { getDefaultType } = useWorkItemTypes();
@@ -37,10 +40,7 @@ export const IssueModalProvider = observer(function IssueModalProvider(props: TI
       // oxlint-disable-next-line react/jsx-no-constructed-context-values
       value={{
         allowedProjectIds: allowedProjectIds ?? projectIdsWithCreatePermissions,
-        workItemTemplateId: null,
-        setWorkItemTemplateId: () => {},
-        isApplyingTemplate: false,
-        setIsApplyingTemplate: () => {},
+        ...templateState,
         selectedParentIssue,
         setSelectedParentIssue,
         issuePropertyValues: {},
@@ -52,7 +52,6 @@ export const IssueModalProvider = observer(function IssueModalProvider(props: TI
         handlePropertyValuesValidation: () => true,
         handleCreateUpdatePropertyValues: () => Promise.resolve(),
         handleProjectEntitiesFetch: () => Promise.resolve(),
-        handleTemplateChange: () => Promise.resolve(),
         handleConvert: () => Promise.resolve(),
         handleCreateSubWorkItem: () => Promise.resolve(),
       }}

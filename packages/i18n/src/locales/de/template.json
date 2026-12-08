@@ -222,6 +222,21 @@
             }
           }
         }
+      },
+      "work_item": {
+        "description": "Arbeitselemente mit dem Titel, der Beschreibung und den Eigenschaften beginnen, die Ihr Team jedes Mal festlegt. Projektadministratoren verwalten Vorlagen; Mitglieder wählen beim Erstellen eines Arbeitselements eine aus.",
+        "edit_title": "Arbeitselementvorlage bearbeiten",
+        "fields": {
+          "template_name": "Name der Vorlage",
+          "template_description": "Wann sie verwendet wird",
+          "work_item_description": "Womit ein aus dieser Vorlage erstelltes Arbeitselement beginnt. Leer gelassene Felder werden wie gewohnt ausgefüllt."
+        },
+        "no_images": "Der Beschreibung einer Vorlage können keine Bilder hinzugefügt werden.",
+        "empty": {
+          "title": "Noch keine Arbeitselementvorlagen",
+          "description": "Speichern Sie Titel, Beschreibung und Eigenschaften, die Sie immer wieder festlegen, und wählen Sie die Vorlage beim Erstellen eines Arbeitselements aus."
+        },
+        "delete_description": "{templateName} löschen? Bereits daraus erstellte Arbeitselemente bleiben unverändert."
       }
     },
     "empty_state": {
@@ -295,6 +310,12 @@
         "error": {
           "title": "Wir konnten diese Vorlage nicht zurückziehen.",
           "message": "Versuchen Sie, sie erneut zurückzuziehen oder kommen Sie später darauf zurück. Wenn Sie sie dann nicht zurückziehen können, kontaktieren Sie uns."
+        }
+      },
+      "apply": {
+        "error": {
+          "title": "Diese Vorlage konnte nicht verwendet werden.",
+          "message": "Möglicherweise wurde sie gelöscht. Wählen Sie eine andere aus oder füllen Sie das Formular selbst aus."
         }
       }
     },

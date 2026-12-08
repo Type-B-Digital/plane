@@ -12,8 +12,8 @@ export const extendedRoutes: RouteConfigEntry[] = [
   // whose slug is "oauth" keeps its own pages.
   route("oauth/continue", "routes/typeb/oauth-continue.tsx"),
   route("oauth/connections", "routes/typeb/oauth-connections.tsx"),
-  // Type B: project settings > Time tracking and Work item types (see TYPEB_CHANGES.md). mergeRoutes merges layouts by
-  // file, so these repeat core.ts's layout files to put the pages inside the project settings layout.
+  // Type B: project settings > Time tracking, > Templates and > Work item types (see TYPEB_CHANGES.md). mergeRoutes
+  // merges layouts by file, so these repeat core.ts's layout files to put the pages inside the project settings layout.
   layout("./(all)/layout.tsx", [
     layout("./(all)/[workspaceSlug]/layout.tsx", [
       layout("./(all)/[workspaceSlug]/(settings)/layout.tsx", [
@@ -27,6 +27,11 @@ export const extendedRoutes: RouteConfigEntry[] = [
             route(
               ":workspaceSlug/settings/projects/:projectId/work-item-types",
               "routes/typeb/project-work-item-types.tsx"
+            ),
+            // Type B: project settings > Templates (see TYPEB_CHANGES.md)
+            route(
+              ":workspaceSlug/settings/projects/:projectId/templates",
+              "routes/typeb/project-work-item-templates.tsx"
             ),
           ]),
         ]),
