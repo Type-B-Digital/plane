@@ -783,6 +783,7 @@ class BulkDeleteIssuesEndpoint(BaseAPIView):
         issues = Issue.issue_objects.filter(workspace__slug=slug, project_id=project_id, pk__in=issue_ids)
 
         total_issues = len(issues)
+        deleted_ids = [str(issue.id) for issue in issues]
 
         # First, delete all related cycle issues
         CycleIssue.objects.filter(issue__in=issues).delete()
@@ -792,6 +793,25 @@ class BulkDeleteIssuesEndpoint(BaseAPIView):
 
         # Finally, delete the issues themselves
         issues.delete()
+
+        # Type B: record each deletion and forget recent visits, as deleting one work item does (see TYPEB_CHANGES.md)
+        UserRecentVisit.objects.filter(
+            project_id=project_id, workspace__slug=slug, entity_identifier__in=deleted_ids, entity_name="issue"
+        ).delete(soft=False)
+        epoch = int(timezone.now().timestamp())
+        for issue_id in deleted_ids:
+            issue_activity.delay(
+                type="issue.activity.deleted",
+                requested_data=json.dumps({"issue_id": issue_id}),
+                actor_id=str(request.user.id),
+                issue_id=issue_id,
+                project_id=str(project_id),
+                current_instance={},
+                epoch=epoch,
+                notification=True,
+                origin=base_host(request=request, is_app=True),
+                subscriber=False,
+            )
 
         return Response(
             {"message": f"{total_issues} issues were deleted"},

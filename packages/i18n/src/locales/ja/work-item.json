@@ -346,6 +346,23 @@
         "message": "一部の作業項目では状態の変更が許可されていません。状態の変更が許可されていることを確認してください。"
       }
     },
+    "toolbar": {
+      "label": "選択した作業項目を一括編集",
+      "selected": "{count, plural, one {#件の作業項目を選択中} other {#件の作業項目を選択中}}",
+      "clear_selection": "選択を解除",
+      "one_project_only": "これを変更するには、1つのプロジェクトの作業項目を選択してください"
+    },
+    "toast": {
+      "updated": "{count, plural, one {#件の作業項目を更新しました。} other {#件の作業項目を更新しました。}}",
+      "subscribed": "{count, plural, one {#件の作業項目を購読しました。} other {#件の作業項目を購読しました。}}",
+      "archived": "{count, plural, one {#件の作業項目をアーカイブしました。} other {#件の作業項目をアーカイブしました。}}",
+      "deleted": "{count, plural, one {#件の作業項目を削除しました。} other {#件の作業項目を削除しました。}}",
+      "failed": "作業項目を変更できませんでした。もう一度お試しください。"
+    },
+    "delete_modal": {
+      "title": "{count, plural, one {#件の作業項目を削除しますか？} other {#件の作業項目を削除しますか？}}",
+      "content": "{count, plural, one {作業項目とそのすべてのデータが完全に削除されます。この操作は元に戻せません。} other {作業項目とそのすべてのデータが完全に削除されます。この操作は元に戻せません。}}"
+    },
     "upgrade_banner": {
       "message": "複数の作業項目の状態や優先度などを一括で変更できます。1回の操作につき平均3分を節約できます。",
       "cta": "One にアップグレード"

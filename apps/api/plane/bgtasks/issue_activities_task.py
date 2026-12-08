@@ -483,6 +483,10 @@ def track_estimate_points(
         )
         if requested_data.get("estimate_point") is not None and new_estimate is None:
             return
+        # Type B: a cleared estimate has no new point, so the field is named from the old one; upstream raised here
+        estimate = new_estimate or old_estimate
+        if estimate is None:
+            return
         issue_activities.append(
             IssueActivity(
                 issue_id=issue_id,
@@ -498,7 +502,7 @@ def track_estimate_points(
                 ),
                 old_value=old_estimate.value if old_estimate else None,
                 new_value=new_estimate.value if new_estimate else None,
-                field="estimate_" + new_estimate.estimate.type,
+                field="estimate_" + estimate.estimate.type,
                 project_id=project_id,
                 workspace_id=workspace_id,
                 comment="updated the estimate point to ",
