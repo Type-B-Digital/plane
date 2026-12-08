@@ -17,7 +17,7 @@ handler404 = "plane.app.views.error_404.custom_404_view"
 
 urlpatterns = [
     path("api/", include("plane.app.urls")),
-    # Type B: our additions to the web app's API (see TYPEB_CHANGES.md)
+    # Type B: our additions to the app's own API (see TYPEB_CHANGES.md)
     path("api/", include("plane.typeb.app.urls")),
     path("api/public/", include("plane.space.urls")),
     path("api/instances/", include("plane.license.urls")),
