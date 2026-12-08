@@ -399,6 +399,7 @@
       "deactivate": "停用",
       "activated_toast": "{name} 可以再次分配给工作项。",
       "deactivated_toast": "{name} 不能再分配给工作项。已具有此类型的工作项会保留它。",
+      "inactive_column": "此类型已停用：无法将工作项移至此类型。",
       "default_set_toast": "{name} 现在是默认类型。",
       "default_tooltip": "除非选择了其他类型，否则新工作项将获得此类型。",
       "change_error": "无法更改工作项类型。请重试。",

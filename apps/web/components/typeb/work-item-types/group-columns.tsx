@@ -14,8 +14,9 @@ import { store } from "@/lib/store-context";
 import { workItemTypeStore } from "./store";
 import { WorkItemTypeLogo } from "./type-icon";
 
-/** One column per type of the project (inactive ones too: work items keep them), epics left out. Across projects,
- * every type the user can see plus "None" for work items of projects with types off. */
+/** One column per type of the project, epics left out. A deactivated type keeps its column (work items keep it), but
+ * nothing can be moved into it or quick-added to it. Across projects, every type the user can see plus "None" for
+ * work items of projects with types off. */
 export const getWorkItemTypeColumns = ({ projectId: givenProjectId, isWorkspaceLevel }: TGetColumns) => {
   // Project layouts don't always pass their project; the URL names it.
   const projectId = isWorkspaceLevel ? undefined : (givenProjectId ?? store.router.projectId);
@@ -27,6 +28,8 @@ export const getWorkItemTypeColumns = ({ projectId: givenProjectId, isWorkspaceL
     name: type.name,
     icon: <WorkItemTypeLogo logo={type.logo_props} size={16} />,
     payload: { type_id: type.id },
+    isDropDisabled: !type.is_active,
+    dropErrorMessage: type.is_active ? undefined : workItemTypeStore.inactiveColumnMessage || undefined,
   }));
   if (!projectId) {
     columns.push({
@@ -38,3 +41,7 @@ export const getWorkItemTypeColumns = ({ projectId: givenProjectId, isWorkspaceL
   }
   return columns;
 };
+
+/** Whether a group of a layout grouped by type is a deactivated type's: no quick add there. */
+export const isInactiveWorkItemTypeGroup = (groupBy: string | null | undefined, groupId: string | null | undefined) =>
+  groupBy === "type_id" && workItemTypeStore.getTypeById(groupId)?.is_active === false;

@@ -17,6 +17,8 @@ import { SpreadsheetLayoutLoader } from "@/components/ui/loader/layouts/spreadsh
 // hooks
 import { useIssues } from "@/hooks/store/use-issues";
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
+// Type B: work item types (see TYPEB_CHANGES.md)
+import { useFreshWorkItemTypes } from "@/components/typeb/work-item-types/hooks";
 // local imports
 import { IssueLayoutEmptyState } from "./empty-states";
 
@@ -48,6 +50,8 @@ export const IssueLayoutHOC = observer(function IssueLayoutHOC(props: Props) {
 
   const storeType = useIssueStoreType();
   const { issues } = useIssues(storeType);
+  // Type B: work item types (see TYPEB_CHANGES.md)
+  useFreshWorkItemTypes();
 
   const issueCount = issues.getGroupIssueCount(undefined, undefined, false);
 

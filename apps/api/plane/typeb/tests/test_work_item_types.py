@@ -10,6 +10,8 @@ import json
 from unittest import mock
 
 import pytest
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 
 from plane.bgtasks.issue_activities_task import issue_activity as run_issue_activity
 from plane.db.models import Issue, IssueActivity, IssueType, Project
@@ -234,6 +236,36 @@ class TestV1Types:
         )
         assert response.status_code == 201
 
+    def test_renaming_to_a_taken_name_is_a_conflict_as_on_create(self, kinds):
+        types_on(kinds)
+        bug = add_type(kinds.project, "Bug")
+        task = add_type(kinds.project, "Task")
+        response = kinds.clients["admin"].patch(kinds.v1(f"work-item-types/{task.id}/"), {"name": "bug"}, format="json")
+        assert response.status_code == 409
+        assert response.json()["id"] == str(bug.id)
+        # A type may keep its own name, in another case too.
+        response = kinds.clients["admin"].patch(kinds.v1(f"work-item-types/{bug.id}/"), {"name": "BUG"}, format="json")
+        assert response.status_code == 200
+        assert response.json()["name"] == "BUG"
+
+    def test_is_default_false_is_fine_except_on_the_default(self, kinds):
+        default = types_on(kinds)
+        response = kinds.clients["admin"].post(
+            kinds.v1("work-item-types/"), {"name": "Bug", "is_default": False}, format="json"
+        )
+        assert response.status_code == 201, response.json()
+        assert response.json()["is_default"] is False
+        bug_id = response.json()["id"]
+        response = kinds.clients["admin"].patch(
+            kinds.v1(f"work-item-types/{bug_id}/"), {"is_default": False}, format="json"
+        )
+        assert response.status_code == 200
+        response = kinds.clients["admin"].patch(
+            kinds.v1(f"work-item-types/{default.id}/"), {"is_default": False}, format="json"
+        )
+        assert response.status_code == 400
+        assert "is_default" in response.json()
+
     def test_retrieve_only_the_projects_types(self, kinds):
         types_on(kinds)
         other = types_on(kinds, kinds.other_project)
@@ -443,6 +475,24 @@ class TestAppEndpoints:
         assert [row["id"] for row in response.json()] == [str(mine.id)]
         response = kinds.app_clients["admin"].get(f"/api/workspaces/{kinds.slug}/work-item-types/")
         assert {row["id"] for row in response.json()} == {str(mine.id), str(others.id)}
+
+    def test_workspace_list_queries_dont_grow_with_types(self, kinds):
+        types_on(kinds)
+        types_on(kinds, kinds.other_project)
+        url = f"/api/workspaces/{kinds.slug}/work-item-types/"
+        client = kinds.app_clients["admin"]
+        client.get(url)  # warm up the session and permission lookups
+        with CaptureQueriesContext(connection) as before:
+            assert len(client.get(url).json()) == 2
+        for index in range(4):
+            add_type(kinds.project, f"Type {index}")
+            add_type(kinds.other_project, f"Type {index}")
+        with CaptureQueriesContext(connection) as after:
+            response = client.get(url)
+        assert len(response.json()) == 10
+        assert len(after.captured_queries) == len(before.captured_queries)
+        # project_ids still comes back for each type.
+        assert all(len(row["project_ids"]) == 1 for row in response.json())
 
     def test_project_list_says_whether_types_are_on(self, kinds):
         types_on(kinds)

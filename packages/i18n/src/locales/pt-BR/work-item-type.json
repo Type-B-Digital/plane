@@ -399,6 +399,7 @@
       "deactivate": "Desativar",
       "activated_toast": "{name} pode ser atribuído a itens de trabalho novamente.",
       "deactivated_toast": "{name} não pode mais ser atribuído a itens de trabalho. Os itens que já o têm o mantêm.",
+      "inactive_column": "Este tipo está inativo: itens de trabalho não podem ser movidos para ele.",
       "default_set_toast": "{name} agora é o tipo padrão.",
       "default_tooltip": "Novos itens de trabalho recebem este tipo, a menos que outro seja escolhido.",
       "change_error": "Não foi possível alterar o tipo do item de trabalho. Tente novamente.",

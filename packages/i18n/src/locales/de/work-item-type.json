@@ -399,6 +399,7 @@
       "deactivate": "Deaktivieren",
       "activated_toast": "{name} kann Arbeitselementen wieder zugewiesen werden.",
       "deactivated_toast": "{name} kann Arbeitselementen nicht mehr zugewiesen werden. Arbeitselemente, die diesen Typ haben, behalten ihn.",
+      "inactive_column": "Dieser Typ ist inaktiv: Arbeitselemente können nicht dorthin verschoben werden.",
       "default_set_toast": "{name} ist jetzt der Standardtyp.",
       "default_tooltip": "Neue Arbeitselemente erhalten diesen Typ, sofern kein anderer ausgewählt wird.",
       "change_error": "Der Arbeitselementtyp konnte nicht geändert werden. Bitte versuchen Sie es erneut.",

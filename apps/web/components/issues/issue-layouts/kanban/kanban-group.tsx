@@ -45,6 +45,8 @@ import { useIssuesStore } from "@/hooks/use-issue-layout-store";
 import { GroupDragOverlay } from "../group-drag-overlay";
 import type { TRenderQuickActions } from "../list/list-view-types";
 import { KanbanQuickAddIssueButton, QuickAddIssueRoot } from "../quick-add";
+// Type B: work item types (see TYPEB_CHANGES.md)
+import { isInactiveWorkItemTypeGroup } from "@/components/typeb/work-item-types/group-columns";
 import { KanbanIssueBlocksList } from "./blocks-list";
 
 interface IKanbanGroup {
@@ -335,7 +337,10 @@ export const KanbanGroup = observer(function KanbanGroup(props: IKanbanGroup) {
 
       {enableQuickIssueCreate &&
         !disableIssueCreation &&
-        !getIsWorkflowWorkItemCreationDisabled(groupId, sub_group_id) && (
+        !getIsWorkflowWorkItemCreationDisabled(groupId, sub_group_id) &&
+        // Type B: work item types (see TYPEB_CHANGES.md)
+        !isInactiveWorkItemTypeGroup(group_by, groupId) &&
+        !isInactiveWorkItemTypeGroup(sub_group_by, sub_group_id) && (
           <div className="sticky bottom-0 w-full bg-layer-1 pt-1">
             <QuickAddIssueRoot
               layout={EIssueLayoutTypes.KANBAN}

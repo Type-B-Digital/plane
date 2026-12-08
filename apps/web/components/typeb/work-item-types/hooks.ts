@@ -8,6 +8,7 @@
 
 import { useEffect } from "react";
 import { useParams } from "next/navigation";
+import { useTranslation } from "@plane/i18n";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 // local imports
@@ -21,6 +22,24 @@ export function useWorkItemTypes(workspaceSlug?: string) {
     if (slug) void workItemTypeStore.fetchWorkspaceTypes(slug);
   }, [slug]);
   return workItemTypeStore;
+}
+
+/** For work item layouts: reloads the types of the URL's project (across projects, all of them) each time a layout
+ * mounts, since someone else may have added or changed one since they loaded. */
+export function useFreshWorkItemTypes() {
+  const params = useParams();
+  const { t } = useTranslation();
+  const slug = params.workspaceSlug?.toString();
+  const projectId = params.projectId?.toString();
+  useEffect(() => {
+    if (!slug) return;
+    if (projectId) void workItemTypeStore.fetchProjectTypes(slug, projectId, true);
+    else void workItemTypeStore.fetchWorkspaceTypes(slug, true);
+  }, [slug, projectId]);
+  const inactiveColumnMessage = t("work_item_types.typeb.inactive_column");
+  useEffect(() => {
+    workItemTypeStore.setInactiveColumnMessage(inactiveColumnMessage);
+  }, [inactiveColumnMessage]);
 }
 
 /** Whether the project (the one in the URL when none is given) has work item types on. */
