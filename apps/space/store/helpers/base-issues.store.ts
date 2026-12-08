@@ -67,6 +67,8 @@ export const ISSUE_FILTER_DEFAULT_DATA: Record<TIssueDisplayFilterOptions, keyof
   created_by: "created_by",
   assignees: "assignee_ids",
   target_date: "target_date",
+  // Type B: the shared group-by options include work item types; public boards don't group by them
+  issue_type: "type_id" as keyof IIssue,
 };
 
 export abstract class BaseIssuesStore implements IBaseIssuesStore {
@@ -383,12 +385,14 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
    * @param subGroupId subGroupId string
    * @returns updates the store with the values
    */
+  /* oxlint-disable no-shadow -- upstream code, kept as is (see TYPEB_CHANGES.md) */
   updateGroupedIssueIds(
     groupedIssues: TIssues,
     groupedIssueCount: TGroupedIssueCount,
     groupId?: string,
     subGroupId?: string
   ) {
+    /* oxlint-enable no-shadow */
     // if groupId exists and groupedIssues has ALL_ISSUES as a group,
     // then it's an individual group/subgroup pagination
     if (groupId && groupedIssues[ALL_ISSUES] && Array.isArray(groupedIssues[ALL_ISSUES])) {
@@ -412,6 +416,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     set(this.groupedIssueCount, [ALL_ISSUES], groupedIssueCount[ALL_ISSUES]);
 
     // loop through the groups of groupedIssues.
+    // oxlint-disable-next-line no-shadow -- upstream code, kept as is (see TYPEB_CHANGES.md)
     for (const groupId in groupedIssues) {
       const issueGroup = groupedIssues[groupId];
       const issueGroupCount = groupedIssueCount[groupId];
@@ -425,6 +430,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
       if (storeUpdated) continue;
 
       // if issueGroup is not a string, loop through the sub group Issues
+      // oxlint-disable-next-line no-shadow -- upstream code, kept as is (see TYPEB_CHANGES.md)
       for (const subGroupId in issueGroup) {
         const issueSubGroup = (issueGroup as TGroupedIssues)[subGroupId];
         const issueSubGroupCount = groupedIssueCount[this.getGroupKey(groupId, subGroupId)];
@@ -467,6 +473,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
   updateIssueCount(accumulatedUpdatesForCount: { [key: string]: EIssueGroupedAction }) {
     const updateKeys = Object.keys(accumulatedUpdatesForCount);
     for (const updateKey of updateKeys) {
+      // oxlint-disable-next-line no-shadow -- upstream code, kept as is (see TYPEB_CHANGES.md)
       const update = accumulatedUpdatesForCount[updateKey];
       if (!update) continue;
 
