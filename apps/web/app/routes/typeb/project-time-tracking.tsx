@@ -33,21 +33,18 @@ const TimeTrackingSettingsHeader = observer(function TimeTrackingSettingsHeader(
   const settingsDetails = PROJECT_SETTINGS.features_time_tracking;
   const Icon = PROJECT_SETTINGS_ICONS.features_time_tracking;
 
+  // No wrapper around the breadcrumbs, unlike upstream's settings headers: the header's left item already lays its
+  // children out in a row with the same gap.
   return (
     <SettingsPageHeader
       leftItem={
-        <div className="flex items-center gap-2">
-          <Breadcrumbs>
-            <Breadcrumbs.Item
-              component={
-                <BreadcrumbLink
-                  label={t(settingsDetails.i18n_label)}
-                  icon={<Icon className="size-4 text-tertiary" />}
-                />
-              }
-            />
-          </Breadcrumbs>
-        </div>
+        <Breadcrumbs>
+          <Breadcrumbs.Item
+            component={
+              <BreadcrumbLink label={t(settingsDetails.i18n_label)} icon={<Icon className="size-4 text-tertiary" />} />
+            }
+          />
+        </Breadcrumbs>
       }
     />
   );
