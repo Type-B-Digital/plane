@@ -462,5 +462,67 @@
       "label": "Titre de l’Epic",
       "required": "Le titre de l’Epic est requis."
     }
+  },
+  "work_logs": {
+    "title": "Suivi du temps",
+    "log_time": "Enregistrer du temps",
+    "total_logged": "Temps enregistré : {duration}",
+    "empty": "Aucun temps enregistré pour l’instant.",
+    "former_member": "Ancien membre",
+    "entry_actions": "Actions du journal de travail",
+    "delete_confirm": "Supprimer cette entrée ?",
+    "form": {
+      "duration_label": "Temps passé",
+      "duration_placeholder": "p. ex. 1h 30m",
+      "duration_hint": "Par exemple 1h 30m, 45m ou 1,5 (heures).",
+      "duration_preview": "Durée à enregistrer : {duration}.",
+      "duration_invalid": "Saisissez une durée telle que 1h 30m, 45m ou 1,5.",
+      "duration_too_long": "Une entrée ne peut pas dépasser {duration}.",
+      "day_label": "Jour travaillé",
+      "day_invalid": "Choisissez aujourd’hui ou un jour antérieur.",
+      "description_label": "Sur quoi avez-vous travaillé ?",
+      "description_placeholder": "Optionnel",
+      "save": "Enregistrer"
+    },
+    "toasts": {
+      "logged": "Temps enregistré : {duration}.",
+      "updated": "Journal de travail mis à jour.",
+      "deleted": "Journal de travail supprimé.",
+      "error_title": "Impossible d’enregistrer le journal de travail",
+      "error_message": "Une erreur s’est produite. Veuillez réessayer."
+    },
+    "summary": {
+      "title": "Temps enregistré",
+      "description": "Temps enregistré sur les éléments de travail de ce projet.",
+      "off": "Activez le suivi du temps pour enregistrer du temps sur les éléments de travail de ce projet.",
+      "period": "Période",
+      "periods": {
+        "this_week": "Cette semaine",
+        "last_week": "La semaine dernière",
+        "this_month": "Ce mois-ci",
+        "last_month": "Le mois dernier",
+        "all_time": "Depuis le début"
+      },
+      "total": "Total",
+      "hours": "{hours} heures",
+      "entries_label": "Entrées",
+      "entries": "{count, plural, one {# entrée} many {# entrées} other {# entrées}}",
+      "empty": "Aucun temps enregistré sur cette période.",
+      "by_member": "Par membre",
+      "by_work_item": "Par élément de travail"
+    },
+    "export": {
+      "title": "Exporter la feuille de temps",
+      "description": "Téléchargez les journaux de travail de ce projet pour la période sélectionnée sous forme de fichier CSV.",
+      "button": "Exporter en CSV",
+      "queued": "Préparation de votre exportation. Elle apparaîtra ci-dessous une fois prête.",
+      "download": "Télécharger",
+      "status": {
+        "queued": "En file d’attente",
+        "processing": "En préparation",
+        "completed": "Disponible",
+        "failed": "Échec"
+      }
+    }
   }
 }

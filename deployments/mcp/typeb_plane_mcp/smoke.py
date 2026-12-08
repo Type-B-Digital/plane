@@ -5,8 +5,8 @@
 """Checks the MCP server against a Plane instance, calling each tool action Claude relies on through the MCP layer.
 
 It reads across the workspace and writes only in the project named by SMOKE_PROJECT_ID: a label, two work items, an
-intake request, a page, a cycle and a module, each named "MCP smoke test <time>", all deleted again at the end. Run it
-against staging after each deploy, with an API key for a project member:
+intake request, a page, a cycle, a module and a work log, each named "MCP smoke test <time>", all deleted again at the
+end. Run it against staging after each deploy, with an API key for a project member:
 
     PLANE_BASE_URL=... PLANE_API_KEY=... PLANE_WORKSPACE_SLUG=... SMOKE_PROJECT_ID=... typeb-plane-mcp-smoke
 
@@ -36,8 +36,8 @@ class Failed(Exception):
     pass
 
 
-# Skipped, not failed: a feature switched off on the smoke test's project (Project settings > Features), and intake
-# triage when the API key's user isn't a project admin.
+# Skipped, not failed: a feature switched off on the smoke test's project (Project settings > Features), such as intake
+# or time tracking, and intake triage when the API key's user isn't a project admin.
 SKIPPED = {
     "not enabled for this project": "the feature is switched off on this project",
     "Only project admins": "only project admins can do this, and the API key's user isn't one",
@@ -270,11 +270,46 @@ class Smoke:
             "workitem_attachment list", lambda: self.project("workitem_attachment", "list", workitem_id=work_item_id)
         )
 
+        await self.work_logs(work_item_id)
         await self.pages(work_item_id)
         await self.relations(work_item_id, identifier)
         await self.intake_triage()
         await self.cycles_and_modules(work_item_id, identifier, me)
         await self.archive(work_item_id, identifier, states)
+
+    async def work_logs(self, work_item_id):
+        """Logs time on the work item, changes it, finds it in the project's totals and deletes it. Deleting the work
+        item at the end would remove a log left behind."""
+
+        async def work_log(action, **arguments):
+            return await self.project("work_log", action, workitem_id=work_item_id, **arguments)
+
+        created = await self.check("work_log create", lambda: work_log("create", duration=30, description=self.tag))
+        if not created:
+            return
+        log_id = created["id"]
+
+        async def listed():
+            found = [row["id"] for row in rows(await work_log("list"))]
+            if found != [log_id]:
+                raise Failed(f"expected only the new work log, got {len(found)}")
+
+        async def updated():
+            changed = await work_log("update", work_log_id=log_id, duration=45)
+            if changed.get("duration") != 45:
+                raise Failed(f"expected 45 minutes, got {changed.get('duration')}")
+
+        async def in_the_totals():
+            totals = {
+                row["issue_id"]: row["duration"] for row in rows(await self.project("project", "worklog_summary"))
+            }
+            if totals.get(work_item_id) != 45:
+                raise Failed(f"expected the work item's total to be 45 minutes, got {totals.get(work_item_id)}")
+
+        await self.check("work_log list", listed)
+        await self.check("work_log update", updated)
+        await self.check("project worklog_summary", in_the_totals)
+        await self.check("work_log delete", lambda: work_log("delete", work_log_id=log_id))
 
     async def pages(self, work_item_id):
         page = await self.check(

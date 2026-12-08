@@ -462,5 +462,67 @@
       "label": "史诗标题",
       "required": "史诗标题为必填项"
     }
+  },
+  "work_logs": {
+    "title": "时间跟踪",
+    "log_time": "记录时间",
+    "total_logged": "已记录 {duration}",
+    "empty": "尚未记录任何时间。",
+    "former_member": "前成员",
+    "entry_actions": "工时记录操作",
+    "delete_confirm": "要删除此记录吗？",
+    "form": {
+      "duration_label": "花费时间",
+      "duration_placeholder": "例如：1h 30m",
+      "duration_hint": "格式如 1h 30m、45m 或 1.5（小时）。",
+      "duration_preview": "将记录 {duration}。",
+      "duration_invalid": "请输入时间，例如 1h 30m、45m 或 1.5。",
+      "duration_too_long": "单条记录最长为 {duration}。",
+      "day_label": "工作日期",
+      "day_invalid": "请选择今天或更早的日期。",
+      "description_label": "您做了哪些工作？",
+      "description_placeholder": "可选",
+      "save": "保存"
+    },
+    "toasts": {
+      "logged": "已记录 {duration}。",
+      "updated": "工时记录已更新。",
+      "deleted": "工时记录已删除。",
+      "error_title": "无法保存工时记录",
+      "error_message": "出现错误。请重试。"
+    },
+    "summary": {
+      "title": "已记录时间",
+      "description": "在此项目的工作项上记录的时间。",
+      "off": "启用时间跟踪，即可在此项目的工作项上记录时间。",
+      "period": "时间段",
+      "periods": {
+        "this_week": "本周",
+        "last_week": "上周",
+        "this_month": "本月",
+        "last_month": "上月",
+        "all_time": "全部时间"
+      },
+      "total": "总计",
+      "hours": "{hours} 小时",
+      "entries_label": "记录数",
+      "entries": "{count, plural, one {# 条记录} other {# 条记录}}",
+      "empty": "此时间段内没有记录时间。",
+      "by_member": "按成员",
+      "by_work_item": "按工作项"
+    },
+    "export": {
+      "title": "导出工时表",
+      "description": "将此项目在所选时间段内的工时记录下载为 CSV 文件。",
+      "button": "导出 CSV",
+      "queued": "正在准备导出。准备就绪后将显示在下方。",
+      "download": "下载",
+      "status": {
+        "queued": "排队中",
+        "processing": "准备中",
+        "completed": "已就绪",
+        "failed": "失败"
+      }
+    }
   }
 }

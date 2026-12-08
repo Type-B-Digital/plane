@@ -462,5 +462,67 @@
       "label": "Titolo Epic",
       "required": "Il titolo dell'Epic è obbligatorio."
     }
+  },
+  "work_logs": {
+    "title": "Monitoraggio del tempo",
+    "log_time": "Registra tempo",
+    "total_logged": "Tempo registrato: {duration}",
+    "empty": "Ancora nessun tempo registrato.",
+    "former_member": "Ex membro",
+    "entry_actions": "Azioni della registrazione di lavoro",
+    "delete_confirm": "Eliminare questa registrazione?",
+    "form": {
+      "duration_label": "Tempo impiegato",
+      "duration_placeholder": "es. 1h 30m",
+      "duration_hint": "Ad esempio 1h 30m, 45m o 1,5 (ore).",
+      "duration_preview": "Tempo da registrare: {duration}.",
+      "duration_invalid": "Inserire un tempo come 1h 30m, 45m o 1,5.",
+      "duration_too_long": "Una registrazione non può superare {duration}.",
+      "day_label": "Giorno lavorato",
+      "day_invalid": "Scegliere oggi o un giorno precedente.",
+      "description_label": "Su cosa ha lavorato?",
+      "description_placeholder": "Opzionale",
+      "save": "Salva"
+    },
+    "toasts": {
+      "logged": "Tempo registrato: {duration}.",
+      "updated": "Registrazione di lavoro aggiornata.",
+      "deleted": "Registrazione di lavoro eliminata.",
+      "error_title": "Impossibile salvare la registrazione di lavoro",
+      "error_message": "Qualcosa è andato storto. Riprovare."
+    },
+    "summary": {
+      "title": "Tempo registrato",
+      "description": "Tempo registrato sugli elementi di lavoro di questo progetto.",
+      "off": "Attivare il monitoraggio del tempo per registrare il tempo sugli elementi di lavoro di questo progetto.",
+      "period": "Periodo",
+      "periods": {
+        "this_week": "Questa settimana",
+        "last_week": "Settimana scorsa",
+        "this_month": "Questo mese",
+        "last_month": "Mese scorso",
+        "all_time": "Tutto il periodo"
+      },
+      "total": "Totale",
+      "hours": "{hours} ore",
+      "entries_label": "Registrazioni",
+      "entries": "{count, plural, one {# registrazione} many {# registrazioni} other {# registrazioni}}",
+      "empty": "Nessun tempo registrato in questo periodo.",
+      "by_member": "Per membro",
+      "by_work_item": "Per elemento di lavoro"
+    },
+    "export": {
+      "title": "Esporta foglio ore",
+      "description": "Scaricare le registrazioni di lavoro di questo progetto per il periodo selezionato come file CSV.",
+      "button": "Esporta CSV",
+      "queued": "Preparazione dell'esportazione in corso. Apparirà qui sotto quando sarà pronta.",
+      "download": "Scarica",
+      "status": {
+        "queued": "In coda",
+        "processing": "In preparazione",
+        "completed": "Disponibile",
+        "failed": "Errore"
+      }
+    }
   }
 }

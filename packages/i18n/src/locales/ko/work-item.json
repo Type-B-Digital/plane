@@ -462,5 +462,67 @@
       "label": "에픽 제목",
       "required": "에픽 제목이 필요합니다."
     }
+  },
+  "work_logs": {
+    "title": "시간 추적",
+    "log_time": "시간 기록",
+    "total_logged": "{duration} 기록됨",
+    "empty": "아직 기록된 시간이 없습니다.",
+    "former_member": "이전 멤버",
+    "entry_actions": "작업 기록 액션",
+    "delete_confirm": "이 기록을 삭제하시겠습니까?",
+    "form": {
+      "duration_label": "소요 시간",
+      "duration_placeholder": "예: 1h 30m",
+      "duration_hint": "1h 30m, 45m 또는 1.5(시간)처럼 입력하세요.",
+      "duration_preview": "기록할 시간: {duration}",
+      "duration_invalid": "1h 30m, 45m 또는 1.5와 같은 형식으로 시간을 입력하세요.",
+      "duration_too_long": "기록 하나에 최대 {duration}까지 입력할 수 있습니다.",
+      "day_label": "작업한 날짜",
+      "day_invalid": "오늘 또는 이전 날짜를 선택하세요.",
+      "description_label": "어떤 작업을 하셨나요?",
+      "description_placeholder": "선택 사항",
+      "save": "저장"
+    },
+    "toasts": {
+      "logged": "{duration}을(를) 기록했습니다.",
+      "updated": "작업 기록이 업데이트되었습니다.",
+      "deleted": "작업 기록이 삭제되었습니다.",
+      "error_title": "작업 기록을 저장하지 못했습니다",
+      "error_message": "문제가 발생했습니다. 다시 시도해 주세요."
+    },
+    "summary": {
+      "title": "기록된 시간",
+      "description": "이 프로젝트의 작업 항목에 기록된 시간입니다.",
+      "off": "이 프로젝트의 작업 항목에 시간을 기록하려면 시간 추적을 켜세요.",
+      "period": "기간",
+      "periods": {
+        "this_week": "이번 주",
+        "last_week": "지난주",
+        "this_month": "이번 달",
+        "last_month": "지난달",
+        "all_time": "전체 기간"
+      },
+      "total": "합계",
+      "hours": "{hours}시간",
+      "entries_label": "기록 수",
+      "entries": "{count, plural, one {기록 #건} other {기록 #건}}",
+      "empty": "이 기간에 기록된 시간이 없습니다.",
+      "by_member": "멤버별",
+      "by_work_item": "작업 항목별"
+    },
+    "export": {
+      "title": "작업 시간표 내보내기",
+      "description": "선택한 기간의 이 프로젝트 작업 기록을 CSV 파일로 다운로드합니다.",
+      "button": "CSV 내보내기",
+      "queued": "내보내기를 준비하고 있습니다. 준비가 완료되면 아래에 표시됩니다.",
+      "download": "다운로드",
+      "status": {
+        "queued": "대기 중",
+        "processing": "준비 중",
+        "completed": "준비됨",
+        "failed": "실패"
+      }
+    }
   }
 }

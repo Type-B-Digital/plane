@@ -59,24 +59,25 @@ claude mcp add plane --scope user -e PLANE_BASE_URL=<your Plane URL> -e PLANE_WO
 
 ## What Claude can do
 
-| Tool                                                                            | Notes                                                                                                                                                                                                                                               |
-| ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `workitem`                                                                      | Everything, including PQL filters on lists and counts across the workspace (for example `priority = "urgent" AND assignee = currentUser()`), archiving, labels and assignees. No work item types or epics; this edition doesn't have them.          |
-| `cycle`, `module`                                                               | Everything, including PQL on their work item lists.                                                                                                                                                                                                 |
-| `workitem_relation`                                                             | Dependencies (blocking, start and finish before or after) and the built-in relations: relates to, duplicate of, implements. No custom relation types. Two work items can have only one relation, so Claude removes the old one to change it.        |
-| `view`                                                                          | Read-only: lists the views people made in the app, with each view's filters as PQL, so Claude can fetch its work items ("what's in my Sprint bugs view?"). Views are made and changed in the app.                                                   |
-| `page`                                                                          | Project pages: read, create, edit, archive, delete, and link to work items. No workspace pages or collections.                                                                                                                                      |
-| `workitem_comment`, `workitem_link`, `workitem_activity`, `workitem_attachment` | Everything.                                                                                                                                                                                                                                         |
-| `project`, `state`, `label`, `intake`, `member`                                 | Mostly. Not available: project feature settings and work log summaries, workspace-level states, and changing members or roles (Claude can list members and roles). Only project and workspace admins can accept, decline or snooze intake requests. |
-| `project_estimate`                                                              | A project's estimate system (points, categories or time) and its values. Any project member can read them, so Claude can set a work item's estimate; only project admins can change them. Time values are minutes.                                  |
-| `get_pql_reference`                                                             | The query language reference Claude reads before filtering.                                                                                                                                                                                         |
+| Tool                                                                            | Notes                                                                                                                                                                                                                                                                                                        |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `workitem`                                                                      | Everything, including PQL filters on lists and counts across the workspace (for example `priority = "urgent" AND assignee = currentUser()`), archiving, labels and assignees. No work item types or epics; this edition doesn't have them.                                                                   |
+| `cycle`, `module`                                                               | Everything, including PQL on their work item lists.                                                                                                                                                                                                                                                          |
+| `workitem_relation`                                                             | Dependencies (blocking, start and finish before or after) and the built-in relations: relates to, duplicate of, implements. No custom relation types. Two work items can have only one relation, so Claude removes the old one to change it.                                                                 |
+| `view`                                                                          | Read-only: lists the views people made in the app, with each view's filters as PQL, so Claude can fetch its work items ("what's in my Sprint bugs view?"). Views are made and changed in the app.                                                                                                            |
+| `page`                                                                          | Project pages: read, create, edit, archive, delete, and link to work items. No workspace pages or collections.                                                                                                                                                                                               |
+| `workitem_comment`, `workitem_link`, `workitem_activity`, `workitem_attachment` | Everything.                                                                                                                                                                                                                                                                                                  |
+| `work_log`                                                                      | Logs, lists, changes and deletes time spent on work items, in minutes, in projects with time tracking on. A log is always your own and dated today. You change only your own logs; project admins change anyone's. Guests can't log time.                                                                    |
+| `project`, `state`, `label`, `intake`, `member`                                 | Mostly. `project worklog_summary` gives each work item's total time logged, in minutes. Not available: project feature settings, workspace-level states, and changing members or roles (Claude can list members and roles). Only project and workspace admins can accept, decline or snooze intake requests. |
+| `project_estimate`                                                              | A project's estimate system (points, categories or time) and its values. Any project member can read them, so Claude can set a work item's estimate; only project admins can change them. Time values are minutes.                                                                                           |
+| `get_pql_reference`                                                             | The query language reference Claude reads before filtering.                                                                                                                                                                                                                                                  |
 
 Hidden because this edition doesn't have them:
 
 - customers and customer requests;
 - initiatives, milestones and releases;
 - dashboards;
-- templates, work logs, work item types and custom properties;
+- templates, work item types and custom properties;
 - page collections and workspace settings;
 - subscribers.
 
@@ -102,11 +103,11 @@ It runs as the `mcp` service in our Compose override, next to Plane, and Plane's
 
 ## Check a deploy
 
-`typeb-plane-mcp-smoke` runs about 75 checks through the MCP server, covering every tool action above that Claude uses day to day.
+`typeb-plane-mcp-smoke` runs about 80 checks through the MCP server, covering every tool action above that Claude uses day to day.
 
 - **Reads** span the workspace.
-- **Writes** happen in one project you choose. It creates a label, two work items, an intake request, a page, a cycle and a module named "MCP smoke test <time>", and deletes them again.
-- **Which project:** use a scratch project with cycles, modules and intake switched on (project settings → Features), and an API key of one of its admins. With a member's key it skips the intake decision, which needs an admin.
+- **Writes** happen in one project you choose. It creates a label, two work items, an intake request, a page, a cycle, a module and a work log named "MCP smoke test <time>", and deletes them again.
+- **Which project:** use a scratch project with cycles, modules, intake and time tracking switched on (project settings → Features), and an API key of one of its admins. With a member's key it skips the intake decision, which needs an admin. With time tracking off it skips the work log checks.
 - **Rate limit:** at the default limit, it waits a minute when it gets there.
 
 Run it against staging after each deploy, and before changing the server version below:

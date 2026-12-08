@@ -3,7 +3,7 @@
 # See the LICENSE file for details.
 
 """Type B additions to the public v1 API, mounted under /api/v1/ next to Plane's own routes: project pages, work item
-page links, work item queries, relations, intake triage, roles and project estimates."""
+page links, work item queries, relations, intake triage, roles, work logs and project estimates."""
 
 from django.urls import path
 
@@ -27,8 +27,31 @@ from plane.typeb.api.work_items import (
     WorkItemUnarchiveEndpoint,
     WorkspaceWorkItemListEndpoint,
 )
+from plane.typeb.api.worklogs import ProjectTotalWorkLogsEndpoint, WorkLogDetailEndpoint, WorkLogListCreateEndpoint
 
-urlpatterns = [
+# Work logs, at Plane's published paths. Plane's v1 API serves work items at both work-items/ and the older issues/.
+WORK_LOG_URLS = [
+    path(
+        f"workspaces/<str:slug>/projects/<uuid:project_id>/{segment}/<uuid:work_item_id>/worklogs/",
+        WorkLogListCreateEndpoint.as_view(http_method_names=["get", "post"]),
+        name=f"typeb-{segment}-worklogs",
+    )
+    for segment in ("work-items", "issues")
+] + [
+    path(
+        f"workspaces/<str:slug>/projects/<uuid:project_id>/{segment}/<uuid:work_item_id>/worklogs/<uuid:pk>/",
+        WorkLogDetailEndpoint.as_view(http_method_names=["get", "patch", "delete"]),
+        name=f"typeb-{segment}-worklog-detail",
+    )
+    for segment in ("work-items", "issues")
+]
+
+urlpatterns = WORK_LOG_URLS + [
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/total-worklogs/",
+        ProjectTotalWorkLogsEndpoint.as_view(http_method_names=["get"]),
+        name="typeb-project-total-worklogs",
+    ),
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/estimates/",
         EstimateEndpoint.as_view(http_method_names=["get", "post", "patch", "delete"]),

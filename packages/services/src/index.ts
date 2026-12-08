@@ -20,3 +20,5 @@ export * from "./label";
 export * from "./state";
 export * from "./issue";
 export * from "./helpers";
+// Type B (see TYPEB_CHANGES.md)
+export * from "./typeb";

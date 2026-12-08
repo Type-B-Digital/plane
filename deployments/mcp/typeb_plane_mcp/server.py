@@ -32,7 +32,6 @@ UNAVAILABLE_TOOLS = frozenset(
         "release_label",
         "release_tag",
         "template",
-        "work_log",
         "workitem_property",
         "workitem_subscriber",
         "workitem_type",
@@ -57,13 +56,18 @@ have are hidden. Notes on the tools that remain:
 - state: pass project_id; there are no workspace-level states.
 - member: me, list_workspace, list_project, list_roles and retrieve_role work. Roles are Admin, Member and Guest, in
   both the workspace and project namespaces. Adding or removing project members and changing roles happen in the app.
-- project: worklog_summary, get_features and update_features aren't available.
+- project: worklog_summary gives each work item's total time as [{issue_id, duration}], with duration in minutes
+  (not seconds), for the work items with time logged. get_features and update_features aren't available.
 - project_estimate: any project member can retrieve and list_points, which is what setting a work item's estimate
   needs. Everything else (create, update, delete, link and the point actions) is for project admins, as in the app's
   project settings. A time estimate's values are whole minutes, so "90" is 1h 30m: convert hours to minutes when
   creating points, and show values as hours and minutes. The estimate totals of a cycle or module in a project with a
   time estimate are minutes too. create makes an estimate without values that the project doesn't use yet: add values
   with create_points, then link it.
+- work_log: time spent on a work item, in minutes. Only where the project has time tracking on (a project admin turns
+  it on in Project settings > Features > Time tracking); elsewhere the calls fail with "not enabled for this project".
+  A log is always the signed-in person's own and is dated today. Guests can't log time; people change and delete only
+  their own logs, project admins anyone's.
 - intake update with status (accept, decline, snooze, mark duplicate): project and workspace admins only. Accepting
   moves the work item into the project's default state.
 - view: read-only, list and retrieve. Views are made and changed in the app, so create, update and delete fail. A

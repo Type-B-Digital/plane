@@ -462,5 +462,67 @@
       "label": "Epic-titel",
       "required": "Epic-titel is verplicht."
     }
+  },
+  "work_logs": {
+    "title": "Tijdregistratie",
+    "log_time": "Tijd registreren",
+    "total_logged": "{duration} geregistreerd",
+    "empty": "Nog geen tijd geregistreerd.",
+    "former_member": "Voormalig lid",
+    "entry_actions": "Acties voor werklog",
+    "delete_confirm": "Deze registratie verwijderen?",
+    "form": {
+      "duration_label": "Bestede tijd",
+      "duration_placeholder": "bijv. 1h 30m",
+      "duration_hint": "Bijvoorbeeld 1h 30m, 45m of 1,5 (uur).",
+      "duration_preview": "Er wordt {duration} geregistreerd.",
+      "duration_invalid": "Voer een tijd in zoals 1h 30m, 45m of 1,5.",
+      "duration_too_long": "Eén registratie mag niet langer zijn dan {duration}.",
+      "day_label": "Gewerkt op",
+      "day_invalid": "Kies vandaag of een eerdere dag.",
+      "description_label": "Waaraan heb je gewerkt?",
+      "description_placeholder": "Optioneel",
+      "save": "Opslaan"
+    },
+    "toasts": {
+      "logged": "{duration} geregistreerd.",
+      "updated": "Werklog bijgewerkt.",
+      "deleted": "Werklog verwijderd.",
+      "error_title": "Werklog kon niet worden opgeslagen",
+      "error_message": "Er is iets misgegaan. Probeer het opnieuw."
+    },
+    "summary": {
+      "title": "Geregistreerde tijd",
+      "description": "Tijd geregistreerd op de werkitems van dit project.",
+      "off": "Schakel tijdregistratie in om tijd te registreren op de werkitems van dit project.",
+      "period": "Periode",
+      "periods": {
+        "this_week": "Deze week",
+        "last_week": "Vorige week",
+        "this_month": "Deze maand",
+        "last_month": "Vorige maand",
+        "all_time": "Alle tijd"
+      },
+      "total": "Totaal",
+      "hours": "{hours} uur",
+      "entries_label": "Registraties",
+      "entries": "{count, plural, one {# registratie} other {# registraties}}",
+      "empty": "Geen tijd geregistreerd in deze periode.",
+      "by_member": "Per lid",
+      "by_work_item": "Per werkitem"
+    },
+    "export": {
+      "title": "Urenstaat exporteren",
+      "description": "Download de werklogs van dit project voor de geselecteerde periode als CSV-bestand.",
+      "button": "CSV exporteren",
+      "queued": "Je export wordt voorbereid en verschijnt hieronder zodra hij klaar is.",
+      "download": "Downloaden",
+      "status": {
+        "queued": "In wachtrij",
+        "processing": "Wordt voorbereid",
+        "completed": "Klaar",
+        "failed": "Mislukt"
+      }
+    }
   }
 }
