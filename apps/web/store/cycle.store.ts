@@ -11,6 +11,7 @@ import { computedFn } from "mobx-utils";
 // types
 import type {
   ICycle,
+  IWorkspaceActiveCyclesResponse,
   TCyclePlotType,
   TProgressSnapshot,
   TCycleEstimateDistribution,
@@ -72,6 +73,12 @@ export interface ICycleStore {
   fetchCycleDetails: (workspaceSlug: string, projectId: string, cycleId: string) => Promise<ICycle>;
   fetchActiveCycleProgress: (workspaceSlug: string, projectId: string, cycleId: string) => Promise<TProgressSnapshot>;
   fetchActiveCycleProgressPro: (workspaceSlug: string, projectId: string, cycleId: string) => Promise<void>;
+  // Type B: a page of every active cycle in the workspace (see TYPEB_CHANGES.md)
+  fetchWorkspaceActiveCycles: (
+    workspaceSlug: string,
+    cursor: string,
+    perPage: number
+  ) => Promise<IWorkspaceActiveCyclesResponse>;
   fetchActiveCycleAnalytics: (
     workspaceSlug: string,
     projectId: string,
@@ -140,6 +147,7 @@ export class CycleStore implements ICycleStore {
       fetchArchivedCycleDetails: action,
       fetchActiveCycleProgress: action,
       fetchActiveCycleAnalytics: action,
+      fetchWorkspaceActiveCycles: action,
       fetchCycleDetails: action,
       updateCycleDetails: action,
       deleteCycle: action,
@@ -367,10 +375,12 @@ export class CycleStore implements ICycleStore {
    */
   getEstimateTypeByCycleId = computedFn((cycleId: string) => {
     const { projectId } = this.rootStore.router;
+    const isEstimated = !!projectId && this.rootStore.projectEstimate.areEstimateEnabledByProjectId(projectId);
+    // Type B: or the cycle has points, when EstimateTypeDropdown offers points too. The workspace's Active cycles page
+    // has no project in its URL, and its project list doesn't say which projects estimate (see TYPEB_CHANGES.md).
+    const canShowPoints = isEstimated || this.getIsPointsDataAvailable(cycleId);
 
-    return projectId && this.rootStore.projectEstimate.areEstimateEnabledByProjectId(projectId)
-      ? this.estimatedType[cycleId] || "issues"
-      : "issues";
+    return canShowPoints ? this.estimatedType[cycleId] || "issues" : "issues";
   });
 
   /**
@@ -495,13 +505,43 @@ export class CycleStore implements ICycleStore {
 
   /**
    * @description fetches active cycle progress for pro users
+   * Type B: a cycle's progress and both distributions in one request (see TYPEB_CHANGES.md)
    * @param workspaceSlug
    * @param projectId
    * @param cycleId
    *  @returns
    */
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  fetchActiveCycleProgressPro = action(async (workspaceSlug: string, projectId: string, cycleId: string) => {});
+  fetchActiveCycleProgressPro = action(async (workspaceSlug: string, projectId: string, cycleId: string) => {
+    this.progressLoader = true;
+    try {
+      const progress = await this.cycleService.workspaceActiveCyclesProgressPro(workspaceSlug, projectId, cycleId);
+      runInAction(() => {
+        set(this.cycleMap, [cycleId], { ...this.cycleMap[cycleId], ...progress });
+      });
+    } finally {
+      runInAction(() => {
+        this.progressLoader = false;
+      });
+    }
+  });
+
+  /**
+   * @description Type B: fetches a page of every active cycle in the workspace, across the user's projects
+   * @param workspaceSlug
+   * @param cursor
+   * @param perPage
+   * @returns
+   */
+  fetchWorkspaceActiveCycles = async (workspaceSlug: string, cursor: string, perPage: number) =>
+    await this.cycleService.workspaceActiveCycles(workspaceSlug, cursor, perPage).then((response) => {
+      runInAction(() => {
+        response.results.forEach((cycle) => {
+          set(this.cycleMap, [cycle.id], { ...this.cycleMap[cycle.id], ...cycle });
+          set(this.activeCycleIdMap, [cycle.id], true);
+        });
+      });
+      return response;
+    });
 
   /**
    * @description fetches active cycle analytics
@@ -618,6 +658,7 @@ export class CycleStore implements ICycleStore {
    * @param cycleId
    */
   deleteCycle = async (workspaceSlug: string, projectId: string, cycleId: string) =>
+    // oxlint-disable-next-line promise/always-return
     await this.cycleService.deleteCycle(workspaceSlug, projectId, cycleId).then(() => {
       runInAction(() => {
         delete this.cycleMap[cycleId];
@@ -690,6 +731,7 @@ export class CycleStore implements ICycleStore {
     if (cycleDetails?.archived_at) return;
     await this.cycleArchiveService
       .archiveCycle(workspaceSlug, projectId, cycleId)
+      // oxlint-disable-next-line promise/always-return
       .then((response) => {
         runInAction(() => {
           set(this.cycleMap, [cycleId, "archived_at"], response.archived_at);
@@ -713,6 +755,7 @@ export class CycleStore implements ICycleStore {
     if (!cycleDetails?.archived_at) return;
     await this.cycleArchiveService
       .restoreCycle(workspaceSlug, projectId, cycleId)
+      // oxlint-disable-next-line promise/always-return
       .then(() => {
         runInAction(() => {
           set(this.cycleMap, [cycleId, "archived_at"], null);
