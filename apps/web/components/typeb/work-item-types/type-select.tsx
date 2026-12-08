@@ -26,25 +26,47 @@ type Props = {
   tabIndex?: number;
   /** Show the type's name in the trigger, not only its icon. */
   showLabel?: boolean;
+  /** Pins a row with this label to the top of the list, for no type; picking it calls onSelect. */
+  clearOption?: { label: string; onSelect: () => void };
 };
+
+// The id of the clear row: Select's header rows emit it like an option's.
+const CLEAR_OPTION_ID = "";
 
 /** Picks one of the project's active types. A work item's current type stays listed when it has been deactivated. */
 export const WorkItemTypeSelect = observer(function WorkItemTypeSelect(props: Props) {
-  const { projectId, value, onChange, variant, disabled = false, className, tabIndex, showLabel = true } = props;
+  const {
+    projectId,
+    value,
+    onChange,
+    variant,
+    disabled = false,
+    className,
+    tabIndex,
+    showLabel = true,
+    clearOption,
+  } = props;
   const { workspaceSlug } = useParams();
   const { t } = useTranslation();
   const { getSelectableTypes, getTypeById, fetchProjectTypes } = useWorkItemTypes();
   const options = getSelectableTypes(projectId, value);
   const selected = getTypeById(value) ?? null;
   const placeholder = t("issue.display.properties.issue_type");
+  // Only the row's id and name are read.
+  const clearRow = clearOption ? ({ id: CLEAR_OPTION_ID, name: clearOption.label } as TWorkItemType) : undefined;
 
   return (
     <Select<TWorkItemType>
       getValues={() => options}
       value={selected}
       onChange={(typeId) => {
+        if (typeId === CLEAR_OPTION_ID) {
+          if (value) clearOption?.onSelect();
+          return;
+        }
         if (typeId && typeId !== value) onChange(typeId);
       }}
+      headerItems={clearRow ? [clearRow] : undefined}
       // Offer the project's types as they are now, not as they were when the store loaded them.
       onOpenChange={(open) => {
         if (open && workspaceSlug) void fetchProjectTypes(workspaceSlug.toString(), projectId, true);
@@ -55,7 +77,9 @@ export const WorkItemTypeSelect = observer(function WorkItemTypeSelect(props: Pr
       pinSelected={false}
       getOptionValue={(option) => option.id}
       getOptionLabel={(option) => option.name}
-      getOptionIcon={(option) => <WorkItemTypeLogo logo={option.logo_props} size={16} />}
+      getOptionIcon={(option) =>
+        option.id === CLEAR_OPTION_ID ? undefined : <WorkItemTypeLogo logo={option.logo_props} size={16} />
+      }
     >
       <Select.Trigger<TWorkItemType>
         disabled={disabled}

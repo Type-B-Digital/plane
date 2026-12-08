@@ -26,6 +26,7 @@ import { cn, generateWorkItemLink } from "@plane/utils";
 import RenderIfVisible from "@/components/core/render-if-visible-HOC";
 import { HIGHLIGHT_CLASS, getIssueBlockId } from "@/components/issues/issue-layouts/utils";
 import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
+import { handleQuickActionsWrapperClick } from "@/components/typeb/issue-layouts/quick-actions-click";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useKanbanView } from "@/hooks/store/use-kanban-view";
@@ -88,11 +89,6 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
   );
 
   // oxlint-disable-next-line unicorn/consistent-function-scoping
-  const handleEventPropagation = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    e.preventDefault();
-  };
-
   useOutsideClickDetector(menuActionRef, () => setIsMenuActive(false));
 
   return (
@@ -114,7 +110,7 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
               !isMobile,
             "!visible": isMenuActive,
           })}
-          onClick={handleEventPropagation}
+          onClick={handleQuickActionsWrapperClick}
         >
           {quickActions({
             issue,

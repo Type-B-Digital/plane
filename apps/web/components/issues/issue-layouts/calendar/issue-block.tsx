@@ -16,6 +16,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@makeplane/propel/compo
 import type { TIssue } from "@plane/types";
 import { ControlLink } from "@plane/blocks/layout";
 import { cn, generateWorkItemLink } from "@plane/utils";
+import { handleQuickActionsWrapperClick } from "@/components/typeb/issue-layouts/quick-actions-click";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useIssues } from "@/hooks/store/use-issues";
@@ -162,10 +163,7 @@ export const CalendarIssueBlock = observer(
                       "invisible w-0 group-hover/calendar-block:visible group-hover/calendar-block:w-5 has-[[data-popup-open]]:visible has-[[data-popup-open]]:w-5":
                         !isMobile && !isMenuActive,
                     })}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                    }}
+                    onClick={handleQuickActionsWrapperClick}
                   >
                     {quickActions({
                       issue,
