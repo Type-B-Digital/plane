@@ -134,11 +134,13 @@ def _states(project_ids, ids):
 
 def _types(project_ids, ids):
     """Plane keeps work item types in db.IssueType, enabled per project by db.ProjectIssueType. A project without
-    types has none to name."""
+    types turned on has none to name, and an epic's type isn't one a template's work item can take."""
     rows = ProjectIssueType.objects.filter(
         project_id__in=project_ids,
+        project__is_issue_type_enabled=True,
         issue_type_id__in=ids,
         issue_type__is_active=True,
+        issue_type__is_epic=False,
         issue_type__deleted_at__isnull=True,
     ).values("project_id", "issue_type_id", "issue_type__name")
     for row in rows:

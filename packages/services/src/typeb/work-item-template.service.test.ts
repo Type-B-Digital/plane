@@ -157,7 +157,8 @@ describe("applyWorkItemTemplate", () => {
   it("keeps what the form was opened with where the template sets nothing", () => {
     const applied = applyWorkItemTemplate(
       { cycle_id: "c1", state_id: "s9", parent_id: "w9", module_ids: ["m9"], description_html: "<p>Draft</p>" },
-      template({ state: {}, modules: [{ id: "m1" }, { id: "m9" }] })
+      template({ state: {}, modules: [{ id: "m1" }, { id: "m9" }] }),
+      "p1"
     );
 
     expect(applied).toMatchObject({
@@ -176,5 +177,39 @@ describe("applyWorkItemTemplate", () => {
     );
 
     expect(applied).toMatchObject({ state_id: "s1", priority: "urgent", description_html: "<p>Steps</p>" });
+  });
+
+  it("keeps only project-free fields from a form opened in another project", () => {
+    const applied = applyWorkItemTemplate(
+      {
+        project_id: "p9",
+        cycle_id: "c9",
+        state_id: "s9",
+        parent_id: "w9",
+        module_ids: ["m9"],
+        label_ids: ["l9"],
+        priority: "low",
+        description_html: "<p>Draft</p>",
+      },
+      template({ modules: [{ id: "m1" }] })
+    );
+
+    expect(applied).toMatchObject({
+      project_id: "p1",
+      cycle_id: null,
+      state_id: "",
+      parent_id: null,
+      module_ids: ["m1"],
+      label_ids: [],
+      priority: "low",
+      description_html: "<p>Draft</p>",
+    });
+  });
+
+  it("knows the project the form was opened in from the route when the preload names none", () => {
+    const preload = { state_id: "s9", cycle_id: "c9" };
+
+    expect(applyWorkItemTemplate(preload, template(), "p1")).toMatchObject({ state_id: "s9", cycle_id: "c9" });
+    expect(applyWorkItemTemplate(preload, template(), "p9")).toMatchObject({ state_id: "", cycle_id: null });
   });
 });

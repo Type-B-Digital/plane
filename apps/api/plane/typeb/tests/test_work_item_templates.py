@@ -342,6 +342,18 @@ class TestValidation:
 
         assert response.json() == {"template_data": [NO_PROPERTIES]}
 
+    @pytest.mark.parametrize("is_epic, types_on", [(True, True), (False, False)])
+    def test_refuses_an_epic_type_and_a_type_while_types_are_off(self, tpl, is_epic, types_on):
+        work_item_type = IssueType.objects.create(workspace=tpl.workspace, name="Epic", is_epic=is_epic)
+        ProjectIssueType.objects.create(project=tpl.project, issue_type=work_item_type)
+        Project.objects.filter(pk=tpl.project.pk).update(is_issue_type_enabled=types_on)
+
+        response = tpl.clients["admin"].post(
+            tpl.v1, {"name": "x", "template_data": {"type": {"id": str(work_item_type.id)}}}, format="json"
+        )
+
+        assert response.status_code == 400
+
     def test_refuses_a_type_while_the_project_has_none(self, tpl):
         work_item_type = IssueType.objects.create(workspace=tpl.workspace, name="Bug")
 
@@ -444,6 +456,7 @@ class TestMissingReferences:
     def test_a_type_counts_while_the_project_has_it(self, tpl):
         work_item_type = IssueType.objects.create(workspace=tpl.workspace, name="Bug")
         ProjectIssueType.objects.create(project=tpl.project, issue_type=work_item_type)
+        Project.objects.filter(pk=tpl.project.pk).update(is_issue_type_enabled=True)
 
         response = tpl.clients["admin"].post(
             tpl.v1, {"name": "x", "template_data": {"type_id": str(work_item_type.id)}}, format="json"

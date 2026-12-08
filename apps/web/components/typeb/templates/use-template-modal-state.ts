@@ -7,6 +7,7 @@
 // Type B: work item templates in the create work item form. See TYPEB_CHANGES.md.
 
 import { useState } from "react";
+import { useParams } from "next/navigation";
 // plane imports
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
@@ -24,6 +25,9 @@ import { templateErrorMessage, workItemTemplateService } from "./use-work-item-t
  */
 export function useWorkItemTemplateModalState(templateId: string | undefined, dataForPreload: Partial<TIssue> = {}) {
   const { t } = useTranslation();
+  // The project the form was opened in: its own data's, else the page's (as the modal picks it).
+  const { projectId: routeProjectId } = useParams();
+  const openedInProjectId = dataForPreload.project_id ?? routeProjectId?.toString();
   const [workItemTemplateId, setWorkItemTemplateId] = useState<string | null>(templateId ?? null);
   const [isApplyingTemplate, setIsApplyingTemplate] = useState(false);
 
@@ -32,7 +36,7 @@ export function useWorkItemTemplateModalState(templateId: string | undefined, da
     setIsApplyingTemplate(true);
     try {
       const template = await workItemTemplateService.retrieveById(workspaceSlug, workItemTemplateId);
-      const values = applyWorkItemTemplate(dataForPreload, template);
+      const values = applyWorkItemTemplate(dataForPreload, template, openedInProjectId);
       // A template without a type keeps the type the form already has (the project's default, where it has types).
       reset((current) => ({ ...current, ...values, type_id: values.type_id ?? current.type_id ?? null }));
       editorRef.current?.setEditorValue(values.description_html ?? "<p></p>");

@@ -82,12 +82,28 @@ const isSet = (value: unknown) =>
   !(value === null || value === undefined || value === "" || value === "none" || value === "<p></p>") &&
   !(Array.isArray(value) && value.length === 0);
 
+/** What the form was opened with that means the same in any project, as the form keeps when its project changes. */
+const PROJECT_FREE_FIELDS = ["name", "description_html", "priority", "start_date", "target_date"] as const;
+
 /**
  * The create work item form after picking a template: the form starts over from what it was opened with (`preload`,
  * such as the cycle or board column it was opened from), and the template's values replace it where the template sets
  * them. Modules add up, so a work item made on a module's page stays in that module.
+ *
+ * `preload`'s state, cycle, modules, parent, labels and so on belong to the project the form was opened in
+ * (`openedInProjectId`). For a template of another project (the person changed the form's project), only its
+ * project-free fields apply.
  */
-export function applyWorkItemTemplate(preload: Partial<TIssue>, template: TWorkItemTemplate): Partial<TIssue> {
+export function applyWorkItemTemplate(
+  preload: Partial<TIssue>,
+  template: TWorkItemTemplate,
+  openedInProjectId: string | null | undefined = preload.project_id
+): Partial<TIssue> {
+  if (openedInProjectId !== template.project) {
+    preload = Object.fromEntries(
+      PROJECT_FREE_FIELDS.filter((key) => key in preload).map((key) => [key, preload[key]])
+    ) as Partial<TIssue>;
+  }
   const values = workItemTemplateFormValues(template);
   const applied: Partial<TIssue> = { ...DEFAULT_WORK_ITEM_FORM_VALUES, ...preload, project_id: template.project };
   for (const [key, value] of Object.entries(values) as [keyof TIssue, unknown][]) {
