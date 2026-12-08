@@ -5,11 +5,13 @@
  */
 
 import { observer } from "mobx-react";
+import useSWR from "swr";
 import useSWRInfinite from "swr/infinite";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
 import { ContentWrapper, ERowVariant } from "@plane/blocks/layout";
+import { WORKSPACE_ESTIMATES } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import type { IWorkspaceActiveCyclesResponse } from "@plane/types";
 // components
@@ -17,6 +19,7 @@ import { ListLayout } from "@/components/core/list";
 import { CyclePeekOverview } from "@/components/cycles/cycle-peek-overview";
 import { CycleModuleListLayoutLoader } from "@/components/ui/loader/cycle-module-list-loader";
 // hooks
+import { useProjectEstimates } from "@/hooks/store/estimates";
 import { useCycle } from "@/hooks/store/use-cycle";
 // local imports
 import { WorkspaceActiveCycle } from "./active-cycle";
@@ -39,6 +42,13 @@ export const WorkspaceActiveCyclesRoot = observer(function WorkspaceActiveCycles
   const { t } = useTranslation();
   // store hooks
   const { fetchWorkspaceActiveCycles } = useCycle();
+  const { getWorkspaceEstimates } = useProjectEstimates();
+
+  // Each project's estimate, which says whether its cycles' estimate totals are points or minutes (time estimates)
+  useSWR(WORKSPACE_ESTIMATES(workspaceSlug), () => getWorkspaceEstimates(workspaceSlug), {
+    revalidateIfStale: false,
+    revalidateOnFocus: false,
+  });
 
   const getKey = (pageIndex: number, previousPage: IWorkspaceActiveCyclesResponse | null): TPageKey | null => {
     if (previousPage && !previousPage.next_page_results) return null;

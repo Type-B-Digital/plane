@@ -19,9 +19,13 @@ export const EstimateTotalFormatProvider = EstimateTotalFormatContext.Provider;
 
 export const useEstimateTotalFormat = (): TEstimateTotalFormat | undefined => useContext(EstimateTotalFormatContext);
 
-/** Whether the project estimates in time, so that its cycle and module estimate totals are minutes. */
+/**
+ * Whether the project estimates in time, so that its cycle and module estimate totals are minutes. It looks up that
+ * project's estimate, not the one of the project in the URL: the workspace's Active cycles page has none, and loads the
+ * workspace's estimates instead.
+ */
 export const useIsTimeEstimate = (projectId: string | undefined): boolean => {
-  const { areEstimateEnabledByProjectId, currentActiveEstimateId, estimateById } = useProjectEstimates();
-  if (!projectId || !areEstimateEnabledByProjectId(projectId) || !currentActiveEstimateId) return false;
-  return estimateById(currentActiveEstimateId)?.type === EEstimateSystem.TIME;
+  const { currentActiveEstimateIdByProjectId, estimateById } = useProjectEstimates();
+  const estimateId = projectId ? currentActiveEstimateIdByProjectId(projectId) : undefined;
+  return Boolean(estimateId && estimateById(estimateId)?.type === EEstimateSystem.TIME);
 };
