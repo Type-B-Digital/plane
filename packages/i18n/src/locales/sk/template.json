@@ -222,6 +222,21 @@
             }
           }
         }
+      },
+      "work_item": {
+        "description": "Začínajte pracovné položky s názvom, popisom a vlastnosťami, ktoré váš tím nastavuje zakaždým. Správcovia projektu šablóny spravujú, členovia si šablónu vyberú pri vytváraní pracovnej položky.",
+        "edit_title": "Upraviť šablónu pracovnej položky",
+        "fields": {
+          "template_name": "Názov šablóny",
+          "template_description": "Kedy ju použiť",
+          "work_item_description": "S čím začne pracovná položka vytvorená z tejto šablóny. Všetko, čo necháte prázdne, sa vyplní ako zvyčajne."
+        },
+        "no_images": "Do popisu šablóny nie je možné pridávať obrázky.",
+        "empty": {
+          "title": "Zatiaľ žiadne šablóny pracovných položiek",
+          "description": "Uložte si názov, popis a vlastnosti, ktoré nastavujete stále znova, a pri vytváraní pracovnej položky vyberte šablónu."
+        },
+        "delete_description": "Odstrániť {templateName}? Pracovné položky, ktoré z nej už vznikli, zostanú bez zmeny."
       }
     },
     "empty_state": {
@@ -295,6 +310,12 @@
         "error": {
           "title": "Nepodarilo sa stiahnuť šablónu.",
           "message": "Skúste ju stiahnuť znova alebo sa vráťte k nej neskôr. Ak stále nepodarí, kontaktujte nás."
+        }
+      },
+      "apply": {
+        "error": {
+          "title": "Túto šablónu sa nepodarilo použiť.",
+          "message": "Možno bola odstránená. Vyberte inú alebo formulár vyplňte sami."
         }
       }
     },

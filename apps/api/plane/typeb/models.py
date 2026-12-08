@@ -74,6 +74,29 @@ class WorkLog(ProjectBaseModel):
         return f"{self.duration}m on {self.issue_id} by {self.logged_by_id}"
 
 
+class WorkItemTemplate(ProjectBaseModel):
+    """A work item template in a project, as in Plane's work item template API: what a work item made from it starts
+    with, picked in the create work item form.
+
+    template_data holds the work item's fields in the shape of Plane's v2 template_data: name, description_html,
+    priority, and references by id that may stop existing (a deleted label, a member who left). Those are dropped when
+    the template is read, so using the template skips them. The rules are in plane/typeb/work_item_templates.py.
+    """
+
+    name = models.CharField(max_length=255)
+    short_description = models.TextField(blank=True, default="")
+    template_data = models.JSONField(default=dict)
+
+    class Meta:
+        verbose_name = "Work Item Template"
+        verbose_name_plural = "Work Item Templates"
+        db_table = "typeb_work_item_templates"
+        ordering = ("name", "created_at")
+
+    def __str__(self):
+        return f"{self.name} <{self.project_id}>"
+
+
 # OAuth: lets apps such as Claude act as a person in one workspace after they approve it. The secrets (client secret,
 # codes and tokens) are stored as SHA-256 hashes only, so a database copy can't be used to sign in. See
 # plane/typeb/oauth/__init__.py.
