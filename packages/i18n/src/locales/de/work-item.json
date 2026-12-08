@@ -346,6 +346,23 @@
         "message": "Statusänderung ist für einige Arbeitsaufgaben nicht erlaubt. Stellen Sie sicher, dass die Statusänderung zulässig ist."
       }
     },
+    "toolbar": {
+      "label": "Ausgewählte Arbeitselemente gemeinsam bearbeiten",
+      "selected": "{count, plural, one {# Arbeitselement ausgewählt} other {# Arbeitselemente ausgewählt}}",
+      "clear_selection": "Auswahl aufheben",
+      "one_project_only": "Arbeitselemente aus einem einzigen Projekt auswählen, um dies zu ändern"
+    },
+    "toast": {
+      "updated": "{count, plural, one {# Arbeitselement aktualisiert.} other {# Arbeitselemente aktualisiert.}}",
+      "subscribed": "{count, plural, one {# Arbeitselement abonniert.} other {# Arbeitselemente abonniert.}}",
+      "archived": "{count, plural, one {# Arbeitselement archiviert.} other {# Arbeitselemente archiviert.}}",
+      "deleted": "{count, plural, one {# Arbeitselement gelöscht.} other {# Arbeitselemente gelöscht.}}",
+      "failed": "Die Arbeitselemente konnten nicht geändert werden. Bitte versuchen Sie es erneut."
+    },
+    "delete_modal": {
+      "title": "{count, plural, one {# Arbeitselement löschen?} other {# Arbeitselemente löschen?}}",
+      "content": "{count, plural, one {Das Arbeitselement und alle zugehörigen Daten werden endgültig entfernt. Dies kann nicht rückgängig gemacht werden.} other {Die Arbeitselemente und alle zugehörigen Daten werden endgültig entfernt. Dies kann nicht rückgängig gemacht werden.}}"
+    },
     "upgrade_banner": {
       "message": "Status, Priorität und mehr für mehrere Arbeitselemente gleichzeitig ändern. Im Schnitt drei Minuten pro Vorgang sparen.",
       "cta": "Upgrade auf One"

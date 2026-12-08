@@ -346,6 +346,23 @@
         "message": "Statuswijziging is niet toegestaan voor sommige werkitems. Zorg dat de statuswijziging is toegestaan."
       }
     },
+    "toolbar": {
+      "label": "Geselecteerde werkitems in bulk bewerken",
+      "selected": "{count, plural, one {# werkitem geselecteerd} other {# werkitems geselecteerd}}",
+      "clear_selection": "Selectie wissen",
+      "one_project_only": "Selecteer werkitems uit één project om dit te wijzigen"
+    },
+    "toast": {
+      "updated": "{count, plural, one {# werkitem bijgewerkt.} other {# werkitems bijgewerkt.}}",
+      "subscribed": "{count, plural, one {Geabonneerd op # werkitem.} other {Geabonneerd op # werkitems.}}",
+      "archived": "{count, plural, one {# werkitem gearchiveerd.} other {# werkitems gearchiveerd.}}",
+      "deleted": "{count, plural, one {# werkitem verwijderd.} other {# werkitems verwijderd.}}",
+      "failed": "De werkitems konden niet worden gewijzigd. Probeer het opnieuw."
+    },
+    "delete_modal": {
+      "title": "{count, plural, one {# werkitem verwijderen?} other {# werkitems verwijderen?}}",
+      "content": "{count, plural, one {Het werkitem en al zijn gegevens worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt.} other {De werkitems en al hun gegevens worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt.}}"
+    },
     "upgrade_banner": {
       "message": "Wijzig de status, prioriteit en meer van meerdere werkitems tegelijk. Bespaar gemiddeld drie minuten per handeling.",
       "cta": "Upgrade naar One"

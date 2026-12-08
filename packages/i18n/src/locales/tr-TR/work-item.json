@@ -346,6 +346,23 @@
         "message": "Bazı iş öğeleri için durum değişikliğine izin verilmiyor. Durum değişikliğine izin verildiğinden emin olun."
       }
     },
+    "toolbar": {
+      "label": "Seçili iş öğelerini toplu düzenle",
+      "selected": "{count, plural, one {# iş öğesi seçildi} other {# iş öğesi seçildi}}",
+      "clear_selection": "Seçimi temizle",
+      "one_project_only": "Bunu değiştirmek için tek bir projedeki iş öğelerini seçin"
+    },
+    "toast": {
+      "updated": "{count, plural, one {# iş öğesi güncellendi.} other {# iş öğesi güncellendi.}}",
+      "subscribed": "{count, plural, one {# iş öğesine abone oldunuz.} other {# iş öğesine abone oldunuz.}}",
+      "archived": "{count, plural, one {# iş öğesi arşivlendi.} other {# iş öğesi arşivlendi.}}",
+      "deleted": "{count, plural, one {# iş öğesi silindi.} other {# iş öğesi silindi.}}",
+      "failed": "İş öğeleri değiştirilemedi. Lütfen tekrar deneyin."
+    },
+    "delete_modal": {
+      "title": "{count, plural, one {# iş öğesi silinsin mi?} other {# iş öğesi silinsin mi?}}",
+      "content": "{count, plural, one {İş öğesi ve tüm verileri kalıcı olarak silinecek. Bu işlem geri alınamaz.} other {İş öğeleri ve tüm verileri kalıcı olarak silinecek. Bu işlem geri alınamaz.}}"
+    },
     "upgrade_banner": {
       "message": "Birden fazla iş öğesinin durumunu, önceliğini ve daha fazlasını tek seferde değiştirin. İşlem başına ortalama üç dakika kazanın.",
       "cta": "One'a yükseltin"

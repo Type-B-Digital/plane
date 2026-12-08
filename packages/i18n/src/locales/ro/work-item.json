@@ -346,6 +346,23 @@
         "message": "Schimbarea stării nu este permisă pentru unele elemente de lucru. Asigură-te că schimbarea stării este permisă."
       }
     },
+    "toolbar": {
+      "label": "Editare în bloc a activităților selectate",
+      "selected": "{count, plural, one {# activitate selectată} few {# activități selectate} other {# de activități selectate}}",
+      "clear_selection": "Ștergeți selecția",
+      "one_project_only": "Selectați activități dintr-un singur proiect pentru a modifica acest lucru"
+    },
+    "toast": {
+      "updated": "{count, plural, one {# activitate actualizată.} few {# activități actualizate.} other {# de activități actualizate.}}",
+      "subscribed": "{count, plural, one {V-ați abonat la # activitate.} few {V-ați abonat la # activități.} other {V-ați abonat la # de activități.}}",
+      "archived": "{count, plural, one {# activitate arhivată.} few {# activități arhivate.} other {# de activități arhivate.}}",
+      "deleted": "{count, plural, one {# activitate ștearsă.} few {# activități șterse.} other {# de activități șterse.}}",
+      "failed": "Activitățile nu au putut fi modificate. Încercați din nou."
+    },
+    "delete_modal": {
+      "title": "{count, plural, one {Ștergeți # activitate?} few {Ștergeți # activități?} other {Ștergeți # de activități?}}",
+      "content": "{count, plural, one {Activitatea și toate datele ei vor fi eliminate definitiv. Această acțiune nu poate fi anulată.} few {Activitățile și toate datele lor vor fi eliminate definitiv. Această acțiune nu poate fi anulată.} other {Activitățile și toate datele lor vor fi eliminate definitiv. Această acțiune nu poate fi anulată.}}"
+    },
     "upgrade_banner": {
       "message": "Schimbă starea, prioritatea și multe altele pentru mai multe activități simultan. Economisește în medie trei minute per operațiune.",
       "cta": "Treci la One"

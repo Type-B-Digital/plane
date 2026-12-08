@@ -163,7 +163,8 @@ export const GanttChartMainContent = observer(function GanttChartMainContent(pro
         entities={{
           [GANTT_SELECT_GROUP]: blockIds ?? [],
         }}
-        disabled={!isBulkOperationsEnabled || isEpic}
+        // Type B: only timelines that select blocks (work items) turn selection on; the modules timeline doesn't
+        disabled={!isBulkOperationsEnabled || isEpic || !enableSelection}
       >
         {(helpers) => (
           <>

@@ -346,6 +346,23 @@
         "message": "A mudança de estado não é permitida para alguns itens de trabalho. Certifique-se de que a mudança de estado seja permitida."
       }
     },
+    "toolbar": {
+      "label": "Editar em massa os itens de trabalho selecionados",
+      "selected": "{count, plural, one {# item de trabalho selecionado} many {# de itens de trabalho selecionados} other {# itens de trabalho selecionados}}",
+      "clear_selection": "Limpar seleção",
+      "one_project_only": "Selecione itens de trabalho de um único projeto para alterar isto"
+    },
+    "toast": {
+      "updated": "{count, plural, one {# item de trabalho atualizado.} many {# de itens de trabalho atualizados.} other {# itens de trabalho atualizados.}}",
+      "subscribed": "{count, plural, one {Inscrição feita em # item de trabalho.} many {Inscrição feita em # de itens de trabalho.} other {Inscrição feita em # itens de trabalho.}}",
+      "archived": "{count, plural, one {# item de trabalho arquivado.} many {# de itens de trabalho arquivados.} other {# itens de trabalho arquivados.}}",
+      "deleted": "{count, plural, one {# item de trabalho excluído.} many {# de itens de trabalho excluídos.} other {# itens de trabalho excluídos.}}",
+      "failed": "Não foi possível alterar os itens de trabalho. Tente novamente."
+    },
+    "delete_modal": {
+      "title": "{count, plural, one {Excluir # item de trabalho?} many {Excluir # de itens de trabalho?} other {Excluir # itens de trabalho?}}",
+      "content": "{count, plural, one {O item de trabalho e todos os seus dados serão removidos permanentemente. Esta ação não pode ser desfeita.} many {Os itens de trabalho e todos os seus dados serão removidos permanentemente. Esta ação não pode ser desfeita.} other {Os itens de trabalho e todos os seus dados serão removidos permanentemente. Esta ação não pode ser desfeita.}}"
+    },
     "upgrade_banner": {
       "message": "Altere o estado, a prioridade e muito mais para vários itens de trabalho de uma vez. Economize em média três minutos por operação.",
       "cta": "Upgrade para One"

@@ -346,6 +346,23 @@
         "message": "Thay đổi trạng thái không được phép cho một số mục công việc. Đảm bảo thay đổi trạng thái được cho phép."
       }
     },
+    "toolbar": {
+      "label": "Chỉnh sửa hàng loạt các mục công việc đã chọn",
+      "selected": "{count, plural, one {Đã chọn # mục công việc} other {Đã chọn # mục công việc}}",
+      "clear_selection": "Bỏ chọn",
+      "one_project_only": "Chọn các mục công việc trong cùng một dự án để thay đổi mục này"
+    },
+    "toast": {
+      "updated": "{count, plural, one {Đã cập nhật # mục công việc.} other {Đã cập nhật # mục công việc.}}",
+      "subscribed": "{count, plural, one {Đã đăng ký theo dõi # mục công việc.} other {Đã đăng ký theo dõi # mục công việc.}}",
+      "archived": "{count, plural, one {Đã lưu trữ # mục công việc.} other {Đã lưu trữ # mục công việc.}}",
+      "deleted": "{count, plural, one {Đã xóa # mục công việc.} other {Đã xóa # mục công việc.}}",
+      "failed": "Không thể thay đổi các mục công việc. Vui lòng thử lại."
+    },
+    "delete_modal": {
+      "title": "{count, plural, one {Xóa # mục công việc?} other {Xóa # mục công việc?}}",
+      "content": "{count, plural, one {Mục công việc và toàn bộ dữ liệu của nó sẽ bị xóa vĩnh viễn. Không thể hoàn tác thao tác này.} other {Các mục công việc và toàn bộ dữ liệu của chúng sẽ bị xóa vĩnh viễn. Không thể hoàn tác thao tác này.}}"
+    },
     "upgrade_banner": {
       "message": "Thay đổi trạng thái, mức ưu tiên và nhiều thứ khác cho nhiều mục công việc cùng lúc. Tiết kiệm trung bình ba phút cho mỗi thao tác.",
       "cta": "Nâng cấp lên One"

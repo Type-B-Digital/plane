@@ -346,6 +346,23 @@
         "message": "State change is not allowed for some work items. Ensure the state change is allowed."
       }
     },
+    "toolbar": {
+      "label": "Bulk edit selected work items",
+      "selected": "{count, plural, one {# work item selected} other {# work items selected}}",
+      "clear_selection": "Clear selection",
+      "one_project_only": "Select work items from one project to change this"
+    },
+    "toast": {
+      "updated": "{count, plural, one {# work item updated.} other {# work items updated.}}",
+      "subscribed": "{count, plural, one {Subscribed to # work item.} other {Subscribed to # work items.}}",
+      "archived": "{count, plural, one {# work item archived.} other {# work items archived.}}",
+      "deleted": "{count, plural, one {# work item deleted.} other {# work items deleted.}}",
+      "failed": "The work items couldn't be changed. Please try again."
+    },
+    "delete_modal": {
+      "title": "{count, plural, one {Delete # work item?} other {Delete # work items?}}",
+      "content": "{count, plural, one {The work item and all of its data will be permanently removed. This can't be undone.} other {The work items and all of their data will be permanently removed. This can't be undone.}}"
+    },
     "upgrade_banner": {
       "message": "Change state, priority, and more for several work items at once. Save three minutes on an average per operation.",
       "cta": "Upgrade to One"

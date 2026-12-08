@@ -9,6 +9,7 @@ edition, and the ones our own pages call."""
 from django.urls import path
 
 from plane.typeb.app.active_cycles import ActiveCycleProgressEndpoint, WorkspaceActiveCyclesEndpoint
+from plane.typeb.app.bulk_operations import BulkSubscribeWorkItemsEndpoint, BulkUpdateWorkItemsEndpoint
 from plane.typeb.app.worklogs import (
     ProjectWorkLogSummaryEndpoint,
     WorkLogDetailEndpoint,
@@ -26,6 +27,16 @@ urlpatterns = [
         "workspaces/<str:slug>/projects/<uuid:project_id>/cycles/<uuid:cycle_id>/cycle-progress/",
         ActiveCycleProgressEndpoint.as_view(http_method_names=["get"]),
         name="typeb-cycle-progress",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/bulk-operation-issues/",
+        BulkUpdateWorkItemsEndpoint.as_view(http_method_names=["post"]),
+        name="typeb-bulk-operation-issues",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/bulk-subscribe-issues/",
+        BulkSubscribeWorkItemsEndpoint.as_view(http_method_names=["post"]),
+        name="typeb-bulk-subscribe-issues",
     ),
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/issues/<uuid:work_item_id>/worklogs/",

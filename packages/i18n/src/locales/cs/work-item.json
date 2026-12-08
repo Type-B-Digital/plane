@@ -346,6 +346,23 @@
         "message": "Změna stavu není povolena pro některé pracovní položky. Ujistěte se, že je změna stavu povolena."
       }
     },
+    "toolbar": {
+      "label": "Hromadná úprava vybraných pracovních položek",
+      "selected": "{count, plural, one {# vybraná pracovní položka} few {# vybrané pracovní položky} many {# vybrané pracovní položky} other {# vybraných pracovních položek}}",
+      "clear_selection": "Zrušit výběr",
+      "one_project_only": "Chcete-li to změnit, vyberte pracovní položky z jednoho projektu"
+    },
+    "toast": {
+      "updated": "{count, plural, one {Byla aktualizována # pracovní položka.} few {Byly aktualizovány # pracovní položky.} many {Bylo aktualizováno # pracovní položky.} other {Bylo aktualizováno # pracovních položek.}}",
+      "subscribed": "{count, plural, one {Odebíráte # pracovní položku.} few {Odebíráte # pracovní položky.} many {Odebíráte # pracovní položky.} other {Odebíráte # pracovních položek.}}",
+      "archived": "{count, plural, one {Byla archivována # pracovní položka.} few {Byly archivovány # pracovní položky.} many {Bylo archivováno # pracovní položky.} other {Bylo archivováno # pracovních položek.}}",
+      "deleted": "{count, plural, one {Byla smazána # pracovní položka.} few {Byly smazány # pracovní položky.} many {Bylo smazáno # pracovní položky.} other {Bylo smazáno # pracovních položek.}}",
+      "failed": "Pracovní položky se nepodařilo změnit. Zkuste to prosím znovu."
+    },
+    "delete_modal": {
+      "title": "{count, plural, one {Smazat # pracovní položku?} few {Smazat # pracovní položky?} many {Smazat # pracovní položky?} other {Smazat # pracovních položek?}}",
+      "content": "{count, plural, one {Pracovní položka a všechna její data budou trvale odstraněna. Tuto akci nelze vrátit zpět.} few {Pracovní položky a všechna jejich data budou trvale odstraněna. Tuto akci nelze vrátit zpět.} many {Pracovní položky a všechna jejich data budou trvale odstraněna. Tuto akci nelze vrátit zpět.} other {Pracovní položky a všechna jejich data budou trvale odstraněna. Tuto akci nelze vrátit zpět.}}"
+    },
     "upgrade_banner": {
       "message": "Měňte stav, prioritu a další vlastnosti u více pracovních položek najednou. V průměru ušetříte tři minuty na operaci.",
       "cta": "Upgradovat na One"

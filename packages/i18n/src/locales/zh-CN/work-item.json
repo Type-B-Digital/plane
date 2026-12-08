@@ -346,6 +346,23 @@
         "message": "某些工作项的状态更改不被允许。请确保状态更改是被允许的。"
       }
     },
+    "toolbar": {
+      "label": "批量编辑所选工作项",
+      "selected": "{count, plural, one {已选择 # 个工作项} other {已选择 # 个工作项}}",
+      "clear_selection": "清除选择",
+      "one_project_only": "请选择同一项目中的工作项以更改此项"
+    },
+    "toast": {
+      "updated": "{count, plural, one {已更新 # 个工作项。} other {已更新 # 个工作项。}}",
+      "subscribed": "{count, plural, one {已订阅 # 个工作项。} other {已订阅 # 个工作项。}}",
+      "archived": "{count, plural, one {已归档 # 个工作项。} other {已归档 # 个工作项。}}",
+      "deleted": "{count, plural, one {已删除 # 个工作项。} other {已删除 # 个工作项。}}",
+      "failed": "无法更改工作项，请重试。"
+    },
+    "delete_modal": {
+      "title": "{count, plural, one {要删除 # 个工作项吗？} other {要删除 # 个工作项吗？}}",
+      "content": "{count, plural, one {工作项及其所有数据将被永久删除。此操作无法撤销。} other {工作项及其所有数据将被永久删除。此操作无法撤销。}}"
+    },
     "upgrade_banner": {
       "message": "一次性更改多个工作项的状态、优先级等。平均每次操作可节省三分钟。",
       "cta": "升级到 One"

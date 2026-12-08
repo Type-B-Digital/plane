@@ -346,6 +346,23 @@
         "message": "某些工作項目不允許狀態變更。請確保狀態變更是允許的。"
       }
     },
+    "toolbar": {
+      "label": "批次編輯所選工作事項",
+      "selected": "{count, plural, one {已選取 # 個工作事項} other {已選取 # 個工作事項}}",
+      "clear_selection": "清除選取",
+      "one_project_only": "請選取同一專案中的工作事項以變更此項"
+    },
+    "toast": {
+      "updated": "{count, plural, one {已更新 # 個工作事項。} other {已更新 # 個工作事項。}}",
+      "subscribed": "{count, plural, one {已訂閱 # 個工作事項。} other {已訂閱 # 個工作事項。}}",
+      "archived": "{count, plural, one {已封存 # 個工作事項。} other {已封存 # 個工作事項。}}",
+      "deleted": "{count, plural, one {已刪除 # 個工作事項。} other {已刪除 # 個工作事項。}}",
+      "failed": "無法變更工作事項，請再試一次。"
+    },
+    "delete_modal": {
+      "title": "{count, plural, one {要刪除 # 個工作事項嗎？} other {要刪除 # 個工作事項嗎？}}",
+      "content": "{count, plural, one {工作事項及其所有資料將被永久刪除。此動作無法復原。} other {工作事項及其所有資料將被永久刪除。此動作無法復原。}}"
+    },
     "upgrade_banner": {
       "message": "一次性變更多個工作事項的狀態、優先順序等。平均每次操作可節省三分鐘。",
       "cta": "升級到 One"

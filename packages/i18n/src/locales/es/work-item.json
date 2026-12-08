@@ -346,6 +346,23 @@
         "message": "El cambio de estado no está permitido para algunos elementos de trabajo. Asegúrese de que el cambio de estado esté permitido."
       }
     },
+    "toolbar": {
+      "label": "Editar en bloque los elementos de trabajo seleccionados",
+      "selected": "{count, plural, one {# elemento de trabajo seleccionado} other {# elementos de trabajo seleccionados}}",
+      "clear_selection": "Borrar selección",
+      "one_project_only": "Seleccione elementos de trabajo de un solo proyecto para cambiar esto"
+    },
+    "toast": {
+      "updated": "{count, plural, one {# elemento de trabajo actualizado.} other {# elementos de trabajo actualizados.}}",
+      "subscribed": "{count, plural, one {Se ha suscrito a # elemento de trabajo.} other {Se ha suscrito a # elementos de trabajo.}}",
+      "archived": "{count, plural, one {# elemento de trabajo archivado.} other {# elementos de trabajo archivados.}}",
+      "deleted": "{count, plural, one {# elemento de trabajo eliminado.} other {# elementos de trabajo eliminados.}}",
+      "failed": "No se pudieron cambiar los elementos de trabajo. Inténtelo de nuevo."
+    },
+    "delete_modal": {
+      "title": "{count, plural, one {¿Eliminar # elemento de trabajo?} other {¿Eliminar # elementos de trabajo?}}",
+      "content": "{count, plural, one {El elemento de trabajo y todos sus datos se eliminarán de forma permanente. Esta acción no se puede deshacer.} other {Los elementos de trabajo y todos sus datos se eliminarán de forma permanente. Esta acción no se puede deshacer.}}"
+    },
     "upgrade_banner": {
       "message": "Cambie el estado, la prioridad y más para varios elementos de trabajo a la vez. Ahorre en promedio tres minutos por operación.",
       "cta": "Actualizar a One"
