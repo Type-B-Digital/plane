@@ -12,6 +12,7 @@ import { useTranslation } from "@plane/i18n";
 import { EpicService } from "@plane/services";
 import { STATE_GROUPS } from "@plane/constants";
 import type { IState, TEpicAnalytics, TIssue, TStateGroups } from "@plane/types";
+import { renderFormattedPayloadDate } from "@plane/utils";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProjectState } from "@/hooks/store/use-project-state";
@@ -30,7 +31,7 @@ const GROUPS: { key: keyof TEpicAnalytics; group: TStateGroups }[] = [
   { key: "cancelled_issues", group: "cancelled" },
 ];
 
-const OPEN_GROUPS: TStateGroups[] = new Set(["backlog", "unstarted", "started"]);
+const OPEN_GROUPS = new Set<TStateGroups>(["backlog", "unstarted", "started"]);
 
 /** The epic's work items by state group, and the overdue ones, as the API counts them. */
 function countByStateGroup(
@@ -38,7 +39,7 @@ function countByStateGroup(
   getIssueById: (id: string) => TIssue | undefined,
   getStateById: (id: string | null | undefined) => IState | undefined
 ): TEpicAnalytics {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = renderFormattedPayloadDate(new Date()) ?? "";
   const counts: TEpicAnalytics = {
     backlog_issues: 0,
     unstarted_issues: 0,
