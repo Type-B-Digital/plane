@@ -55,6 +55,7 @@ from plane.db.models import (
 )
 from plane.utils.analytics_plot import burndown_plot
 from plane.utils.estimate import estimate_value_as_float
+from plane.typeb.estimates import NUMERIC_ESTIMATE_TYPES  # Type B: time estimates count like points
 from plane.bgtasks.recent_visited_task import recent_visited_task
 from plane.utils.host import base_host
 from plane.utils.cycle_transfer_issues import transfer_cycle_issues
@@ -669,7 +670,7 @@ class CycleProgressEndpoint(BaseAPIView):
             return Response({"error": "Cycle not found"}, status=status.HTTP_404_NOT_FOUND)
         aggregate_estimates = (
             Issue.issue_objects.filter(
-                estimate_point__estimate__type="points",
+                estimate_point__estimate__type__in=NUMERIC_ESTIMATE_TYPES,
                 issue_cycle__cycle_id=cycle_id,
                 issue_cycle__deleted_at__isnull=True,
                 workspace__slug=slug,
@@ -839,7 +840,7 @@ class CycleAnalyticsEndpoint(BaseAPIView):
             workspace__slug=slug,
             pk=project_id,
             estimate__isnull=False,
-            estimate__type="points",
+            estimate__type__in=NUMERIC_ESTIMATE_TYPES,
         ).exists()
 
         assignee_distribution = []

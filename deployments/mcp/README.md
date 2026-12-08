@@ -69,6 +69,7 @@ claude mcp add plane --scope user -e PLANE_BASE_URL=<your Plane URL> -e PLANE_WO
 | `workitem_comment`, `workitem_link`, `workitem_activity`, `workitem_attachment` | Everything.                                                                                                                                                                                                                                                                                                  |
 | `work_log`                                                                      | Logs, lists, changes and deletes time spent on work items, in minutes, in projects with time tracking on. A log is always your own and dated today. You change only your own logs; project admins change anyone's. Guests can't log time.                                                                    |
 | `project`, `state`, `label`, `intake`, `member`                                 | Mostly. `project worklog_summary` gives each work item's total time logged, in minutes. Not available: project feature settings, workspace-level states, and changing members or roles (Claude can list members and roles). Only project and workspace admins can accept, decline or snooze intake requests. |
+| `project_estimate`                                                              | A project's estimate system (points, categories or time) and its values. Any project member can read them, so Claude can set a work item's estimate; only project admins can change them. Time values are minutes.                                                                                           |
 | `get_pql_reference`                                                             | The query language reference Claude reads before filtering.                                                                                                                                                                                                                                                  |
 
 Hidden because this edition doesn't have them:
@@ -77,7 +78,7 @@ Hidden because this edition doesn't have them:
 - initiatives, milestones and releases;
 - dashboards;
 - templates, work item types and custom properties;
-- page collections, workspace settings and estimates;
+- page collections and workspace settings;
 - subscribers.
 
 Claude can also find related work items with PQL, for example `blockedBy("WEB-5")`.

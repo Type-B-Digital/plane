@@ -164,7 +164,9 @@
         },
         "time": {
           "label": "Zaman",
-          "hours": "Saat"
+          "hours": "Saat",
+          "minutes": "Dakika",
+          "custom": "Özel"
         }
       },
       "edit": {

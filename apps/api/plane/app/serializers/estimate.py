@@ -6,7 +6,7 @@
 from .base import BaseSerializer
 
 from plane.db.models import Estimate, EstimatePoint
-from plane.utils.estimate import NON_NUMERIC_ESTIMATE_ERROR, is_numeric_estimate
+from plane.typeb.estimates import estimate_value_error
 
 from rest_framework import serializers
 
@@ -26,8 +26,9 @@ class EstimatePointSerializer(BaseSerializer):
         if value and len(value) > 20:
             raise serializers.ValidationError("Value can't be more than 20 characters")
         estimate_type = self.instance.estimate.type if self.instance else self.context.get("estimate_type")
-        if value is not None and estimate_type == "points" and not is_numeric_estimate(value):
-            raise serializers.ValidationError(NON_NUMERIC_ESTIMATE_ERROR)
+        # Type B: numbers for points, whole minutes for time (see TYPEB_CHANGES.md)
+        if value is not None and (error := estimate_value_error(estimate_type, value)):
+            raise serializers.ValidationError(error)
         return data
 
     class Meta:

@@ -33,6 +33,7 @@ from plane.app.permissions import allow_permission, ROLE
 from plane.db.models import Cycle, UserFavorite, Issue, Label, User, Project
 from plane.utils.analytics_plot import burndown_plot
 from plane.utils.estimate import estimate_value_as_float
+from plane.typeb.estimates import NUMERIC_ESTIMATE_TYPES  # Type B: time estimates count like points
 
 # Module imports
 from .. import BaseAPIView
@@ -49,7 +50,7 @@ class CycleArchiveUnarchiveEndpoint(BaseAPIView):
         )
         backlog_estimate_point = (
             Issue.issue_objects.filter(
-                estimate_point__estimate__type="points",
+                estimate_point__estimate__type__in=NUMERIC_ESTIMATE_TYPES,
                 state__group="backlog",
                 issue_cycle__cycle_id=OuterRef("pk"),
                 issue_cycle__deleted_at__isnull=True,
@@ -60,7 +61,7 @@ class CycleArchiveUnarchiveEndpoint(BaseAPIView):
         )
         unstarted_estimate_point = (
             Issue.issue_objects.filter(
-                estimate_point__estimate__type="points",
+                estimate_point__estimate__type__in=NUMERIC_ESTIMATE_TYPES,
                 state__group="unstarted",
                 issue_cycle__cycle_id=OuterRef("pk"),
                 issue_cycle__deleted_at__isnull=True,
@@ -71,7 +72,7 @@ class CycleArchiveUnarchiveEndpoint(BaseAPIView):
         )
         started_estimate_point = (
             Issue.issue_objects.filter(
-                estimate_point__estimate__type="points",
+                estimate_point__estimate__type__in=NUMERIC_ESTIMATE_TYPES,
                 state__group="started",
                 issue_cycle__cycle_id=OuterRef("pk"),
                 issue_cycle__deleted_at__isnull=True,
@@ -82,7 +83,7 @@ class CycleArchiveUnarchiveEndpoint(BaseAPIView):
         )
         cancelled_estimate_point = (
             Issue.issue_objects.filter(
-                estimate_point__estimate__type="points",
+                estimate_point__estimate__type__in=NUMERIC_ESTIMATE_TYPES,
                 state__group="cancelled",
                 issue_cycle__cycle_id=OuterRef("pk"),
                 issue_cycle__deleted_at__isnull=True,
@@ -93,7 +94,7 @@ class CycleArchiveUnarchiveEndpoint(BaseAPIView):
         )
         completed_estimate_point = (
             Issue.issue_objects.filter(
-                estimate_point__estimate__type="points",
+                estimate_point__estimate__type__in=NUMERIC_ESTIMATE_TYPES,
                 state__group="completed",
                 issue_cycle__cycle_id=OuterRef("pk"),
                 issue_cycle__deleted_at__isnull=True,
@@ -104,7 +105,7 @@ class CycleArchiveUnarchiveEndpoint(BaseAPIView):
         )
         total_estimate_point = (
             Issue.issue_objects.filter(
-                estimate_point__estimate__type="points",
+                estimate_point__estimate__type__in=NUMERIC_ESTIMATE_TYPES,
                 issue_cycle__cycle_id=OuterRef("pk"),
                 issue_cycle__deleted_at__isnull=True,
             )
@@ -360,7 +361,7 @@ class CycleArchiveUnarchiveEndpoint(BaseAPIView):
                 workspace__slug=slug,
                 pk=project_id,
                 estimate__isnull=False,
-                estimate__type="points",
+                estimate__type__in=NUMERIC_ESTIMATE_TYPES,
             ).exists()
 
             data["estimate_distribution"] = {}

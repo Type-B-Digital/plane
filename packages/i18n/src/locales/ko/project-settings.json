@@ -164,7 +164,9 @@
         },
         "time": {
           "label": "시간",
-          "hours": "시간"
+          "hours": "시간",
+          "minutes": "분",
+          "custom": "사용자 정의"
         }
       },
       "edit": {

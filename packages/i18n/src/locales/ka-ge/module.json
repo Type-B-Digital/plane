@@ -7,6 +7,7 @@
       "progress": {
         "done": "{scope, plural, one {# სამუშაო ელემენტიდან} other {# სამუშაო ელემენტიდან}} დასრულებულია {completed}",
         "points_done": "{scope, plural, one {# ქულიდან} other {# ქულიდან}} დასრულებულია {completed}",
+        "time_done": "{scope}-დან დასრულებულია {completed}",
         "empty": "პროგრესის თვალყურის სადევნებლად დაამატეთ სამუშაო ელემენტები მოდულს."
       }
     }

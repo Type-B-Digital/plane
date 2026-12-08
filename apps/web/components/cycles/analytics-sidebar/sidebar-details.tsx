@@ -20,6 +20,7 @@ import { getFileURL } from "@plane/utils";
 // components
 import { SidebarPropertyListItem } from "@/components/common/layout/sidebar/property-list-item";
 import { DescriptionOverflow } from "@/components/issues/issue-detail/description-overflow";
+import { formatMinutes } from "@/components/typeb/estimates/helpers";
 // hooks
 import { useProjectEstimates } from "@/hooks/store/estimates";
 import { useMember } from "@/hooks/store/use-member";
@@ -52,22 +53,24 @@ export const CycleSidebarDetails = observer(function CycleSidebarDetails(props: 
   const estimateType = areEstimateEnabled && currentActiveEstimateId && estimateById(currentActiveEstimateId);
   const cycleOwnerDetails = cycleDetails ? getUserDetails(cycleDetails.owned_by_id) : undefined;
 
+  // Type B: time estimates have totals too (see TYPEB_CHANGES.md)
   const isEstimatePointValid = isEmpty(cycleDetails?.progress_snapshot || {})
-    ? estimateType && estimateType?.type == EEstimateSystem.POINTS
-      ? true
-      : false
-    : isEmpty(cycleDetails?.progress_snapshot?.estimate_distribution || {})
-      ? false
-      : true;
+    ? Boolean(
+        estimateType && (estimateType.type === EEstimateSystem.POINTS || estimateType.type === EEstimateSystem.TIME)
+      )
+    : !isEmpty(cycleDetails?.progress_snapshot?.estimate_distribution || {});
 
+  // Type B: a time estimate's totals are minutes, shown as hours and minutes (see TYPEB_CHANGES.md)
+  const isTimeEstimate = Boolean(estimateType && estimateType.type === EEstimateSystem.TIME);
+  const formatEstimate = (value: number | undefined) => (isTimeEstimate ? formatMinutes(value ?? 0) : value);
   const issueEstimatePointCount =
     isCompleted && !isEmpty(cycleDetails?.progress_snapshot)
       ? cycleDetails?.progress_snapshot.total_issues === 0
         ? `0 ${t("common.work_item")}`
-        : `${cycleDetails?.progress_snapshot.completed_estimate_points}/${cycleDetails?.progress_snapshot.total_estimate_points}`
+        : `${formatEstimate(cycleDetails?.progress_snapshot.completed_estimate_points)}/${formatEstimate(cycleDetails?.progress_snapshot.total_estimate_points)}`
       : cycleDetails?.total_issues === 0
         ? `0 ${t("common.work_item")}`
-        : `${cycleDetails?.completed_estimate_points}/${cycleDetails?.total_estimate_points}`;
+        : `${formatEstimate(cycleDetails?.completed_estimate_points)}/${formatEstimate(cycleDetails?.total_estimate_points)}`;
   return (
     <div className="flex w-full flex-col gap-6">
       {cycleDetails?.description?.trim() && (
@@ -122,7 +125,10 @@ export const CycleSidebarDetails = observer(function CycleSidebarDetails(props: 
            * NOTE: Render this section when estimate points of he projects is enabled and the estimate system is points
            */}
           {isEstimatePointValid && !isCompleted && (
-            <SidebarPropertyListItem icon={WorkItemsOutline} label={t("points")}>
+            <SidebarPropertyListItem
+              icon={WorkItemsOutline}
+              label={isTimeEstimate ? t("project_settings.estimates.systems.time.label") : t("points")}
+            >
               <span>{issueEstimatePointCount}</span>
             </SidebarPropertyListItem>
           )}

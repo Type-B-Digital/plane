@@ -7,6 +7,7 @@
       "progress": {
         "done": "{completed} di {scope, plural, one {# elemento di lavoro} many {# di elementi di lavoro} other {# elementi di lavoro}} completati",
         "points_done": "{completed} di {scope, plural, one {# punto} many {# di punti} other {# punti}} completati",
+        "time_done": "Completato: {completed} di {scope}",
         "empty": "Aggiunga elementi di lavoro al modulo per monitorare l’avanzamento."
       }
     }

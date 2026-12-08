@@ -7,6 +7,7 @@
       "progress": {
         "done": "Hotovo {completed} z {scope, plural, one {# pracovní položky} few {# pracovních položek} many {# pracovní položky} other {# pracovních položek}}",
         "points_done": "Hotovo {completed} z {scope, plural, one {# bodu} few {# bodů} many {# bodu} other {# bodů}}",
+        "time_done": "Hotovo {completed} z {scope}",
         "empty": "Přidejte do modulu pracovní položky a sledujte průběh."
       }
     }

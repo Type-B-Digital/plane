@@ -28,6 +28,7 @@ from plane.db.models import (
 )
 from plane.utils.analytics_plot import burndown_plot
 from plane.utils.estimate import estimate_value_as_float
+from plane.typeb.estimates import NUMERIC_ESTIMATE_TYPES  # Type B: time estimates count like points
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.utils.host import base_host
 
@@ -152,7 +153,7 @@ def transfer_cycle_issues(
         workspace__slug=slug,
         pk=project_id,
         estimate__isnull=False,
-        estimate__type="points",
+        estimate__type__in=NUMERIC_ESTIMATE_TYPES,
     ).exists()
 
     # Initialize estimate distribution variables

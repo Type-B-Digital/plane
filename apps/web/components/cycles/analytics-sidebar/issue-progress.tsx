@@ -19,6 +19,8 @@ import { getDate } from "@plane/utils";
 import { useCycle } from "@/hooks/store/use-cycle";
 // plane web components
 import { useWorkItemFilters } from "@/hooks/store/work-item-filters/use-work-item-filters";
+import { EstimateTotalFormatProvider, useIsTimeEstimate } from "@/components/typeb/estimates/estimate-totals";
+import { formatMinutes } from "@/components/typeb/estimates/helpers";
 // local imports
 import { CycleProgressStats } from "./progress-stats";
 import { SidebarChart } from "./sidebar-chart";
@@ -76,6 +78,9 @@ export const CycleAnalyticsProgress = observer(function CycleAnalyticsProgress(p
   const cycleDetails = validateCycleSnapshot(getCycleById(cycleId));
   const plotType: TCyclePlotType = getPlotTypeByCycleId(cycleId);
   const estimateType = getEstimateTypeByCycleId(cycleId);
+  // Type B: a time estimate's totals are minutes, shown as hours and minutes (see TYPEB_CHANGES.md)
+  const isTimeEstimate = useIsTimeEstimate(projectId);
+  const formatTotal = isTimeEstimate && estimateType === "points" ? formatMinutes : undefined;
   const totalIssues = cycleDetails?.total_issues || 0;
   const totalEstimatePoints = cycleDetails?.total_estimate_points || 0;
   const chartDistributionData =
@@ -115,24 +120,26 @@ export const CycleAnalyticsProgress = observer(function CycleAnalyticsProgress(p
           {/* progress detailed view */}
           {chartDistributionData && (
             <div className="w-full py-4">
-              <CycleProgressStats
-                cycleId={cycleId}
-                distribution={chartDistributionData}
-                groupedIssues={groupedIssues}
-                handleFiltersUpdate={updateFilterValueFromSidebar.bind(
-                  updateFilterValueFromSidebar,
-                  EIssuesStoreType.CYCLE,
-                  cycleId
-                )}
-                isEditable={Boolean(!peekCycle) && cycleFilter !== undefined}
-                plotType={plotType}
-                selectedFilters={{
-                  assignees: selectedAssignees,
-                  labels: selectedLabels,
-                  stateGroups: selectedStateGroups,
-                }}
-                totalIssuesCount={estimateType === "points" ? totalEstimatePoints || 0 : totalIssues || 0}
-              />
+              <EstimateTotalFormatProvider value={formatTotal}>
+                <CycleProgressStats
+                  cycleId={cycleId}
+                  distribution={chartDistributionData}
+                  groupedIssues={groupedIssues}
+                  handleFiltersUpdate={updateFilterValueFromSidebar.bind(
+                    updateFilterValueFromSidebar,
+                    EIssuesStoreType.CYCLE,
+                    cycleId
+                  )}
+                  isEditable={Boolean(!peekCycle) && cycleFilter !== undefined}
+                  plotType={plotType}
+                  selectedFilters={{
+                    assignees: selectedAssignees,
+                    labels: selectedLabels,
+                    stateGroups: selectedStateGroups,
+                  }}
+                  totalIssuesCount={estimateType === "points" ? totalEstimatePoints || 0 : totalIssues || 0}
+                />
+              </EstimateTotalFormatProvider>
             </div>
           )}
         </>

@@ -7,6 +7,7 @@
       "progress": {
         "done": "Đã hoàn thành {completed}/{scope, plural, one {# mục công việc} other {# mục công việc}}",
         "points_done": "Đã hoàn thành {completed}/{scope, plural, one {# điểm} other {# điểm}}",
+        "time_done": "Đã hoàn thành {completed}/{scope}",
         "empty": "Thêm mục công việc vào mô-đun để theo dõi tiến độ."
       }
     }

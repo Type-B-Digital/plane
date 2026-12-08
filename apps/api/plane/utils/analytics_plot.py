@@ -21,6 +21,7 @@ from django.utils import timezone
 # Module imports
 from plane.db.models import Issue, Project
 from plane.utils.estimate import estimate_to_float as _estimate_to_float, estimate_value_as_float
+from plane.typeb.estimates import NUMERIC_ESTIMATE_TYPES  # Type B: time estimates count like points
 
 VALID_ANALYTICS_FIELDS = [
     "state_id",
@@ -128,7 +129,7 @@ def burndown_plot(queryset, slug, project_id, plot_type, cycle_id=None, module_i
         workspace__slug=slug,
         pk=project_id,
         estimate__isnull=False,
-        estimate__type="points",
+        estimate__type__in=NUMERIC_ESTIMATE_TYPES,
     ).exists()
     if estimate_type and plot_type == "points" and cycle_id:
         issue_estimates = Issue.issue_objects.filter(

@@ -35,6 +35,8 @@ type Props = {
   isFilterable: boolean;
   selectedStateGroups: string[];
   onStateGroupClick: (stateGroup: TStateGroups) => void;
+  /** Type B: shows a time estimate's minutes as hours and minutes (see TYPEB_CHANGES.md). */
+  formatValue?: (value: number) => string;
 };
 
 export const ModuleProgressSummary = observer(function ModuleProgressSummary(props: Props) {
@@ -48,6 +50,7 @@ export const ModuleProgressSummary = observer(function ModuleProgressSummary(pro
     isFilterable,
     selectedStateGroups,
     onStateGroupClick,
+    formatValue,
   } = props;
   // plane hooks
   const { t } = useTranslation();
@@ -66,12 +69,17 @@ export const ModuleProgressSummary = observer(function ModuleProgressSummary(pro
         <div className="flex items-baseline gap-2">
           <span className="text-h4-bold text-primary">{`${percentage}%`}</span>
           <span className="text-caption-md-regular text-tertiary">
-            {t(
-              plotType === "points"
-                ? "module.details_drawer.progress.points_done"
-                : "module.details_drawer.progress.done",
-              { completed, scope }
-            )}
+            {formatValue
+              ? t("module.details_drawer.progress.time_done", {
+                  completed: formatValue(completed),
+                  scope: formatValue(scope),
+                })
+              : t(
+                  plotType === "points"
+                    ? "module.details_drawer.progress.points_done"
+                    : "module.details_drawer.progress.done",
+                  { completed, scope }
+                )}
           </span>
         </div>
         <div className="flex h-1.5 w-full gap-0.5 overflow-hidden rounded-full" aria-hidden>
@@ -106,7 +114,7 @@ export const ModuleProgressSummary = observer(function ModuleProgressSummary(pro
               <span className="min-w-0 flex-1 truncate text-body-xs-regular text-secondary">
                 {t(`workspace_projects.state.${group}`)}
               </span>
-              <span className="text-body-xs-medium text-primary">{count}</span>
+              <span className="text-body-xs-medium text-primary">{formatValue ? formatValue(count) : count}</span>
               <span className="w-8 shrink-0 text-right text-caption-md-regular text-tertiary">{`${share}%`}</span>
             </button>
           );

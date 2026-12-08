@@ -23,7 +23,7 @@ from plane.app.serializers import (
     EstimateReadSerializer,
 )
 from plane.utils.cache import invalidate_cache
-from plane.utils.estimate import NON_NUMERIC_ESTIMATE_ERROR, is_numeric_estimate
+from plane.typeb.estimates import estimate_value_error
 from plane.bgtasks.issue_activities_task import issue_activity
 
 
@@ -142,9 +142,10 @@ class BulkEstimatePointEndpoint(BaseViewSet):
                 estimate_point.key = estimate_point_data[0].get("key", estimate_point.key)
                 updated_estimate_points.append(estimate_point)
 
-        # Nothing is saved before this check
-        if estimate.type == "points" and not all(is_numeric_estimate(point.value) for point in estimate_points):
-            return Response({"error": NON_NUMERIC_ESTIMATE_ERROR}, status=status.HTTP_400_BAD_REQUEST)
+        # Nothing is saved before this check. Type B: and a time estimate all whole minutes (see TYPEB_CHANGES.md)
+        errors = [estimate_value_error(estimate.type, point.value) for point in estimate_points]
+        if error := next((error for error in errors if error), None):
+            return Response({"error": error}, status=status.HTTP_400_BAD_REQUEST)
 
         if request.data.get("estimate"):
             estimate.save()
@@ -182,8 +183,9 @@ class EstimatePointEndpoint(BaseViewSet):
             )
         key = request.data.get("key", 0)
         value = request.data.get("value", "")
-        if estimate.type == "points" and not is_numeric_estimate(value):
-            return Response({"error": NON_NUMERIC_ESTIMATE_ERROR}, status=status.HTTP_400_BAD_REQUEST)
+        # Type B: numbers for points, whole minutes for time (see TYPEB_CHANGES.md)
+        if error := estimate_value_error(estimate.type, value):
+            return Response({"error": error}, status=status.HTTP_400_BAD_REQUEST)
         estimate_point = EstimatePoint.objects.create(
             estimate_id=estimate_id, project_id=project_id, key=key, value=value
         )
