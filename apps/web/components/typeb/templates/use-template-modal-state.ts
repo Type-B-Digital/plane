@@ -33,7 +33,8 @@ export function useWorkItemTemplateModalState(templateId: string | undefined, da
     try {
       const template = await workItemTemplateService.retrieveById(workspaceSlug, workItemTemplateId);
       const values = applyWorkItemTemplate(dataForPreload, template);
-      reset(values);
+      // A template without a type keeps the type the form already has (the project's default, where it has types).
+      reset((current) => ({ ...current, ...values, type_id: values.type_id ?? current.type_id ?? null }));
       editorRef.current?.setEditorValue(values.description_html ?? "<p></p>");
     } catch (error) {
       setWorkItemTemplateId(null);
