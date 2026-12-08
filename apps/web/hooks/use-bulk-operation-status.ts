@@ -4,4 +4,5 @@
  * See the LICENSE file for details.
  */
 
-export const useBulkOperationStatus = () => false;
+// Type B serves the bulk endpoints, so bulk operations are on (see TYPEB_CHANGES.md)
+export { useBulkOperationStatus } from "@/components/typeb/bulk-operations/use-bulk-operation-status";

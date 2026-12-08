@@ -346,6 +346,23 @@
         "message": "Perubahan status tidak diizinkan untuk beberapa item kerja. Pastikan perubahan status diizinkan."
       }
     },
+    "toolbar": {
+      "label": "Edit massal item kerja yang dipilih",
+      "selected": "{count, plural, one {# item kerja dipilih} other {# item kerja dipilih}}",
+      "clear_selection": "Hapus pilihan",
+      "one_project_only": "Pilih item kerja dari satu proyek untuk mengubah ini"
+    },
+    "toast": {
+      "updated": "{count, plural, one {# item kerja diperbarui.} other {# item kerja diperbarui.}}",
+      "subscribed": "{count, plural, one {Anda berlangganan # item kerja.} other {Anda berlangganan # item kerja.}}",
+      "archived": "{count, plural, one {# item kerja diarsipkan.} other {# item kerja diarsipkan.}}",
+      "deleted": "{count, plural, one {# item kerja dihapus.} other {# item kerja dihapus.}}",
+      "failed": "Item kerja tidak dapat diubah. Silakan coba lagi."
+    },
+    "delete_modal": {
+      "title": "{count, plural, one {Hapus # item kerja?} other {Hapus # item kerja?}}",
+      "content": "{count, plural, one {Item kerja dan semua datanya akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.} other {Item kerja dan semua datanya akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.}}"
+    },
     "upgrade_banner": {
       "message": "Ubah status, prioritas, dan lainnya untuk beberapa item kerja sekaligus. Hemat rata-rata tiga menit per operasi.",
       "cta": "Tingkatkan ke One"
