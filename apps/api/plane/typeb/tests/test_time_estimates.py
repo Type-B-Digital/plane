@@ -339,7 +339,12 @@ class TestV1Estimates:
         assert list(EstimatePoint.objects.filter(project=setup.project).values_list("value", flat=True)) == ["60"]
 
         admin = setup.clients["admin"]
-        assert admin.patch(self.url(setup), {"name": "Hours"}, format="json").status_code == status.HTTP_200_OK
+        response = admin.patch(self.url(setup), {"name": "Hours"}, format="json")
+        assert response.status_code == status.HTTP_200_OK
+        # Renaming keeps the type: the serializer's default type doesn't apply to a partial update
+        assert response.data["type"] == "time"
+        estimate.refresh_from_db()
+        assert (estimate.name, estimate.type) == ("Hours", "time")
         response = admin.post(self.url(setup, estimate), [{"key": 2, "value": "90"}], format="json")
         assert response.status_code == status.HTTP_201_CREATED
         assert (
@@ -363,7 +368,8 @@ class TestV1Estimates:
     def test_admins_create_a_time_estimate_in_minutes(self, setup):
         admin = setup.clients["admin"]
 
-        # Plane knows the estimate types points, categories and time
+        # The v1 API takes categories, points and time, although Plane's model choices list only the first two
+        assert [value for value, _ in Estimate._meta.get_field("type").choices] == ["categories", "points"]
         assert admin.post(self.url(setup), {"name": "Time", "type": "hours"}, format="json").status_code == 400
         response = admin.post(self.url(setup), {"name": "Time", "type": "time"}, format="json")
         assert response.status_code == status.HTTP_201_CREATED
