@@ -8,6 +8,7 @@ already calls that Plane serves only in its paid edition."""
 from django.urls import path
 
 from plane.typeb.app.active_cycles import ActiveCycleProgressEndpoint, WorkspaceActiveCyclesEndpoint
+from plane.typeb.app.bulk_operations import BulkSubscribeWorkItemsEndpoint, BulkUpdateWorkItemsEndpoint
 
 urlpatterns = [
     path(
@@ -19,5 +20,15 @@ urlpatterns = [
         "workspaces/<str:slug>/projects/<uuid:project_id>/cycles/<uuid:cycle_id>/cycle-progress/",
         ActiveCycleProgressEndpoint.as_view(http_method_names=["get"]),
         name="typeb-cycle-progress",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/bulk-operation-issues/",
+        BulkUpdateWorkItemsEndpoint.as_view(http_method_names=["post"]),
+        name="typeb-bulk-operation-issues",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/bulk-subscribe-issues/",
+        BulkSubscribeWorkItemsEndpoint.as_view(http_method_names=["post"]),
+        name="typeb-bulk-subscribe-issues",
     ),
 ]

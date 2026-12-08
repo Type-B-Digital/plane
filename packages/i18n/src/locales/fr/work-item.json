@@ -346,6 +346,23 @@
         "message": "Le changement d'état n'est pas autorisé pour certains éléments de travail. Assurez-vous que le changement d'état est autorisé."
       }
     },
+    "toolbar": {
+      "label": "Modifier en bloc les éléments de travail sélectionnés",
+      "selected": "{count, plural, one {# élément de travail sélectionné} many {# d’éléments de travail sélectionnés} other {# éléments de travail sélectionnés}}",
+      "clear_selection": "Effacer la sélection",
+      "one_project_only": "Sélectionnez des éléments de travail d’un seul projet pour modifier ce champ"
+    },
+    "toast": {
+      "updated": "{count, plural, one {# élément de travail mis à jour.} many {# d’éléments de travail mis à jour.} other {# éléments de travail mis à jour.}}",
+      "subscribed": "{count, plural, one {Abonnement effectué pour # élément de travail.} many {Abonnement effectué pour # d’éléments de travail.} other {Abonnement effectué pour # éléments de travail.}}",
+      "archived": "{count, plural, one {# élément de travail archivé.} many {# d’éléments de travail archivés.} other {# éléments de travail archivés.}}",
+      "deleted": "{count, plural, one {# élément de travail supprimé.} many {# d’éléments de travail supprimés.} other {# éléments de travail supprimés.}}",
+      "failed": "Impossible de modifier les éléments de travail. Veuillez réessayer."
+    },
+    "delete_modal": {
+      "title": "{count, plural, one {Supprimer # élément de travail ?} many {Supprimer # d’éléments de travail ?} other {Supprimer # éléments de travail ?}}",
+      "content": "{count, plural, one {L’élément de travail et toutes ses données seront définitivement supprimés. Cette action est irréversible.} many {Les éléments de travail et toutes leurs données seront définitivement supprimés. Cette action est irréversible.} other {Les éléments de travail et toutes leurs données seront définitivement supprimés. Cette action est irréversible.}}"
+    },
     "upgrade_banner": {
       "message": "Modifiez l’état, la priorité et bien plus pour plusieurs éléments de travail à la fois. Économisez en moyenne trois minutes par opération.",
       "cta": "Mettre à niveau vers One"

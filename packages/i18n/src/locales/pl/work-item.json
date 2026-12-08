@@ -346,6 +346,23 @@
         "message": "Zmiana stanu nie jest dozwolona dla niektórych elementów pracy. Upewnij się, że zmiana stanu jest dozwolona."
       }
     },
+    "toolbar": {
+      "label": "Edycja zbiorcza zaznaczonych elementów pracy",
+      "selected": "{count, plural, one {Zaznaczono # element pracy} few {Zaznaczono # elementy pracy} many {Zaznaczono # elementów pracy} other {Zaznaczono # elementu pracy}}",
+      "clear_selection": "Wyczyść zaznaczenie",
+      "one_project_only": "Aby to zmienić, należy zaznaczyć elementy pracy z jednego projektu"
+    },
+    "toast": {
+      "updated": "{count, plural, one {Zaktualizowano # element pracy.} few {Zaktualizowano # elementy pracy.} many {Zaktualizowano # elementów pracy.} other {Zaktualizowano # elementu pracy.}}",
+      "subscribed": "{count, plural, one {Zasubskrybowano # element pracy.} few {Zasubskrybowano # elementy pracy.} many {Zasubskrybowano # elementów pracy.} other {Zasubskrybowano # elementu pracy.}}",
+      "archived": "{count, plural, one {Zarchiwizowano # element pracy.} few {Zarchiwizowano # elementy pracy.} many {Zarchiwizowano # elementów pracy.} other {Zarchiwizowano # elementu pracy.}}",
+      "deleted": "{count, plural, one {Usunięto # element pracy.} few {Usunięto # elementy pracy.} many {Usunięto # elementów pracy.} other {Usunięto # elementu pracy.}}",
+      "failed": "Nie udało się zmienić elementów pracy. Prosimy spróbować ponownie."
+    },
+    "delete_modal": {
+      "title": "{count, plural, one {Usunąć # element pracy?} few {Usunąć # elementy pracy?} many {Usunąć # elementów pracy?} other {Usunąć # elementu pracy?}}",
+      "content": "{count, plural, one {Element pracy i wszystkie jego dane zostaną trwale usunięte. Tej operacji nie można cofnąć.} few {Elementy pracy i wszystkie ich dane zostaną trwale usunięte. Tej operacji nie można cofnąć.} many {Elementy pracy i wszystkie ich dane zostaną trwale usunięte. Tej operacji nie można cofnąć.} other {Elementy pracy i wszystkie ich dane zostaną trwale usunięte. Tej operacji nie można cofnąć.}}"
+    },
     "upgrade_banner": {
       "message": "Zmieniaj stan, priorytet i inne właściwości wielu elementów pracy jednocześnie. Zaoszczędź średnio trzy minuty na operację.",
       "cta": "Uaktualnij do One"

@@ -346,6 +346,23 @@
         "message": "Il cambiamento di stato non è consentito per alcuni elementi di lavoro. Assicurati che il cambiamento di stato sia consentito."
       }
     },
+    "toolbar": {
+      "label": "Modifica in blocco gli elementi di lavoro selezionati",
+      "selected": "{count, plural, one {# elemento di lavoro selezionato} many {# di elementi di lavoro selezionati} other {# elementi di lavoro selezionati}}",
+      "clear_selection": "Cancella selezione",
+      "one_project_only": "Selezioni elementi di lavoro di un solo progetto per modificare questo campo"
+    },
+    "toast": {
+      "updated": "{count, plural, one {# elemento di lavoro aggiornato.} many {# di elementi di lavoro aggiornati.} other {# elementi di lavoro aggiornati.}}",
+      "subscribed": "{count, plural, one {Iscrizione effettuata a # elemento di lavoro.} many {Iscrizione effettuata a # di elementi di lavoro.} other {Iscrizione effettuata a # elementi di lavoro.}}",
+      "archived": "{count, plural, one {# elemento di lavoro archiviato.} many {# di elementi di lavoro archiviati.} other {# elementi di lavoro archiviati.}}",
+      "deleted": "{count, plural, one {# elemento di lavoro eliminato.} many {# di elementi di lavoro eliminati.} other {# elementi di lavoro eliminati.}}",
+      "failed": "Impossibile modificare gli elementi di lavoro. Riprovi."
+    },
+    "delete_modal": {
+      "title": "{count, plural, one {Eliminare # elemento di lavoro?} many {Eliminare # di elementi di lavoro?} other {Eliminare # elementi di lavoro?}}",
+      "content": "{count, plural, one {L’elemento di lavoro e tutti i suoi dati verranno rimossi definitivamente. L’operazione non può essere annullata.} many {Gli elementi di lavoro e tutti i loro dati verranno rimossi definitivamente. L’operazione non può essere annullata.} other {Gli elementi di lavoro e tutti i loro dati verranno rimossi definitivamente. L’operazione non può essere annullata.}}"
+    },
     "upgrade_banner": {
       "message": "Cambia stato, priorità e altro per più elementi di lavoro contemporaneamente. Risparmia in media tre minuti per operazione.",
       "cta": "Aggiorna a One"
