@@ -36,6 +36,7 @@ from plane.settings.redis import redis_instance
 from plane.utils.exception_logger import log_exception
 from plane.utils.issue_relation_mapper import get_inverse_relation
 from plane.utils.uuid import is_valid_uuid
+from plane.typeb.activities import track_type  # Type B: work item types (see TYPEB_CHANGES.md)
 
 
 def extract_ids(data: dict | None, primary_key: str, fallback_key: str) -> set[str]:
@@ -650,11 +651,13 @@ def update_issue_activity(
         "estimate_point": track_estimate_points,
         "archived_at": track_archive_at,
         "closed_to": track_closed_to,
+        "type_id": track_type,  # Type B (see TYPEB_CHANGES.md)
         # External endpoint keys
         "parent": track_parent,
         "state": track_state,
         "assignees": track_assignees,
         "labels": track_labels,
+        "type": track_type,  # Type B (see TYPEB_CHANGES.md)
     }
 
     requested_data = json.loads(requested_data) if requested_data is not None else None

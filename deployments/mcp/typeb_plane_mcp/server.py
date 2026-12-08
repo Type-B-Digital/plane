@@ -34,7 +34,6 @@ UNAVAILABLE_TOOLS = frozenset(
         "template",
         "workitem_property",
         "workitem_subscriber",
-        "workitem_type",
         "workspace",
     }
 )
@@ -46,8 +45,8 @@ Type B's Plane: Plane's Community Edition with some paid-edition API features ad
 have are hidden. Notes on the tools that remain:
 
 - pql works on workitem list, list_archived and count, and on cycle and module list_workitems; call
-  get_pql_reference first. Milestones, teamspaces and custom properties (cf[...]) can't be used in pql. There are no
-  work item types or epics, so type_id and isEpic() match nothing.
+  get_pql_reference first. Milestones, teamspaces and custom properties (cf[...]) can't be used in pql. type = "<type
+  id>" finds work items of a type. There are no epics, so isEpic() matches nothing.
 - page: project pages only, so always pass project_id; set_collection isn't available. Attaching pages to work items
   works.
 - page update replaces the whole body with the description_html you send, and people with the page open see it at
@@ -57,13 +56,23 @@ have are hidden. Notes on the tools that remain:
 - member: me, list_workspace, list_project, list_roles and retrieve_role work. Roles are Admin, Member and Guest, in
   both the workspace and project namespaces. Adding or removing project members and changing roles happen in the app.
 - project: worklog_summary gives each work item's total time as [{issue_id, duration}], with duration in minutes
-  (not seconds), for the work items with time logged. get_features and update_features aren't available.
+  (not seconds), for the work items with time logged. get_features says which features a project has on.
+  update_features is for project admins: it turns modules, cycles, views, pages and intakes on or off, and
+  work_item_types on (never off). epics, workflows, parallel_cycles and project_updates aren't available.
 - project_estimate: any project member can retrieve and list_points, which is what setting a work item's estimate
   needs. Everything else (create, update, delete, link and the point actions) is for project admins, as in the app's
   project settings. A time estimate's values are whole minutes, so "90" is 1h 30m: convert hours to minutes when
   creating points, and show values as hours and minutes. The estimate totals of a cycle or module in a project with a
   time estimate are minutes too. create makes an estimate without values that the project doesn't use yet: add values
   with create_points, then link it.
+- workitem_type: types are kept per project, so always pass project_id; without it, and for import_to_project, the
+  answer is that types are kept per project. A project has types only once they're on (a project admin turns them on
+  in Project settings > Work item types, or with project update_features work_item_types=true); it can't be undone,
+  and every work item then has a type. A new work item gets the project's default type unless you pass type_id, which
+  must be an active type of the project. Anyone in the project can list and retrieve types; create, update and delete
+  are for project admins. delete refuses the default type and any type work items still have: deactivate it
+  (is_active=false) instead. resolve returns the type with exactly that name; if there's none it creates it, and turns
+  types on for the project when they're off, so resolve only names the user asked for and say what it changed.
 - work_log: time spent on a work item, in minutes. Only where the project has time tracking on (a project admin turns
   it on in Project settings > Features > Time tracking); elsewhere the calls fail with "not enabled for this project".
   A log is always the signed-in person's own and is dated today. Guests can't log time; people change and delete only

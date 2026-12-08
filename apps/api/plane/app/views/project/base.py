@@ -190,6 +190,8 @@ class ProjectViewSet(BaseViewSet):
             "inbox_view",
             # Type B: so work items opened outside their project know whether to show time tracking
             "is_time_tracking_enabled",
+            # Type B: so lists outside the project know whether to show work item types
+            "is_issue_type_enabled",
             "guest_view_all_features",
             "project_lead",
             "network",

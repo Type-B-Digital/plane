@@ -27,6 +27,7 @@ from plane.db.models import (
     User,
     EstimatePoint,
 )
+from plane.typeb.work_item_types import check_work_item_type  # Type B (see TYPEB_CHANGES.md)
 from plane.utils.content_validator import (
     validate_html_content,
     validate_binary_data,
@@ -178,6 +179,12 @@ class IssueSerializer(BaseSerializer):
             ).exists()
         ):
             raise serializers.ValidationError("Estimate point is not valid please pass a valid estimate_point_id")
+
+        # Type B: the work item type must be an active one of the project's (see TYPEB_CHANGES.md)
+        if "type" in data:
+            data["type"] = check_work_item_type(
+                data["type"], project_id=self.context.get("project_id"), instance=self.instance
+            )
 
         return data
 

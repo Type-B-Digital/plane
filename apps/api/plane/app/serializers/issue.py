@@ -43,7 +43,9 @@ from plane.db.models import (
     IssueDescriptionVersion,
     ProjectMember,
     EstimatePoint,
+    IssueType,
 )
+from plane.typeb.work_item_types import check_work_item_type  # Type B (see TYPEB_CHANGES.md)
 from plane.utils.content_validator import (
     validate_html_content,
     validate_binary_data,
@@ -100,11 +102,16 @@ class IssueCreateSerializer(BaseSerializer):
     )
     project_id = serializers.UUIDField(source="project.id", read_only=True)
     workspace_id = serializers.UUIDField(source="workspace.id", read_only=True)
+    # Type B: work item types, set as type_id (see TYPEB_CHANGES.md)
+    type_id = serializers.PrimaryKeyRelatedField(
+        source="type", queryset=IssueType.objects.all(), required=False, allow_null=True
+    )
 
     class Meta:
         model = Issue
         fields = "__all__"
         read_only_fields = [
+            "type",
             "workspace",
             "project",
             "created_by",
@@ -195,6 +202,12 @@ class IssueCreateSerializer(BaseSerializer):
             ).exists()
         ):
             raise serializers.ValidationError("Parent is not valid issue_id please pass a valid issue_id")
+
+        # Type B: the work item type must be an active one of the project's (see TYPEB_CHANGES.md)
+        if "type" in attrs:
+            attrs["type"] = check_work_item_type(
+                attrs["type"], project_id=self.context.get("project_id"), instance=self.instance
+            )
 
         if (
             attrs.get("estimate_point")
@@ -823,6 +836,7 @@ class IssueSerializer(DynamicBaseSerializer):
             "link_count",
             "is_draft",
             "archived_at",
+            "type_id",
         ]
         read_only_fields = fields
 
@@ -873,6 +887,7 @@ class IssueListDetailSerializer(serializers.Serializer):
             "updated_by": instance.updated_by_id,
             "is_draft": instance.is_draft,
             "archived_at": instance.archived_at,
+            "type_id": instance.type_id,
             # Computed fields
             "cycle_id": instance.cycle_id,
             "module_ids": self.get_module_ids(instance),

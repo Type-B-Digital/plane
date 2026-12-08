@@ -3,7 +3,8 @@
 # See the LICENSE file for details.
 
 """Type B additions to the public v1 API, mounted under /api/v1/ next to Plane's own routes: project pages, work item
-page links, work item queries, relations, intake triage, roles, work logs and project estimates."""
+page links, work item queries, relations, intake triage, roles, work logs, project estimates, work item types and
+project features."""
 
 from django.urls import path
 
@@ -19,6 +20,13 @@ from plane.typeb.api.relations import (
     RelationDefinitionListEndpoint,
 )
 from plane.typeb.api.views import PageArchiveEndpoint, PageDetailEndpoint, PageListCreateEndpoint
+from plane.typeb.api.work_item_types import (
+    ProjectFeaturesEndpoint,
+    WorkItemTypeDetailEndpoint,
+    WorkItemTypeListCreateEndpoint,
+    WorkspaceFeaturesEndpoint,
+    WorkspaceWorkItemTypesEndpoint,
+)
 from plane.typeb.api.work_item_pages import WorkItemPageLinkDetailEndpoint, WorkItemPageLinkListCreateEndpoint
 from plane.typeb.api.work_items import (
     ArchivedWorkItemListEndpoint,
@@ -164,5 +172,42 @@ urlpatterns = WORK_LOG_URLS + [
         "workspaces/<str:slug>/projects/<uuid:project_id>/pages/<uuid:page_id>/archive/",
         PageArchiveEndpoint.as_view(http_method_names=["post", "delete"]),
         name="typeb-project-page-archive",
+    ),
+    # Work item types and project features
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/work-item-types/",
+        WorkItemTypeListCreateEndpoint.as_view(http_method_names=["get", "post"]),
+        name="typeb-work-item-types",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/work-item-types/<uuid:type_id>/",
+        WorkItemTypeDetailEndpoint.as_view(http_method_names=["get", "patch", "delete"]),
+        name="typeb-work-item-type-detail",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/features/",
+        ProjectFeaturesEndpoint.as_view(http_method_names=["get", "patch"]),
+        name="typeb-project-features",
+    ),
+    # Plane's workspace-level type routes: this edition keeps types per project (see work_item_types.py).
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/import-work-item-types/",
+        WorkspaceWorkItemTypesEndpoint.as_view(http_method_names=["post"]),
+        name="typeb-import-work-item-types",
+    ),
+    path(
+        "workspaces/<str:slug>/work-item-types/",
+        WorkspaceWorkItemTypesEndpoint.as_view(http_method_names=["get", "post"]),
+        name="typeb-workspace-work-item-types",
+    ),
+    path(
+        "workspaces/<str:slug>/work-item-types/<uuid:type_id>/",
+        WorkspaceWorkItemTypesEndpoint.as_view(http_method_names=["get", "patch", "delete"]),
+        name="typeb-workspace-work-item-type-detail",
+    ),
+    path(
+        "workspaces/<str:slug>/features/",
+        WorkspaceFeaturesEndpoint.as_view(http_method_names=["get"]),
+        name="typeb-workspace-features",
     ),
 ]
