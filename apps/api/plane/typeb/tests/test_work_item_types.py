@@ -467,9 +467,8 @@ class TestAppEndpoints:
         created = client.post(kinds.app("work-item-types/"), {"name": "Bug"}, format="json")
         assert created.status_code == 201
         type_id = created.json()["id"]
-        assert client.patch(kinds.app(f"work-item-types/{type_id}/"), {"description": "x"}, format="json").json()[
-            "description"
-        ] == "x"
+        updated = client.patch(kinds.app(f"work-item-types/{type_id}/"), {"description": "x"}, format="json")
+        assert updated.json()["description"] == "x"
         assert len(kinds.app_clients["guest"].get(kinds.app("work-item-types/")).json()) == 2
         assert client.delete(kinds.app(f"work-item-types/{type_id}/")).status_code == 204
         assert kinds.app_clients["member"].post(kinds.app("work-item-types/"), {"name": "B"}).status_code == 403
