@@ -126,7 +126,9 @@ export type GroupByColumnTypes =
   | "labels"
   | "assignees"
   | "created_by"
-  | "team_project";
+  | "team_project"
+  // Type B: work item types (see TYPEB_CHANGES.md)
+  | "issue_type";
 
 export type TGetColumns = {
   isWorkspaceLevel?: boolean;

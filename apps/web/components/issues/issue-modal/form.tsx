@@ -43,6 +43,8 @@ import {
   IssueProjectSelect,
   IssueTitleInput,
 } from "@/components/issues/issue-modal/components";
+// Type B: work item types (see TYPEB_CHANGES.md)
+import { WorkItemTypeFormSelect } from "@/components/typeb/work-item-types/form-type-select";
 // helpers
 // hooks
 import { useIssueModal } from "@/hooks/context/use-issue-modal";
@@ -373,6 +375,8 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
                     disabled={!!data?.id || !!data?.sourceIssueId || isProjectSelectionDisabled}
                     handleFormChange={handleFormChange}
                   />
+                  {/* Type B: work item types (see TYPEB_CHANGES.md) */}
+                  <WorkItemTypeFormSelect control={control} projectId={projectId} handleFormChange={handleFormChange} />
                 </div>
               </div>
               {watch("parent_id") && selectedParentIssue && (

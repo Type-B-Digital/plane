@@ -388,6 +388,23 @@
           "text": "升级"
         }
       }
+    },
+    "typeb": {
+      "description": "为每个工作项设置一个带有专属图标的类型，例如缺陷、任务或功能。",
+      "enable_description": "将此项目的工作项按类型分类，例如缺陷、任务或功能。所有现有工作项都会获得默认类型“Work item”。",
+      "enable_confirmation": "此项目中的所有工作项都会获得默认类型“Work item”，您可以重命名它。您可以添加更多类型，并停用不再使用的类型。",
+      "enabled_toast": "已为此项目启用工作项类型。",
+      "inactive": "已停用",
+      "activate": "启用",
+      "deactivate": "停用",
+      "activated_toast": "{name} 可以再次分配给工作项。",
+      "deactivated_toast": "{name} 不能再分配给工作项。已具有此类型的工作项会保留它。",
+      "default_set_toast": "{name} 现在是默认类型。",
+      "default_tooltip": "除非选择了其他类型，否则新工作项将获得此类型。",
+      "change_error": "无法更改工作项类型。请重试。",
+      "icon": "图标",
+      "rules": "只有在没有工作项使用某个类型时才能删除该类型。停用类型即可不再提供它。",
+      "delete_confirmation": "要删除 {name} 吗？此操作无法撤销。"
     }
   },
   "work_item_type_hierarchy": {

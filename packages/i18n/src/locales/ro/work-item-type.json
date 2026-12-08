@@ -388,6 +388,23 @@
           "text": "Actualizează"
         }
       }
+    },
+    "typeb": {
+      "description": "Atribuiți fiecărui element de lucru un tip cu propria pictogramă, de exemplu Eroare, Sarcină sau Funcționalitate.",
+      "enable_description": "Grupați elementele de lucru ale acestui proiect pe tipuri, de exemplu Eroare, Sarcină sau Funcționalitate. Fiecare element de lucru existent primește tipul implicit „Work item”.",
+      "enable_confirmation": "Fiecare element de lucru din acest proiect primește tipul implicit „Work item”, pe care îl puteți redenumi. Puteți adăuga alte tipuri și le puteți dezactiva pe cele pe care nu le mai folosiți.",
+      "enabled_toast": "Tipurile de elemente de lucru sunt activate pentru acest proiect.",
+      "inactive": "Inactiv",
+      "activate": "Activează",
+      "deactivate": "Dezactivează",
+      "activated_toast": "{name} poate fi atribuit din nou elementelor de lucru.",
+      "deactivated_toast": "{name} nu mai poate fi atribuit elementelor de lucru. Elementele care îl au îl păstrează.",
+      "default_set_toast": "{name} este acum tipul implicit.",
+      "default_tooltip": "Elementele de lucru noi primesc acest tip, dacă nu este ales altul.",
+      "change_error": "Tipul elementului de lucru nu a putut fi schimbat. Încercați din nou.",
+      "icon": "Pictogramă",
+      "rules": "Un tip poate fi șters doar cât timp niciun element de lucru nu îl are. Dezactivați un tip pentru a nu-l mai oferi.",
+      "delete_confirmation": "Ștergeți {name}? Această acțiune nu poate fi anulată."
     }
   },
   "work_item_type_hierarchy": {

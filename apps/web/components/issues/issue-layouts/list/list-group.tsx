@@ -168,6 +168,9 @@ export const ListGroup = observer(function ListGroup(props: Props) {
         preloadedData = { ...preloadedData, module_ids: [value] };
       } else if (groupByKey === "created_by") {
         preloadedData = { ...preloadedData };
+      } else if (groupByKey === "issue_type" && value != "None") {
+        // Type B: work item types (see TYPEB_CHANGES.md)
+        preloadedData = { ...preloadedData, type_id: value };
       } else {
         preloadedData = { ...preloadedData, [groupByKey]: value };
       }

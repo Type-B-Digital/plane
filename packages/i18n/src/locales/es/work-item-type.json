@@ -388,6 +388,23 @@
           "text": "Actualizar"
         }
       }
+    },
+    "typeb": {
+      "description": "Asigne a cada elemento de trabajo un tipo con su propio icono, como Error, Tarea o Funcionalidad.",
+      "enable_description": "Organice los elementos de trabajo de este proyecto en tipos como Error, Tarea o Funcionalidad. Cada elemento de trabajo existente recibe el tipo predeterminado, «Work item».",
+      "enable_confirmation": "Cada elemento de trabajo de este proyecto recibe el tipo predeterminado, «Work item», que puede renombrar. Puede agregar más tipos y desactivar los que deje de usar.",
+      "enabled_toast": "Los tipos de elementos de trabajo están activados en este proyecto.",
+      "inactive": "Inactivo",
+      "activate": "Activar",
+      "deactivate": "Desactivar",
+      "activated_toast": "{name} se puede asignar de nuevo a los elementos de trabajo.",
+      "deactivated_toast": "{name} ya no se puede asignar a los elementos de trabajo. Los elementos que ya lo tienen lo conservan.",
+      "default_set_toast": "{name} es ahora el tipo predeterminado.",
+      "default_tooltip": "Los nuevos elementos de trabajo reciben este tipo, a menos que se elija otro.",
+      "change_error": "No se pudo cambiar el tipo de elemento de trabajo. Inténtelo de nuevo.",
+      "icon": "Icono",
+      "rules": "Un tipo solo se puede eliminar mientras ningún elemento de trabajo lo tenga. Desactive un tipo para dejar de ofrecerlo.",
+      "delete_confirmation": "¿Eliminar {name}? Esta acción no se puede deshacer."
     }
   },
   "work_item_type_hierarchy": {

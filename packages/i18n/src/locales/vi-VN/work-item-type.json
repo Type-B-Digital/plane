@@ -388,6 +388,23 @@
           "text": "Nâng cấp"
         }
       }
+    },
+    "typeb": {
+      "description": "Gán cho mỗi mục công việc một loại có biểu tượng riêng, chẳng hạn Lỗi, Nhiệm vụ hoặc Tính năng.",
+      "enable_description": "Phân loại các mục công việc của dự án này theo loại, chẳng hạn Lỗi, Nhiệm vụ hoặc Tính năng. Mọi mục công việc hiện có sẽ nhận loại mặc định là \"Work item\".",
+      "enable_confirmation": "Mọi mục công việc trong dự án này sẽ nhận loại mặc định là \"Work item\", bạn có thể đổi tên loại này. Bạn có thể thêm các loại khác và vô hiệu hóa những loại không còn dùng.",
+      "enabled_toast": "Loại mục công việc đã được bật cho dự án này.",
+      "inactive": "Không hoạt động",
+      "activate": "Kích hoạt",
+      "deactivate": "Vô hiệu hóa",
+      "activated_toast": "{name} có thể được gán lại cho các mục công việc.",
+      "deactivated_toast": "{name} không còn được gán cho mục công việc. Các mục công việc đã có loại này vẫn giữ nguyên.",
+      "default_set_toast": "{name} giờ là loại mặc định.",
+      "default_tooltip": "Mục công việc mới sẽ nhận loại này trừ khi chọn loại khác.",
+      "change_error": "Không thể thay đổi loại mục công việc. Vui lòng thử lại.",
+      "icon": "Biểu tượng",
+      "rules": "Chỉ có thể xóa một loại khi không có mục công việc nào thuộc loại đó. Vô hiệu hóa loại để ngừng cung cấp nó.",
+      "delete_confirmation": "Xóa {name}? Không thể hoàn tác thao tác này."
     }
   },
   "work_item_type_hierarchy": {

@@ -33,10 +33,13 @@ export enum EIssueGroupByToServerOptions {
   "cycle" = "cycle_id",
   "module" = "issue_module__module_id",
   "target_date" = "target_date",
+  // oxlint-disable-next-line typescript-eslint/no-duplicate-enum-values -- upstream: team_project groups by project too
   "project" = "project_id",
   "created_by" = "created_by",
   // eslint-disable-next-line @typescript-eslint/no-duplicate-enum-values
   "team_project" = "project_id",
+  // Type B: work item types (see TYPEB_CHANGES.md)
+  "issue_type" = "type_id",
 }
 
 export enum EIssueGroupBYServerToProperty {
@@ -50,6 +53,8 @@ export enum EIssueGroupBYServerToProperty {
   "target_date" = "target_date",
   "project_id" = "project_id",
   "created_by" = "created_by",
+  // Type B: work item types (see TYPEB_CHANGES.md)
+  "type_id" = "type_id",
 }
 
 export enum EIssueCommentAccessSpecifier {
@@ -97,6 +102,8 @@ export const DRAG_ALLOWED_GROUPS: TIssueGroupByOptions[] = [
   "labels",
   "module",
   "cycle",
+  // Type B: drag a work item to another type's group to change its type (see TYPEB_CHANGES.md)
+  "issue_type",
 ];
 
 export type TCreateModalStoreTypes =
@@ -124,6 +131,8 @@ export const ISSUE_GROUP_BY_OPTIONS: {
   { key: "labels", titleTranslationKey: "common.labels" },
   { key: "assignees", titleTranslationKey: "common.assignees" },
   { key: "created_by", titleTranslationKey: "common.created_by" },
+  // Type B: work item types (see TYPEB_CHANGES.md)
+  { key: "issue_type", titleTranslationKey: "issue.display.properties.issue_type" },
   { key: null, titleTranslationKey: "common.none" },
 ];
 
@@ -208,6 +217,8 @@ export const ISSUE_DISPLAY_PROPERTIES: {
   },
   { key: "modules", titleTranslationKey: "common.module" },
   { key: "cycle", titleTranslationKey: "common.cycle" },
+  // Type B: work item types (see TYPEB_CHANGES.md)
+  { key: "issue_type", titleTranslationKey: "issue.display.properties.issue_type" },
 ];
 
 export const SPREADSHEET_PROPERTY_LIST: (keyof IIssueDisplayProperties)[] = [

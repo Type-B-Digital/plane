@@ -388,6 +388,23 @@
           "text": "Inovovať"
         }
       }
+    },
+    "typeb": {
+      "description": "Priraďte každej pracovnej položke typ s vlastnou ikonou, napríklad Chyba, Úloha alebo Funkcia.",
+      "enable_description": "Roztrieďte pracovné položky tohto projektu do typov, napríklad Chyba, Úloha alebo Funkcia. Každá existujúca pracovná položka dostane predvolený typ „Work item“.",
+      "enable_confirmation": "Každá pracovná položka v tomto projekte dostane predvolený typ „Work item“, ktorý môžete premenovať. Môžete pridať ďalšie typy a deaktivovať tie, ktoré prestanete používať.",
+      "enabled_toast": "Typy pracovných položiek sú pre tento projekt zapnuté.",
+      "inactive": "Neaktívny",
+      "activate": "Aktivovať",
+      "deactivate": "Deaktivovať",
+      "activated_toast": "Typ {name} je opäť možné priraďovať pracovným položkám.",
+      "deactivated_toast": "Typ {name} už nie je možné priraďovať pracovným položkám. Položky, ktoré ho majú, si ho ponechajú.",
+      "default_set_toast": "Typ {name} je teraz predvolený.",
+      "default_tooltip": "Nové pracovné položky dostanú tento typ, ak nevyberiete iný.",
+      "change_error": "Typ pracovnej položky sa nepodarilo zmeniť. Skúste to znova.",
+      "icon": "Ikona",
+      "rules": "Typ je možné odstrániť, len ak ho nemá žiadna pracovná položka. Deaktiváciou typ prestanete ponúkať.",
+      "delete_confirmation": "Odstrániť typ {name}? Túto akciu nie je možné vrátiť späť."
     }
   },
   "work_item_type_hierarchy": {

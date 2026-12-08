@@ -220,6 +220,9 @@ export const KanbanGroup = observer(function KanbanGroup(props: IKanbanGroup) {
         preloadedData = { ...preloadedData, assignee_ids: [groupValue] };
       } else if (groupByKey === "created_by") {
         preloadedData = { ...preloadedData };
+      } else if (groupByKey === "issue_type" && groupValue != "None") {
+        // Type B: work item types (see TYPEB_CHANGES.md)
+        preloadedData = { ...preloadedData, type_id: groupValue };
       } else {
         preloadedData = { ...preloadedData, [groupByKey]: groupValue };
       }
@@ -240,6 +243,9 @@ export const KanbanGroup = observer(function KanbanGroup(props: IKanbanGroup) {
         preloadedData = { ...preloadedData, assignee_ids: [subGroupValue] };
       } else if (subGroupByKey === "created_by") {
         preloadedData = { ...preloadedData };
+      } else if (subGroupByKey === "issue_type" && subGroupValue != "None") {
+        // Type B: work item types (see TYPEB_CHANGES.md)
+        preloadedData = { ...preloadedData, type_id: subGroupValue };
       } else {
         preloadedData = { ...preloadedData, [subGroupByKey]: subGroupValue };
       }

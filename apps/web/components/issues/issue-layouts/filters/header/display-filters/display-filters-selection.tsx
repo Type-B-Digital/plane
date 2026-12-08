@@ -21,6 +21,8 @@ import {
   FilterOrderBy,
   FilterSubGroupBy,
 } from "@/components/issues/issue-layouts/filters";
+// Type B: work item types (see TYPEB_CHANGES.md)
+import { useIsWorkItemTypesEnabled } from "@/components/typeb/work-item-types/hooks";
 
 type Props = {
   displayFilters: IIssueDisplayFilterOptions | undefined;
@@ -47,6 +49,8 @@ export const DisplayFiltersSelection = observer(function DisplayFiltersSelection
     isEpic = false,
   } = props;
 
+  const isWorkItemTypesEnabled = useIsWorkItemTypesEnabled();
+
   const isDisplayFilterEnabled = (displayFilter: keyof IIssueDisplayFilterOptions) =>
     Object.keys(layoutDisplayFiltersOptions?.display_filters ?? {}).includes(displayFilter);
 
@@ -56,6 +60,10 @@ export const DisplayFiltersSelection = observer(function DisplayFiltersSelection
   }
   if (moduleViewDisabled) {
     ignoreGroupedFilters.push("module");
+  }
+  // Type B: grouping by type only where the project has types on (see TYPEB_CHANGES.md)
+  if (!isWorkItemTypesEnabled) {
+    ignoreGroupedFilters.push("issue_type");
   }
 
   // the menu has three sections; a separator only shows with a section on both sides of it

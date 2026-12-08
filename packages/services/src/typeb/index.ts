@@ -7,4 +7,6 @@
 // Type B's additions (see TYPEB_CHANGES.md).
 export * from "./day-range";
 export * from "./duration";
+export * from "./work-item-type.service";
+export * from "./work-item-types";
 export * from "./worklog.service";

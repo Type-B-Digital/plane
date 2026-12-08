@@ -32,6 +32,8 @@ export interface IPartialProject {
   inbox_view: boolean;
   // Type B: work logs (see TYPEB_CHANGES.md)
   is_time_tracking_enabled?: boolean;
+  // Type B: work item types (see TYPEB_CHANGES.md)
+  is_issue_type_enabled?: boolean;
   guest_view_all_features?: boolean;
   project_lead?: IUserLite | string | null;
   network?: number;

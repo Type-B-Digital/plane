@@ -388,6 +388,23 @@
           "text": "Yükselt"
         }
       }
+    },
+    "typeb": {
+      "description": "Her iş öğesine Hata, Görev veya Özellik gibi kendi simgesi olan bir tür verin.",
+      "enable_description": "Bu projenin iş öğelerini Hata, Görev veya Özellik gibi türlere ayırın. Mevcut tüm iş öğeleri varsayılan tür olan \"Work item\" türünü alır.",
+      "enable_confirmation": "Bu projedeki tüm iş öğeleri, adını değiştirebileceğiniz varsayılan tür olan \"Work item\" türünü alır. Başka türler ekleyebilir ve artık kullanmadığınız türleri devre dışı bırakabilirsiniz.",
+      "enabled_toast": "Bu proje için iş öğesi türleri açıldı.",
+      "inactive": "Etkin değil",
+      "activate": "Etkinleştir",
+      "deactivate": "Devre dışı bırak",
+      "activated_toast": "{name} yeniden iş öğelerine atanabilir.",
+      "deactivated_toast": "{name} artık iş öğelerine atanamaz. Bu türe sahip iş öğeleri onu korur.",
+      "default_set_toast": "{name} artık varsayılan tür.",
+      "default_tooltip": "Başka bir tür seçilmedikçe yeni iş öğeleri bu türü alır.",
+      "change_error": "İş öğesi türü değiştirilemedi. Lütfen tekrar deneyin.",
+      "icon": "Simge",
+      "rules": "Bir tür yalnızca hiçbir iş öğesinde kullanılmıyorsa silinebilir. Bir türü sunmayı bırakmak için devre dışı bırakın.",
+      "delete_confirmation": "{name} silinsin mi? Bu işlem geri alınamaz."
     }
   },
   "work_item_type_hierarchy": {

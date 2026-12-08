@@ -18,6 +18,7 @@ import {
   StartDateOutline,
   StateOutline,
   UserOutline,
+  WorkItemsOutline,
 } from "@makeplane/propel/icons";
 // plane imports
 import { Avatar } from "@makeplane/propel/components/avatar";
@@ -63,6 +64,8 @@ import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
 // plane web imports
 import { useFiltersOperatorConfigs } from "@/hooks/rich-filters/use-filters-operator-configs";
+// Type B: work item types (see TYPEB_CHANGES.md)
+import { useWorkItemTypeFilterConfig } from "@/components/typeb/work-item-types/filter-config";
 
 export type TWorkItemFiltersEntityProps = {
   workspaceSlug: string;
@@ -397,6 +400,16 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
     [isFilterEnabled, projects, operatorConfigs, filterLabels.project_id]
   );
 
+  // Type B: work item type filter config (see TYPEB_CHANGES.md)
+  const workItemTypeFilterConfig = useWorkItemTypeFilterConfig<TWorkItemFilterProperty>({
+    key: "type_id",
+    projectId,
+    isEnabled: isFilterEnabled("type_id"),
+    label: t("issue.display.properties.issue_type"),
+    filterIcon: WorkItemsOutline,
+    operatorConfigs,
+  });
+
   return {
     areAllConfigsInitialized,
     configs: [
@@ -415,6 +428,7 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
       updatedAtFilterConfig,
       createdByFilterConfig,
       subscriberFilterConfig,
+      workItemTypeFilterConfig,
     ],
     configMap: {
       project_id: projectFilterConfig,
@@ -432,6 +446,7 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
       target_date: targetDateFilterConfig,
       created_at: createdAtFilterConfig,
       updated_at: updatedAtFilterConfig,
+      type_id: workItemTypeFilterConfig,
     },
     isFilterEnabled,
     members: members ?? [],

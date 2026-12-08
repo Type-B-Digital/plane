@@ -561,6 +561,10 @@ class TestAppWorkItems:
         assert response.status_code == 200, response.json()
         assert [row["name"] for row in response.json()["results"]] == ["Crash"]
 
+        # Loading more of one group filters by the group's value, here the legacy issue_type param.
+        response = client.get(kinds.app("issues/"), {"issue_type": str(default.id)})
+        assert [row["name"] for row in response.json()["results"]] == ["Task"]
+
         response = client.get(kinds.app("issues/"), {"group_by": "type_id"})
         assert response.status_code == 200, response.json()
         groups = response.json()["results"]

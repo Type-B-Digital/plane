@@ -388,6 +388,23 @@
           "text": "Upgrade"
         }
       }
+    },
+    "typeb": {
+      "description": "Give each work item a type, such as Bug, Task or Feature, with its own icon.",
+      "enable_description": "Sort this project's work items into types such as Bug, Task or Feature. Every existing work item gets the default type, “Work item”.",
+      "enable_confirmation": "Every work item in this project gets the default type, “Work item”, which you can rename. You can add more types, and deactivate the ones you stop using.",
+      "enabled_toast": "Work item types are on for this project.",
+      "inactive": "Inactive",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "activated_toast": "{name} can be given to work items again.",
+      "deactivated_toast": "{name} can no longer be given to work items. Work items that have it keep it.",
+      "default_set_toast": "{name} is now the default type.",
+      "default_tooltip": "New work items get this type unless another one is picked.",
+      "change_error": "Couldn't change the work item type. Please try again.",
+      "icon": "Icon",
+      "rules": "A type can be deleted only while no work item has it. Deactivate a type to stop offering it.",
+      "delete_confirmation": "Delete {name}? This can't be undone."
     }
   },
   "work_item_type_hierarchy": {

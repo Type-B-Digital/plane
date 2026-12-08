@@ -54,6 +54,8 @@ import { renderFormattedDate, getFileURL } from "@plane/utils";
 import { store } from "@/lib/store-context";
 import { ISSUE_FILTER_DEFAULT_DATA } from "@/store/issue/helpers/base-issues.store";
 import { DEFAULT_DISPLAY_PROPERTIES } from "@/store/issue/issue-details/sub_issues_filter.store";
+// Type B: work item types (see TYPEB_CHANGES.md)
+import { getWorkItemTypeColumns } from "@/components/typeb/work-item-types/group-columns";
 // constants
 import { ISSUE_GROUP_BY_OPTIONS } from "@plane/constants";
 // components
@@ -153,6 +155,8 @@ export const getGroupByColumns = ({
     assignees: getAssigneeColumns,
     created_by: getCreatedByColumns,
     team_project: getTeamProjectColumns,
+    // Type B: work item types (see TYPEB_CHANGES.md)
+    issue_type: getWorkItemTypeColumns,
   };
 
   // Get and return the columns for the specified group by option

@@ -23,6 +23,8 @@ export type TIssueGroupByOptions =
   | "module"
   | "target_date"
   | "team_project"
+  // Type B: work item types (see TYPEB_CHANGES.md)
+  | "issue_type"
   | null;
 
 export type TIssueOrderByOptions =
@@ -109,6 +111,8 @@ export const WORK_ITEM_FILTER_PROPERTY_KEYS = [
   "project_id",
   "created_at",
   "updated_at",
+  // Type B: work item types (see TYPEB_CHANGES.md)
+  "type_id",
 ] as const;
 export type TWorkItemFilterProperty = (typeof WORK_ITEM_FILTER_PROPERTY_KEYS)[number];
 
