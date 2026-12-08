@@ -31,7 +31,8 @@ export const WorkItemTypeIdentifierIcon = observer(function WorkItemTypeIdentifi
   const { getTypeById } = useWorkItemTypes();
   const workItemType = getTypeById(typeId);
 
-  if (!workItemType || !getProjectById(projectId)?.is_issue_type_enabled) return null;
+  // Epics show their icon whether or not the project has types on.
+  if (!workItemType || (!workItemType.is_epic && !getProjectById(projectId)?.is_issue_type_enabled)) return null;
   if (displayProperties && displayProperties.issue_type === false) return null;
 
   return (

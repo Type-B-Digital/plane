@@ -461,6 +461,22 @@
     "title": {
       "label": "Titre de l’Epic",
       "required": "Le titre de l’Epic est requis."
+    },
+    "typeb": {
+      "off": "Les epics sont désactivées dans ce projet. Un administrateur du projet peut les activer dans Paramètres du projet > Types d'éléments de travail.",
+      "progress": {
+        "title": "Progression",
+        "empty": "Aucun élément de travail pour l'instant",
+        "summary": "{done} sur {total} terminés ({percent} %)",
+        "overdue": "En retard : {count}"
+      },
+      "settings": {
+        "description": "Une epic regroupe des éléments de travail autour d'un objectif plus large et montre leur avancement.",
+        "toggle_title": "Epics",
+        "toggle_description": "Planifiez des chantiers plus importants et suivez leurs éléments de travail. Désactiver les epics conserve celles qui existent.",
+        "on_toast": "Les epics sont activées pour ce projet.",
+        "off_toast": "Les epics sont désactivées. Les epics existantes restent inchangées."
+      }
     }
   },
   "work_logs": {

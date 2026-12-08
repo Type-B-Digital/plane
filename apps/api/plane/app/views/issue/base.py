@@ -222,6 +222,9 @@ class IssueViewSet(BaseViewSet):
             project_id=self.kwargs.get("project_id"),
             workspace__slug=self.kwargs.get("slug"),
         ).distinct()
+        # Type B: epics have a list of their own (see TYPEB_CHANGES.md)
+        if self.action == "list":
+            issues = issues.exclude(type__is_epic=True)
 
         return issues
 
@@ -998,6 +1001,7 @@ class IssuePaginatedViewSet(BaseViewSet):
 
 
 class IssueDetailEndpoint(BaseAPIView):
+    typeb_epics_only = False  # Type B: the epics list sets it (see TYPEB_CHANGES.md)
     filter_backends = (ComplexFilterBackend,)
     filterset_class = IssueFilterSet
 
@@ -1083,6 +1087,8 @@ class IssueDetailEndpoint(BaseAPIView):
         issue = Issue.issue_objects.filter(workspace__slug=slug, project_id=project_id).filter(
             Exists(permission_subquery)
         )
+        # Type B: epics have a list of their own (see TYPEB_CHANGES.md)
+        issue = issue.filter(type__is_epic=True) if self.typeb_epics_only else issue.exclude(type__is_epic=True)
 
         # Add additional prefetch based on expand parameter
         if self.expand:

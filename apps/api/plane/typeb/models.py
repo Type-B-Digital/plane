@@ -13,6 +13,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from plane.db.models import ProjectBaseModel
+from plane.db.models.issue import get_default_display_filters, get_default_display_properties, get_default_filters
 
 
 class WorkItemPageLink(ProjectBaseModel):
@@ -161,3 +162,44 @@ class OAuthAccessToken(models.Model):
     def throttle_key(self):
         """What the API's per-key rate limit counts this token's requests under: its connection, which outlives it."""
         return f"oauth:{self.connection_id}"
+
+
+def default_epic_display_filters():
+    """Plane's defaults for a project's work item list, for its epics list: a list, newest first."""
+    return {**get_default_display_filters(), "sub_issue": False}
+
+
+def default_epic_filters():
+    return get_default_filters()
+
+
+def default_epic_display_properties():
+    return get_default_display_properties()
+
+
+class EpicUserProperty(ProjectBaseModel):
+    """A person's display settings for a project's epics list (layout, grouping, ordering, shown properties, filters),
+    kept apart from their settings for the project's work items (Plane's ProjectUserProperty), as Plane's paid edition
+    does. Served at the web app's epics-user-properties/."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="typeb_epic_properties")
+    filters = models.JSONField(default=default_epic_filters)
+    display_filters = models.JSONField(default=default_epic_display_filters)
+    display_properties = models.JSONField(default=default_epic_display_properties)
+    rich_filters = models.JSONField(default=dict)
+
+    class Meta:
+        verbose_name = "Epic User Property"
+        verbose_name_plural = "Epic User Properties"
+        db_table = "typeb_epic_user_properties"
+        ordering = ("-created_at",)
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "project"],
+                condition=Q(deleted_at__isnull=True),
+                name="typeb_epic_user_property_unique_when_not_deleted",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.user_id} {self.project_id}"

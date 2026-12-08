@@ -7,16 +7,14 @@ calls), project features, the web app's endpoints, and types on work items (crea
 bulk edit)."""
 
 import json
-from types import SimpleNamespace
 from unittest import mock
 
 import pytest
-from rest_framework.test import APIClient
 
 from plane.bgtasks.issue_activities_task import issue_activity as run_issue_activity
-from plane.db.models import Issue, IssueActivity, IssueType, Project, State, WorkspaceMember
+from plane.db.models import Issue, IssueActivity, IssueType, Project
 from plane.db.models.issue_type import ProjectIssueType
-from plane.typeb.tests.helpers import ADMIN, GUEST, MEMBER, make_work_item
+from plane.typeb.tests.helpers import make_work_item
 from plane.typeb.work_item_types import DEFAULT_LOGO, DEFAULT_TYPE_NAME, enable_work_item_types
 
 pytestmark = [pytest.mark.unit, pytest.mark.django_db]
@@ -51,35 +49,6 @@ def delay():
     """Background tasks are recorded instead of sent."""
     with mock.patch("celery.app.task.Task.delay") as delay:
         yield delay
-
-
-def session_client(user):
-    client = APIClient()
-    client.force_authenticate(user=user)
-    return client
-
-
-@pytest.fixture
-def kinds(setup):
-    """The test project with workspace memberships, a default state and session clients for the web app's API."""
-    roles = {"admin": ADMIN, "member": MEMBER, "guest": GUEST, "other_member": MEMBER}
-    for name, role in roles.items():
-        WorkspaceMember.objects.create(workspace=setup.workspace, member=setup.users[name], role=role)
-    for project in (setup.project, setup.other_project):
-        State.objects.create(project=project, name="Backlog", color="#000", group="backlog", default=True)
-    slug, project = setup.workspace.slug, setup.project
-    v1 = f"/api/v1/workspaces/{slug}/projects/{project.id}/"
-    app = f"/api/workspaces/{slug}/projects/{project.id}/"
-    return SimpleNamespace(
-        **vars(setup),
-        app_clients={name: session_client(user) for name, user in setup.users.items()},
-        v1=lambda path="", project=None: (
-            v1 if project is None else f"/api/v1/workspaces/{slug}/projects/{project.id}/"
-        )
-        + path,
-        app=lambda path="": app + path,
-        slug=slug,
-    )
 
 
 def add_type(project, name, **fields):
@@ -173,7 +142,7 @@ class TestProjectFeatures:
         assert Project.objects.get(pk=kinds.project.pk).is_issue_type_enabled
 
     def test_unavailable_features_are_refused(self, kinds):
-        for name in ("epics", "workflows"):
+        for name in ("parallel_cycles", "workflows"):
             response = kinds.clients["admin"].patch(kinds.v1("features/"), {name: True}, format="json")
             assert response.status_code == 400
             assert name in response.json()
@@ -264,13 +233,6 @@ class TestV1Types:
             kinds.v1("work-item-types/", project=kinds.other_project), {"name": "Bug"}, format="json"
         )
         assert response.status_code == 201
-
-    def test_epic_types_cant_be_made(self, kinds):
-        types_on(kinds)
-        response = kinds.clients["admin"].post(
-            kinds.v1("work-item-types/"), {"name": "Epic", "is_epic": True}, format="json"
-        )
-        assert response.status_code == 400
 
     def test_retrieve_only_the_projects_types(self, kinds):
         types_on(kinds)

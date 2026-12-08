@@ -461,6 +461,22 @@
     "title": {
       "label": "Název epiku",
       "required": "Název epiku je povinný."
+    },
+    "typeb": {
+      "off": "Epiky jsou v tomto projektu vypnuté. Správce projektu je může zapnout v Nastavení projektu > Typy pracovních položek.",
+      "progress": {
+        "title": "Průběh",
+        "empty": "Zatím žádné pracovní položky",
+        "summary": "Hotovo {done} z {total} ({percent} %)",
+        "overdue": "Po termínu: {count}"
+      },
+      "settings": {
+        "description": "Epik seskupuje pracovní položky k většímu cíli a ukazuje, jak daleko jsou.",
+        "toggle_title": "Epiky",
+        "toggle_description": "Plánujte větší celky práce a sledujte jejich pracovní položky. Po vypnutí epiků zůstanou stávající zachovány.",
+        "on_toast": "Epiky jsou pro tento projekt zapnuté.",
+        "off_toast": "Epiky jsou vypnuté. Stávající epiky zůstávají beze změny."
+      }
     }
   },
   "work_logs": {

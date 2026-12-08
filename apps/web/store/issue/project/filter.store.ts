@@ -64,7 +64,8 @@ export class ProjectIssuesFilter extends IssueFilterHelperStore implements IProj
   // services
   projectService;
 
-  constructor(_rootStore: IIssueRootStore) {
+  // Type B: the epic store passes a service for the epics list's own settings (see TYPEB_CHANGES.md)
+  constructor(_rootStore: IIssueRootStore, projectService: ProjectService = new ProjectService()) {
     super();
     makeObservable(this, {
       // observables
@@ -80,7 +81,7 @@ export class ProjectIssuesFilter extends IssueFilterHelperStore implements IProj
     // root store
     this.rootIssueStore = _rootStore;
     // services
-    this.projectService = new ProjectService();
+    this.projectService = projectService;
   }
 
   get issueFilters() {

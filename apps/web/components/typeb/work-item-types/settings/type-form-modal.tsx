@@ -171,6 +171,7 @@ export const WorkItemTypeFormModal = observer(function WorkItemTypeFormModal(pro
                       maxLength={255}
                       error={error}
                       required
+                      disabled={Boolean(workItemType?.is_epic)}
                     />
                   </div>
                 </div>

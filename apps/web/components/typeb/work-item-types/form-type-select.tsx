@@ -13,6 +13,7 @@ import { Controller, useFormContext, useWatch } from "react-hook-form";
 import type { TIssue } from "@plane/types";
 // local imports
 import { useIsWorkItemTypesEnabled, useWorkItemTypes } from "./hooks";
+import { WorkItemTypeLogo } from "./type-icon";
 import { WorkItemTypeSelect } from "./type-select";
 
 type Props = {
@@ -27,14 +28,16 @@ export const WorkItemTypeFormSelect = observer(function WorkItemTypeFormSelect(p
   const { setValue } = useFormContext<TIssue>();
   const value = useWatch({ control, name: "type_id" });
   const typesOn = useIsWorkItemTypesEnabled(projectId);
-  const { getProjectTypes, getDefaultType } = useWorkItemTypes();
+  const { getProjectTypes, getDefaultType, getTypeById } = useWorkItemTypes();
   const projectTypeIds = getProjectTypes(projectId).map((type) => type.id);
   const defaultTypeId = getDefaultType(projectId)?.id;
+  // The epic modal sets the epic type, which stays: an epic isn't made a work item from here.
+  const epicType = getTypeById(value)?.is_epic ? getTypeById(value) : undefined;
 
   // Keep the form's type one of the project's: its default when none is picked or the project changed, none where
   // the project has types off. In this component rather than the field, so it runs after the field registers.
   useEffect(() => {
-    if (!projectId) return;
+    if (!projectId || epicType) return;
     if (!typesOn) {
       if (value) setValue("type_id", null);
       return;
@@ -43,6 +46,14 @@ export const WorkItemTypeFormSelect = observer(function WorkItemTypeFormSelect(p
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId, typesOn, value, defaultTypeId, projectTypeIds.join()]);
 
+  if (epicType) {
+    return (
+      <span className="flex h-7 items-center gap-1.5 rounded-md border border-subtle px-2 text-body-xs-medium text-secondary">
+        <WorkItemTypeLogo logo={epicType.logo_props} size={14} />
+        {epicType.name}
+      </span>
+    );
+  }
   if (!projectId || !typesOn) return null;
 
   return (

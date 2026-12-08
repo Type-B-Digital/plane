@@ -183,7 +183,7 @@ class IssueSerializer(BaseSerializer):
         # Type B: the work item type must be an active one of the project's (see TYPEB_CHANGES.md)
         if "type" in data:
             data["type"] = check_work_item_type(
-                data["type"], project_id=self.context.get("project_id"), instance=self.instance
+                data["type"], project_id=self.context.get("project_id"), instance=self.instance, attrs=data
             )
 
         return data

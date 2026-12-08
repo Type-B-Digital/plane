@@ -194,7 +194,7 @@ def read_properties(data, project):
             raise BulkError({"error": "type_id must be a work item type of this project."})
         # The single edit's rule: an active type of the project, which must have types on.
         try:
-            values["type_id"] = check_work_item_type(issue_type, project_id=project.id)
+            values["type_id"] = check_work_item_type(issue_type, project_id=project.id, allow_epic=False)
         except ValidationError as exc:
             raise BulkError({"error": str(exc.detail["type_id"][0])}) from None
     if "priority" in data:

@@ -461,6 +461,22 @@
     "title": {
       "label": "Judul Epik",
       "required": "Judul epik wajib diisi."
+    },
+    "typeb": {
+      "off": "Epik dinonaktifkan di proyek ini. Admin proyek dapat mengaktifkannya di Pengaturan proyek > Tipe item kerja.",
+      "progress": {
+        "title": "Progres",
+        "empty": "Belum ada item kerja",
+        "summary": "{done} dari {total} selesai ({percent}%)",
+        "overdue": "Terlambat: {count}"
+      },
+      "settings": {
+        "description": "Epik mengelompokkan item kerja menuju tujuan yang lebih besar dan menunjukkan sejauh mana progresnya.",
+        "toggle_title": "Epik",
+        "toggle_description": "Rencanakan pekerjaan yang lebih besar dan pantau item kerjanya. Menonaktifkan epik tetap mempertahankan epik yang sudah ada.",
+        "on_toast": "Epik diaktifkan untuk proyek ini.",
+        "off_toast": "Epik dinonaktifkan. Epik yang sudah ada tetap seperti semula."
+      }
     }
   },
   "work_logs": {

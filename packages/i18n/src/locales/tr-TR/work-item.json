@@ -461,6 +461,22 @@
     "title": {
       "label": "Epik Başlığı",
       "required": "Epik başlığı gereklidir."
+    },
+    "typeb": {
+      "off": "Bu projede epikler kapalı. Bir proje yöneticisi bunları Proje ayarları > İş öğesi türleri bölümünden açabilir.",
+      "progress": {
+        "title": "İlerleme",
+        "empty": "Henüz iş öğesi yok",
+        "summary": "{total} öğeden {done} tanesi tamamlandı (%{percent})",
+        "overdue": "Gecikmiş: {count}"
+      },
+      "settings": {
+        "description": "Epik, iş öğelerini daha büyük bir hedef etrafında toplar ve ne kadar ilerlediklerini gösterir.",
+        "toggle_title": "Epikler",
+        "toggle_description": "Daha büyük işleri planlayın ve iş öğelerini takip edin. Epikleri kapatmak mevcut epikleri korur.",
+        "on_toast": "Bu proje için epikler açıldı.",
+        "off_toast": "Epikler kapatıldı. Mevcut epikler olduğu gibi kalır."
+      }
     }
   },
   "work_logs": {

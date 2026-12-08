@@ -461,6 +461,22 @@
     "title": {
       "label": "에픽 제목",
       "required": "에픽 제목이 필요합니다."
+    },
+    "typeb": {
+      "off": "이 프로젝트에서는 에픽이 꺼져 있습니다. 프로젝트 관리자가 프로젝트 설정 > 작업 항목 유형에서 켤 수 있습니다.",
+      "progress": {
+        "title": "진행률",
+        "empty": "아직 작업 항목이 없습니다",
+        "summary": "{total}개 중 {done}개 완료({percent}%)",
+        "overdue": "기한 지남: {count}"
+      },
+      "settings": {
+        "description": "에픽은 더 큰 목표를 위해 작업 항목을 묶고 진행 상황을 보여 줍니다.",
+        "toggle_title": "에픽",
+        "toggle_description": "큰 작업을 계획하고 해당 작업 항목을 추적합니다. 에픽을 꺼도 기존 에픽은 유지됩니다.",
+        "on_toast": "이 프로젝트에서 에픽이 켜졌습니다.",
+        "off_toast": "에픽이 꺼졌습니다. 기존 에픽은 그대로 유지됩니다."
+      }
     }
   },
   "work_logs": {

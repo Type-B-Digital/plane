@@ -461,6 +461,22 @@
     "title": {
       "label": "Epic-Titel",
       "required": "Ein Titel für das Epic ist erforderlich."
+    },
+    "typeb": {
+      "off": "Epics sind in diesem Projekt deaktiviert. Ein Projektadministrator kann sie unter Projekteinstellungen > Arbeitselementtypen aktivieren.",
+      "progress": {
+        "title": "Fortschritt",
+        "empty": "Noch keine Arbeitselemente",
+        "summary": "{done} von {total} erledigt ({percent} %)",
+        "overdue": "Überfällig: {count}"
+      },
+      "settings": {
+        "description": "Ein Epic fasst Arbeitselemente zu einem größeren Ziel zusammen und zeigt ihren Fortschritt.",
+        "toggle_title": "Epics",
+        "toggle_description": "Größere Arbeitspakete planen und ihre Arbeitselemente verfolgen. Beim Deaktivieren bleiben bestehende Epics erhalten.",
+        "on_toast": "Epics sind für dieses Projekt aktiviert.",
+        "off_toast": "Epics sind deaktiviert. Bestehende Epics bleiben unverändert."
+      }
     }
   },
   "work_logs": {

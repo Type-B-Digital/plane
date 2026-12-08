@@ -4,9 +4,9 @@
 
 """Checks the MCP server against a Plane instance, calling each tool action Claude relies on through the MCP layer.
 
-It reads across the workspace and writes only in the project named by SMOKE_PROJECT_ID: a label, three work items, an
-intake request, a page, a cycle, a module, a work log and a work item type, each named "MCP smoke test <time>", all
-deleted again at the end. Run it against staging after each deploy, with an API key for a project member:
+It reads across the workspace and writes only in the project named by SMOKE_PROJECT_ID: a label, five work items (one
+an epic), an intake request, a page, a cycle, a module, a work log and a work item type, each named "MCP smoke test
+<time>", all deleted again at the end. Run it against staging after each deploy, with an API key for a project member:
 
     PLANE_BASE_URL=... PLANE_API_KEY=... PLANE_WORKSPACE_SLUG=... SMOKE_PROJECT_ID=... typeb-plane-mcp-smoke
 
@@ -43,6 +43,7 @@ SKIPPED = {
     "Only project admins": "only project admins can do this, and the API key's user isn't one",
     "Estimate not found": "the project has no estimate",
     "Work item types are off": "work item types are off on this project",
+    "Epics are off": "epics are off on this project",
 }
 # Skipped where a check says so: Plane's answer to a project member for what only project admins may do.
 ADMINS_ONLY = {"required permissions": "only project admins can do this, and the API key's user isn't one"}
@@ -277,6 +278,7 @@ class Smoke:
 
         await self.work_logs(work_item_id)
         await self.work_item_types()
+        await self.epics(project)
         await self.pages(work_item_id)
         await self.relations(work_item_id, identifier)
         await self.intake_triage()
@@ -382,6 +384,62 @@ class Smoke:
                 raise Failed(f"expected only the typed work item, got {len(found)}")
 
         await self.check("workitem list finds it by type", found_by_type)
+
+    async def epics(self, project):
+        """The epic recipe in the server's instructions: resolve the "Epic" type, create an epic, give it a work item,
+        and find both with pql. Skipped where the project has epics off."""
+
+        async def epic_type():
+            features = await self.project("project", "get_features")
+            if not features.get("epics"):
+                raise Failed("Epics are off: get_features says epics is false")
+            found = await self.project("workitem_type", "resolve", name="Epic")
+            if not found.get("is_epic"):
+                raise Failed(f"resolve name=Epic gave a type that isn't the epic type: {found.get('id')}")
+            return found
+
+        epic_type_found = await self.check("workitem_type resolve name=Epic gives the epic type", epic_type)
+        if not epic_type_found:
+            return
+        type_id = epic_type_found["id"]
+        epic = await self.check(
+            "workitem create an epic",
+            lambda: self.project("workitem", "create", name=f"{self.tag} epic", type_id=type_id),
+        )
+        if not epic:
+            return
+        self.cleanup.append(
+            ("workitem delete (epic)", lambda: self.project("workitem", "delete", workitem_id=epic["id"]))
+        )
+        child = await self.check(
+            "workitem create in the epic",
+            lambda: self.project("workitem", "create", name=f"{self.tag} epic child", parent=epic["id"]),
+        )
+        if child:
+            self.cleanup.append(
+                ("workitem delete (epic child)", lambda: self.project("workitem", "delete", workitem_id=child["id"]))
+            )
+
+        async def listed_by_type():
+            found = [row["id"] for row in rows(await self.project("workitem", "list", pql=f'type = "{type_id}"'))]
+            if epic["id"] not in found:
+                raise Failed("the epic isn't listed by its type")
+
+        async def listed_by_is_epic():
+            found = [row["id"] for row in rows(await self.project("workitem", "list", pql="isEpic()"))]
+            if epic["id"] not in found or (child and child["id"] in found):
+                raise Failed("isEpic() should list the epic and not its work item")
+
+        async def children():
+            identifier = f"{project['identifier']}-{epic['sequence_id']}"
+            found = [row["id"] for row in rows(await self.project("workitem", "list", pql=f'childOf("{identifier}")'))]
+            if found != [child["id"]]:
+                raise Failed(f"expected only the epic's work item, got {len(found)}")
+
+        await self.check("workitem list finds the epic by type", listed_by_type)
+        await self.check("workitem list finds it with isEpic()", listed_by_is_epic)
+        if child:
+            await self.check("workitem list finds the epic's work item with childOf()", children)
 
     async def pages(self, work_item_id):
         page = await self.check(

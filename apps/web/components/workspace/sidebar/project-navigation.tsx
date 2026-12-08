@@ -12,6 +12,7 @@ import { EUserPermissionsLevel, EUserPermissions } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import {
   CyclesOutline,
+  EpicOutline,
   IntakeOutline,
   ModuleOutline,
   PagesOutline,
@@ -28,6 +29,9 @@ import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions } from "@/hooks/store/user";
+// Type B: epics (see TYPEB_CHANGES.md)
+import { areEpicsEnabled, isEpicType } from "@/components/typeb/epics/hooks";
+import { useWorkItemTypes } from "@/components/typeb/work-item-types/hooks";
 
 export type TNavigationItem = {
   name: string;
@@ -76,7 +80,12 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
     }
   };
 
+  // Type B: an Epics item while the project has epics on (see TYPEB_CHANGES.md)
+  useWorkItemTypes(workspaceSlug);
+  const epicsOn = areEpicsEnabled(projectId);
+
   const baseNavigation = useCallback(
+    // oxlint-disable-next-line no-shadow -- upstream code, kept as is (see TYPEB_CHANGES.md)
     (workspaceSlug: string, projectId: string): TNavigationItem[] => [
       {
         i18n_key: "sidebar.work_items",
@@ -87,6 +96,16 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
         access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER, EUserPermissions.GUEST],
         shouldRender: true,
         sortOrder: 1,
+      },
+      {
+        i18n_key: "sidebar.epics",
+        key: "epics",
+        name: "Epics",
+        href: `/${workspaceSlug}/projects/${projectId}/epics`,
+        icon: EpicOutline,
+        access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER, EUserPermissions.GUEST],
+        shouldRender: epicsOn,
+        sortOrder: 1.5,
       },
       {
         i18n_key: "sidebar.cycles",
@@ -139,11 +158,12 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
         sortOrder: 6,
       },
     ],
-    [project]
+    [project, epicsOn]
   );
 
   // memoized navigation items and adding additional navigation items
   const navigationItemsMemo = useMemo(() => {
+    // oxlint-disable-next-line no-shadow -- upstream code, kept as is (see TYPEB_CHANGES.md)
     const navigationItems = (workspaceSlug: string, projectId: string): TNavigationItem[] => {
       const navItems = baseNavigation(workspaceSlug, projectId);
 
@@ -155,6 +175,7 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
     };
 
     // sort navigation items by sortOrder
+    // oxlint-disable-next-line unicorn/no-array-sort -- upstream code, kept as is (see TYPEB_CHANGES.md)
     const sortedNavigationItems = navigationItems(workspaceSlug, projectId).sort(
       (a, b) => (a.sortOrder || 0) - (b.sortOrder || 0)
     );
@@ -165,9 +186,11 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
   const isActive = useCallback(
     (item: TNavigationItem) => {
       // work item condition
-      const workItemCondition = workItemId && workItem && !workItem?.is_epic && workItem?.project_id === projectId;
+      // Type B: an epic is a work item of the epic type (see TYPEB_CHANGES.md)
+      const isEpic = Boolean(workItem?.is_epic || isEpicType(workItem?.type_id));
+      const workItemCondition = workItemId && workItem && !isEpic && workItem?.project_id === projectId;
       // epic condition
-      const epicCondition = workItemId && workItem && workItem?.is_epic && workItem?.project_id === projectId;
+      const epicCondition = workItemId && workItem && isEpic && workItem?.project_id === projectId;
       // is active
       const isWorkItemActive = item.key === "work_items" && workItemCondition;
       const isEpicActive = item.key === "epics" && epicCondition;
