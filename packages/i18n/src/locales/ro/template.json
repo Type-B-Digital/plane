@@ -222,6 +222,21 @@
             }
           }
         }
+      },
+      "work_item": {
+        "description": "Începeți activitățile cu titlul, descrierea și proprietățile pe care echipa dumneavoastră le setează de fiecare dată. Administratorii proiectului gestionează șabloanele; membrii aleg unul atunci când creează o activitate.",
+        "edit_title": "Editează șablonul de activitate",
+        "fields": {
+          "template_name": "Numele șablonului",
+          "template_description": "Când se folosește",
+          "work_item_description": "Cu ce începe o activitate creată din acest șablon. Ce rămâne necompletat se completează ca de obicei."
+        },
+        "no_images": "Nu se pot adăuga imagini în descrierea unui șablon.",
+        "empty": {
+          "title": "Încă nu există șabloane de activitate",
+          "description": "Salvați titlul, descrierea și proprietățile pe care le setați mereu, apoi alegeți șablonul când creați o activitate."
+        },
+        "delete_description": "Ștergeți {templateName}? Activitățile create deja din acesta rămân neschimbate."
       }
     },
     "empty_state": {
@@ -295,6 +310,12 @@
         "error": {
           "title": "Nu am putut retrage șablonul.",
           "message": "Încearcă să-l retragi din nou sau revino la el mai târziu. Dacă nu îl poți retrage nici atunci, contactează-ne."
+        }
+      },
+      "apply": {
+        "error": {
+          "title": "Nu am putut folosi acest șablon.",
+          "message": "Este posibil să fi fost șters. Alegeți altul sau completați formularul manual."
         }
       }
     },

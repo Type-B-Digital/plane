@@ -14,6 +14,7 @@ import {
   ModuleOutline,
   PagesOutline,
   StateOutline,
+  TemplatesOutline,
   TimeTrackingOutline,
   TriggerOutline,
   ViewsOutline,
@@ -36,5 +37,6 @@ export const PROJECT_SETTINGS_ICONS: Record<TProjectSettingsTabs, IconGlyph | Re
   states: StateOutline,
   labels: LabelsOutline,
   estimates: EstimateOutline,
+  templates: TemplatesOutline,
   automations: TriggerOutline,
 };

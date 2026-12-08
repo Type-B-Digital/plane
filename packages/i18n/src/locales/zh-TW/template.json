@@ -222,6 +222,21 @@
             }
           }
         }
+      },
+      "work_item": {
+        "description": "建立工作事項時直接帶入團隊每次都要設定的標題、描述和屬性。模板由專案管理員管理，成員在建立工作事項時選擇模板。",
+        "edit_title": "編輯工作事項模板",
+        "fields": {
+          "template_name": "模板名稱",
+          "template_description": "使用時機",
+          "work_item_description": "從此模板建立的工作事項的初始內容。留空的內容照常填寫。"
+        },
+        "no_images": "模板描述中無法新增圖片。",
+        "empty": {
+          "title": "尚無工作事項模板",
+          "description": "儲存您反覆設定的標題、描述和屬性，然後在建立工作事項時選擇該模板。"
+        },
+        "delete_description": "要刪除「{templateName}」嗎？已從此模板建立的工作事項不會變更。"
       }
     },
     "empty_state": {
@@ -295,6 +310,12 @@
         "error": {
           "title": "我們無法移除該模板。",
           "message": "嘗試再次移除它或稍後再試。如果您仍然無法移除它，請聯繫我們。"
+        }
+      },
+      "apply": {
+        "error": {
+          "title": "無法使用該模板。",
+          "message": "該模板可能已被刪除。請選擇其他模板，或自行填寫表單。"
         }
       }
     },

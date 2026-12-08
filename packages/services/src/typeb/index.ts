@@ -8,3 +8,4 @@
 export * from "./day-range";
 export * from "./duration";
 export * from "./worklog.service";
+export * from "./work-item-template.service";

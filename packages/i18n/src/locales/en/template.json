@@ -222,6 +222,21 @@
             }
           }
         }
+      },
+      "work_item": {
+        "description": "Start work items with the title, description and properties your team sets every time. Project admins manage templates; members pick one when they create a work item.",
+        "edit_title": "Edit work item template",
+        "fields": {
+          "template_name": "Template name",
+          "template_description": "When to use it",
+          "work_item_description": "What a work item made from this template starts with. Anything left empty is filled in as usual."
+        },
+        "no_images": "Images can't be added to a template's description.",
+        "empty": {
+          "title": "No work item templates yet",
+          "description": "Save the title, description and properties you set again and again, then pick the template when you create a work item."
+        },
+        "delete_description": "Delete {templateName}? Work items already made from it stay as they are."
       }
     },
     "empty_state": {
@@ -295,6 +310,12 @@
         "error": {
           "title": "We couldn't unpublish that template this.",
           "message": "Try unpublishing it again or come back to it later. If you can't unpublish it then, reach out to us."
+        }
+      },
+      "apply": {
+        "error": {
+          "title": "We couldn't use that template.",
+          "message": "It may have been deleted. Pick another one, or fill in the form yourself."
         }
       }
     },

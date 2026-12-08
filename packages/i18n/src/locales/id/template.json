@@ -222,6 +222,21 @@
             }
           }
         }
+      },
+      "work_item": {
+        "description": "Mulai item kerja dengan judul, deskripsi, dan properti yang selalu ditetapkan tim Anda. Admin proyek mengelola template; anggota memilih salah satunya saat membuat item kerja.",
+        "edit_title": "Edit template item kerja",
+        "fields": {
+          "template_name": "Nama template",
+          "template_description": "Kapan menggunakannya",
+          "work_item_description": "Isi awal item kerja yang dibuat dari template ini. Apa pun yang dibiarkan kosong diisi seperti biasa."
+        },
+        "no_images": "Gambar tidak dapat ditambahkan ke deskripsi template.",
+        "empty": {
+          "title": "Belum ada template item kerja",
+          "description": "Simpan judul, deskripsi, dan properti yang Anda tetapkan berulang kali, lalu pilih template saat membuat item kerja."
+        },
+        "delete_description": "Hapus {templateName}? Item kerja yang sudah dibuat darinya tetap seperti semula."
       }
     },
     "empty_state": {
@@ -295,6 +310,12 @@
         "error": {
           "title": "Kami tidak dapat menghapus template itu dari publikasi.",
           "message": "Coba hapus dari publikasi lagi atau kembali nanti. Jika Anda tidak dapat menghapusnya dari publikasi, hubungi kami."
+        }
+      },
+      "apply": {
+        "error": {
+          "title": "Kami tidak dapat menggunakan template itu.",
+          "message": "Template itu mungkin telah dihapus. Pilih yang lain, atau isi formulir sendiri."
         }
       }
     },
