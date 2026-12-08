@@ -388,6 +388,24 @@
           "text": "Fazer upgrade"
         }
       }
+    },
+    "typeb": {
+      "description": "Dê a cada item de trabalho um tipo com seu próprio ícone, como Bug, Tarefa ou Funcionalidade.",
+      "enable_description": "Organize os itens de trabalho deste projeto em tipos como Bug, Tarefa ou Funcionalidade. Todo item de trabalho existente recebe o tipo padrão, \"Work item\".",
+      "enable_confirmation": "Todo item de trabalho deste projeto recebe o tipo padrão, \"Work item\", que você pode renomear. Você pode adicionar mais tipos e desativar os que deixar de usar.",
+      "enabled_toast": "Os tipos de item de trabalho estão ativados neste projeto.",
+      "inactive": "Inativo",
+      "activate": "Ativar",
+      "deactivate": "Desativar",
+      "activated_toast": "{name} pode ser atribuído a itens de trabalho novamente.",
+      "deactivated_toast": "{name} não pode mais ser atribuído a itens de trabalho. Os itens que já o têm o mantêm.",
+      "inactive_column": "Este tipo está inativo: itens de trabalho não podem ser movidos para ele.",
+      "default_set_toast": "{name} agora é o tipo padrão.",
+      "default_tooltip": "Novos itens de trabalho recebem este tipo, a menos que outro seja escolhido.",
+      "change_error": "Não foi possível alterar o tipo do item de trabalho. Tente novamente.",
+      "icon": "Ícone",
+      "rules": "Um tipo só pode ser excluído enquanto nenhum item de trabalho o tiver. Desative um tipo para deixar de oferecê-lo.",
+      "delete_confirmation": "Excluir {name}? Esta ação não pode ser desfeita."
     }
   },
   "work_item_type_hierarchy": {

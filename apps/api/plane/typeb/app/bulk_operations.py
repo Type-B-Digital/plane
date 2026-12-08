@@ -7,9 +7,9 @@
 The web app selects work items and calls two endpoints that Plane serves only in its paid edition:
 
 - ``POST .../bulk-operation-issues/`` with ``{"issue_ids": [...], "properties": {...}}`` changes properties of many
-  work items. State, priority, start and due dates, estimate and cycle replace the current value (null clears it,
-  except for state); labels, assignees and modules are added to the ones already set. That is how the web app's store
-  applies the same change on its side (``bulkUpdateProperties``).
+  work items. State, work item type, priority, start and due dates, estimate and cycle replace the current value (null
+  clears it, except for state and type); labels, assignees and modules are added to the ones already set. That is how
+  the web app's store applies the same change on its side (``bulkUpdateProperties``).
 - ``POST .../bulk-subscribe-issues/`` with ``{"issue_ids": [...]}`` subscribes the caller to many work items.
 
 Each change follows the single edit it stands for (``IssueViewSet.partial_update``, the cycle and module work item
@@ -32,6 +32,7 @@ from django.utils import timezone
 
 # Third party imports
 from rest_framework import status
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 # Module imports
@@ -47,6 +48,7 @@ from plane.db.models import (
     IssueAssignee,
     IssueLabel,
     IssueSubscriber,
+    IssueType,
     Label,
     Module,
     ModuleIssue,
@@ -55,6 +57,7 @@ from plane.db.models import (
     State,
     WorkspaceMember,
 )
+from plane.typeb.work_item_types import check_work_item_type
 from plane.utils.error_codes import ERROR_CODES
 from plane.utils.host import base_host
 
@@ -62,10 +65,11 @@ from plane.utils.host import base_host
 MAX_WORK_ITEMS = 1000
 
 # Properties stored on the work item itself. They replace the current value.
-ISSUE_FIELDS = ("state_id", "priority", "start_date", "target_date", "estimate_point")
+ISSUE_FIELDS = ("state_id", "type_id", "priority", "start_date", "target_date", "estimate_point")
 # The model field each of them sets.
 MODEL_FIELDS = {
     "state_id": "state",
+    "type_id": "type",
     "priority": "priority",
     "start_date": "start_date",
     "target_date": "target_date",
@@ -168,7 +172,7 @@ def require_all(ids, found, name, error):
 
 def read_properties(data, project):
     """Check the requested properties against the project, with the rules of the single edits. Returns the values to
-    store: a State, EstimatePoint or Cycle (or None to clear), dates, and lists of ids as strings."""
+    store: a State, IssueType, EstimatePoint or Cycle (or None to clear), dates, and lists of ids as strings."""
     if not isinstance(data, dict) or not data:
         raise BulkError({"error": "properties must name at least one property to change."})
     unknown = sorted(set(data) - PROPERTIES)
@@ -183,6 +187,16 @@ def read_properties(data, project):
         if state is None:
             raise BulkError({"error": "state_id must be a state of this project."})
         values["state_id"] = state
+    if "type_id" in data:
+        type_id = parse_id(data["type_id"], "type_id")
+        issue_type = IssueType.objects.filter(pk=type_id).first() if type_id else None
+        if issue_type is None:
+            raise BulkError({"error": "type_id must be a work item type of this project."})
+        # The single edit's rule: an active type of the project, which must have types on.
+        try:
+            values["type_id"] = check_work_item_type(issue_type, project_id=project.id)
+        except ValidationError as exc:
+            raise BulkError({"error": str(exc.detail["type_id"][0])}) from None
     if "priority" in data:
         if data["priority"] not in PRIORITIES:
             raise BulkError({"error": f"priority must be one of: {', '.join(sorted(PRIORITIES))}."})
@@ -297,7 +311,7 @@ def as_json(value):
         return None
     if isinstance(value, date):
         return value.isoformat()
-    if isinstance(value, (State, EstimatePoint)):
+    if isinstance(value, (State, EstimatePoint, IssueType)):
         return str(value.pk)
     return str(value)
 

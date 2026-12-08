@@ -148,6 +148,8 @@ export type TBulkIssueProperties = Pick<
   | "module_ids"
   | "cycle_id"
   | "estimate_point"
+  // Type B: work item types (see TYPEB_CHANGES.md)
+  | "type_id"
 >;
 
 export type TBulkOperationsPayload = {

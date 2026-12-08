@@ -10,6 +10,12 @@ from django.urls import path
 
 from plane.typeb.app.active_cycles import ActiveCycleProgressEndpoint, WorkspaceActiveCyclesEndpoint
 from plane.typeb.app.bulk_operations import BulkSubscribeWorkItemsEndpoint, BulkUpdateWorkItemsEndpoint
+from plane.typeb.app.work_item_types import (
+    EnableWorkItemTypesEndpoint,
+    WorkItemTypeDetailEndpoint,
+    WorkItemTypeListCreateEndpoint,
+    WorkspaceWorkItemTypesEndpoint,
+)
 from plane.typeb.app.work_item_templates import (
     WorkItemTemplateDetailEndpoint,
     WorkItemTemplateListCreateEndpoint,
@@ -62,6 +68,26 @@ urlpatterns = [
         "workspaces/<str:slug>/worklogs/exports/",
         WorkLogExportEndpoint.as_view(http_method_names=["get", "post"]),
         name="typeb-app-worklog-exports",
+    ),
+    path(
+        "workspaces/<str:slug>/work-item-types/",
+        WorkspaceWorkItemTypesEndpoint.as_view(http_method_names=["get"]),
+        name="typeb-app-workspace-work-item-types",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/work-item-types/",
+        WorkItemTypeListCreateEndpoint.as_view(http_method_names=["get", "post"]),
+        name="typeb-app-work-item-types",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/work-item-types/enable/",
+        EnableWorkItemTypesEndpoint.as_view(http_method_names=["post"]),
+        name="typeb-app-work-item-types-enable",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/work-item-types/<uuid:type_id>/",
+        WorkItemTypeDetailEndpoint.as_view(http_method_names=["get", "patch", "delete"]),
+        name="typeb-app-work-item-type-detail",
     ),
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/work-item-templates/",

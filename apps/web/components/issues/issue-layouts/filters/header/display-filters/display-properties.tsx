@@ -14,6 +14,8 @@ import { ISSUE_DISPLAY_PROPERTIES } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 // types
 import type { IIssueDisplayProperties } from "@plane/types";
+// Type B: work item types (see TYPEB_CHANGES.md)
+import { useIsWorkItemTypesEnabled } from "@/components/typeb/work-item-types/hooks";
 
 type Props = {
   displayProperties: IIssueDisplayProperties;
@@ -36,6 +38,8 @@ export const FilterDisplayProperties = observer(function FilterDisplayProperties
   // hooks
   const { t } = useTranslation();
 
+  const isWorkItemTypesEnabled = useIsWorkItemTypesEnabled();
+
   // Filter out "cycle" and "module" keys if cycleViewDisabled or moduleViewDisabled is true
   // Also filter out display properties that should not be rendered
   const filteredDisplayProperties = ISSUE_DISPLAY_PROPERTIES.filter((property) => {
@@ -45,9 +49,13 @@ export const FilterDisplayProperties = observer(function FilterDisplayProperties
         return !cycleViewDisabled;
       case "modules":
         return !moduleViewDisabled;
+      // Type B: only where the project has work item types on (see TYPEB_CHANGES.md)
+      case "issue_type":
+        return isWorkItemTypesEnabled;
       default:
         return true;
     }
+    // oxlint-disable-next-line no-map-spread -- upstream code, kept as is (see TYPEB_CHANGES.md)
   }).map((property) => {
     if (isEpic && property.key === "sub_issue_count") {
       return { ...property, titleTranslationKey: "issue.display.properties.work_item_count" };

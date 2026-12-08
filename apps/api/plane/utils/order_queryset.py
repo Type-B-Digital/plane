@@ -108,6 +108,8 @@ ISSUE_GROUP_BY_ALLOWLIST = frozenset({
     "created_by",
     "target_date",
     "start_date",
+    # Type B: group by work item type (see TYPEB_CHANGES.md)
+    "type_id",
 })
 
 # Cycle list queryset.

@@ -31,6 +31,8 @@ import {
   IssueArchivedAtActivity,
   IssueInboxActivity,
 } from "./actions";
+// Type B: work item types (see TYPEB_CHANGES.md)
+import { WorkItemTypeActivity } from "@/components/typeb/work-item-types/activity";
 
 type TIssueActivityItem = {
   activityId: string;
@@ -92,6 +94,8 @@ export const IssueActivityItem = observer(function IssueActivityItem(props: TIss
     case "intake":
     case "inbox":
       return <IssueInboxActivity {...componentDefaultProps} />;
+    case "type": // Type B: work item types (see TYPEB_CHANGES.md)
+      return <WorkItemTypeActivity {...componentDefaultProps} />;
     default:
       return null;
   }

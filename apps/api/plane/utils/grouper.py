@@ -21,6 +21,7 @@ from plane.db.models import (
     IssueAssignee,
     ModuleIssue,
     IssueLabel,
+    IssueType,
 )
 from typing import Optional, Dict, Tuple, Any, Union, List
 
@@ -127,6 +128,7 @@ def issue_on_results(
         "is_draft",
         "archived_at",
         "state__group",
+        "type_id",
     ]
 
     if group_by in FIELD_MAPPER:
@@ -188,6 +190,15 @@ def issue_group_values(
 
     if field == "project_id":
         return list(Project.objects.filter(workspace__slug=slug, id__in=project_ids).values_list("id", flat=True))
+
+    # Type B: group by work item type (see TYPEB_CHANGES.md). "None" holds work items of projects with types off.
+    if field == "type_id":
+        queryset = IssueType.objects.filter(
+            workspace__slug=slug,
+            project_issue_types__project_id__in=project_ids,
+            project_issue_types__deleted_at__isnull=True,
+        ).values_list("id", flat=True)
+        return list(queryset.distinct()) + ["None"]
 
     if field == "priority":
         return ["low", "medium", "high", "urgent", "none"]

@@ -388,6 +388,24 @@
           "text": "Tingkatkan"
         }
       }
+    },
+    "typeb": {
+      "description": "Berikan setiap item kerja sebuah tipe dengan ikonnya sendiri, seperti Bug, Tugas, atau Fitur.",
+      "enable_description": "Kelompokkan item kerja di proyek ini ke dalam tipe seperti Bug, Tugas, atau Fitur. Setiap item kerja yang sudah ada mendapat tipe default, \"Work item\".",
+      "enable_confirmation": "Setiap item kerja di proyek ini mendapat tipe default, \"Work item\", yang dapat Anda ganti namanya. Anda dapat menambahkan tipe lain dan menonaktifkan tipe yang tidak lagi Anda gunakan.",
+      "enabled_toast": "Tipe item kerja sudah aktif untuk proyek ini.",
+      "inactive": "Nonaktif",
+      "activate": "Aktifkan",
+      "deactivate": "Nonaktifkan",
+      "activated_toast": "{name} dapat diberikan lagi ke item kerja.",
+      "deactivated_toast": "{name} tidak dapat lagi diberikan ke item kerja. Item kerja yang sudah memilikinya tetap mempertahankannya.",
+      "inactive_column": "Tipe ini tidak aktif: item kerja tidak dapat dipindahkan ke tipe ini.",
+      "default_set_toast": "{name} sekarang menjadi tipe default.",
+      "default_tooltip": "Item kerja baru mendapat tipe ini kecuali tipe lain dipilih.",
+      "change_error": "Tidak dapat mengubah tipe item kerja. Silakan coba lagi.",
+      "icon": "Ikon",
+      "rules": "Sebuah tipe hanya dapat dihapus selama tidak ada item kerja yang memilikinya. Nonaktifkan tipe untuk berhenti menawarkannya.",
+      "delete_confirmation": "Hapus {name}? Tindakan ini tidak dapat dibatalkan."
     }
   },
   "work_item_type_hierarchy": {

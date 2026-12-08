@@ -388,6 +388,24 @@
           "text": "Upgradovat"
         }
       }
+    },
+    "typeb": {
+      "description": "Přiřaďte každé pracovní položce typ, například Chyba, Úkol nebo Funkce, s vlastní ikonou.",
+      "enable_description": "Roztřiďte pracovní položky tohoto projektu do typů, například Chyba, Úkol nebo Funkce. Každá stávající pracovní položka dostane výchozí typ „Work item“.",
+      "enable_confirmation": "Každá pracovní položka v tomto projektu dostane výchozí typ „Work item“, který můžete přejmenovat. Můžete přidat další typy a deaktivovat ty, které přestanete používat.",
+      "enabled_toast": "Typy pracovních položek jsou pro tento projekt zapnuté.",
+      "inactive": "Neaktivní",
+      "activate": "Aktivovat",
+      "deactivate": "Deaktivovat",
+      "activated_toast": "Typ {name} lze znovu přiřazovat pracovním položkám.",
+      "deactivated_toast": "Typ {name} už nelze přiřazovat pracovním položkám. Položky, které ho mají, si ho ponechají.",
+      "inactive_column": "Tento typ je neaktivní: pracovní položky do něj nelze přesunout.",
+      "default_set_toast": "Typ {name} je nyní výchozí.",
+      "default_tooltip": "Nové pracovní položky dostanou tento typ, pokud nevyberete jiný.",
+      "change_error": "Typ pracovní položky se nepodařilo změnit. Zkuste to prosím znovu.",
+      "icon": "Ikona",
+      "rules": "Typ lze odstranit, jen pokud ho nemá žádná pracovní položka. Deaktivací typ přestanete nabízet.",
+      "delete_confirmation": "Odstranit typ {name}? Tuto akci nelze vrátit zpět."
     }
   },
   "work_item_type_hierarchy": {

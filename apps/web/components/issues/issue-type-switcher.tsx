@@ -5,10 +5,8 @@
  */
 
 import { observer } from "mobx-react";
-// store hooks
-import { useIssueDetail } from "@/hooks/store/use-issue-detail";
-// components
-import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
+// Type B: the work item type picker (see TYPEB_CHANGES.md)
+import { WorkItemTypeSwitcher } from "@/components/typeb/work-item-types/type-switcher";
 
 export type TIssueTypeSwitcherProps = {
   issueId: string;
@@ -16,15 +14,5 @@ export type TIssueTypeSwitcherProps = {
 };
 
 export const IssueTypeSwitcher = observer(function IssueTypeSwitcher(props: TIssueTypeSwitcherProps) {
-  const { issueId } = props;
-  // store hooks
-  const {
-    issue: { getIssueById },
-  } = useIssueDetail();
-  // derived values
-  const issue = getIssueById(issueId);
-
-  if (!issue || !issue.project_id) return <></>;
-
-  return <IssueIdentifier issueId={issueId} projectId={issue.project_id} size="md" enableClickToCopyIdentifier />;
+  return <WorkItemTypeSwitcher {...props} />;
 });

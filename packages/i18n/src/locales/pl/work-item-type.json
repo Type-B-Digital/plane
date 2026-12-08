@@ -388,6 +388,24 @@
           "text": "Aktualizuj"
         }
       }
+    },
+    "typeb": {
+      "description": "Przypisz każdemu elementowi pracy typ z własną ikoną, na przykład Błąd, Zadanie lub Funkcja.",
+      "enable_description": "Podziel elementy pracy tego projektu na typy, takie jak Błąd, Zadanie lub Funkcja. Każdy istniejący element pracy otrzyma typ domyślny „Work item”.",
+      "enable_confirmation": "Każdy element pracy w tym projekcie otrzyma typ domyślny „Work item”, którego nazwę można zmienić. Można dodać kolejne typy i dezaktywować te, które przestaną być używane.",
+      "enabled_toast": "Typy elementów pracy są włączone w tym projekcie.",
+      "inactive": "Nieaktywny",
+      "activate": "Aktywuj",
+      "deactivate": "Dezaktywuj",
+      "activated_toast": "Typ {name} można ponownie przypisywać elementom pracy.",
+      "deactivated_toast": "Typu {name} nie można już przypisywać elementom pracy. Elementy, które go mają, zachowują go.",
+      "inactive_column": "Ten typ jest nieaktywny: nie można do niego przenosić elementów pracy.",
+      "default_set_toast": "Typ {name} jest teraz typem domyślnym.",
+      "default_tooltip": "Nowe elementy pracy otrzymują ten typ, chyba że zostanie wybrany inny.",
+      "change_error": "Nie udało się zmienić typu elementu pracy. Spróbuj ponownie.",
+      "icon": "Ikona",
+      "rules": "Typ można usunąć tylko wtedy, gdy nie ma go żaden element pracy. Dezaktywuj typ, aby przestać go oferować.",
+      "delete_confirmation": "Usunąć typ {name}? Tej operacji nie można cofnąć."
     }
   },
   "work_item_type_hierarchy": {

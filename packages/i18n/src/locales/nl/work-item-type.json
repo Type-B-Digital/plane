@@ -388,6 +388,24 @@
           "text": "Upgraden"
         }
       }
+    },
+    "typeb": {
+      "description": "Geef elk werkitem een type met een eigen pictogram, zoals Bug, Taak of Functie.",
+      "enable_description": "Deel de werkitems van dit project in typen in, zoals Bug, Taak of Functie. Elk bestaand werkitem krijgt het standaardtype 'Work item'.",
+      "enable_confirmation": "Elk werkitem in dit project krijgt het standaardtype 'Work item', dat je kunt hernoemen. Je kunt meer typen toevoegen en typen die je niet meer gebruikt deactiveren.",
+      "enabled_toast": "Werkitemtypes zijn ingeschakeld voor dit project.",
+      "inactive": "Inactief",
+      "activate": "Activeren",
+      "deactivate": "Deactiveren",
+      "activated_toast": "{name} kan weer aan werkitems worden toegewezen.",
+      "deactivated_toast": "{name} kan niet meer aan werkitems worden toegewezen. Werkitems die dit type hebben, behouden het.",
+      "inactive_column": "Dit type is inactief: werkitems kunnen er niet naartoe worden verplaatst.",
+      "default_set_toast": "{name} is nu het standaardtype.",
+      "default_tooltip": "Nieuwe werkitems krijgen dit type, tenzij er een ander wordt gekozen.",
+      "change_error": "Het werkitemtype kon niet worden gewijzigd. Probeer het opnieuw.",
+      "icon": "Pictogram",
+      "rules": "Een type kan alleen worden verwijderd zolang geen enkel werkitem het heeft. Deactiveer een type om het niet meer aan te bieden.",
+      "delete_confirmation": "{name} verwijderen? Dit kan niet ongedaan worden gemaakt."
     }
   },
   "work_item_type_hierarchy": {

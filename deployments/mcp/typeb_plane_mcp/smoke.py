@@ -4,9 +4,9 @@
 
 """Checks the MCP server against a Plane instance, calling each tool action Claude relies on through the MCP layer.
 
-It reads across the workspace and writes only in the project named by SMOKE_PROJECT_ID: a label, two work items, an
-intake request, a page, a cycle, a module, a work log and a work item template, each named "MCP smoke test <time>", all
-deleted again at the end. Run it against staging after each deploy, with an API key for a project member:
+It reads across the workspace and writes only in the project named by SMOKE_PROJECT_ID: a label, three work items, an
+intake request, a page, a cycle, a module, a work log, a work item type and a work item template, each named "MCP smoke
+test <time>", all deleted again at the end. Run it against staging after each deploy, with an API key for a project member:
 
     PLANE_BASE_URL=... PLANE_API_KEY=... PLANE_WORKSPACE_SLUG=... SMOKE_PROJECT_ID=... typeb-plane-mcp-smoke
 
@@ -43,7 +43,10 @@ SKIPPED = {
     "Only project admins": "only project admins can do this, and the API key's user isn't one",
     "Guests can't use": "guests can't use templates, and the API key's user is one",
     "Estimate not found": "the project has no estimate",
+    "Work item types are off": "work item types are off on this project",
 }
+# Skipped where a check says so: Plane's answer to a project member for what only project admins may do.
+ADMINS_ONLY = {"required permissions": "only project admins can do this, and the API key's user isn't one"}
 
 
 def payload(result):
@@ -86,11 +89,12 @@ class Smoke:
             raise Failed(str(data)[:300])
         return data
 
-    async def check(self, name, step):
+    async def check(self, name, step, skip=None):
         try:
             value = await step()
         except Exception as e:
-            reason = next((reason for marker, reason in SKIPPED.items() if marker in str(e)), None)
+            markers = {**SKIPPED, **(skip or {})}
+            reason = next((reason for marker, reason in markers.items() if marker in str(e)), None)
             if reason:
                 print(f"skip  {name}: {reason}")
                 return None
@@ -140,6 +144,7 @@ class Smoke:
         states = rows(await self.check("state list", lambda: self.project("state", "list")) or [])
         for action in ("label", "cycle", "module", "intake", "page"):
             await self.check(f"{action} list", lambda action=action: self.project(action, "list"))
+        await self.check("project get_features", lambda: self.project("project", "get_features"))
         await self.views()
         await self.estimates()
         await self.check("get_pql_reference", lambda: self.call("get_pql_reference", detail="brief"))
@@ -272,6 +277,7 @@ class Smoke:
         )
 
         await self.work_logs(work_item_id)
+        await self.work_item_types()
         await self.templates(label)
         await self.pages(work_item_id)
         await self.relations(work_item_id, identifier)
@@ -312,6 +318,72 @@ class Smoke:
         await self.check("work_log update", updated)
         await self.check("project worklog_summary", in_the_totals)
         await self.check("work_log delete", lambda: work_log("delete", work_log_id=log_id))
+
+    async def work_item_types(self):
+        """Lists the project's types, resolves its default one by name, then (with an admin's key) creates a type,
+        changes it, creates a work item of that type and finds it by pql. Skipped where the project has types off."""
+
+        async def workitem_type(action, **arguments):
+            return await self.project("workitem_type", action, **arguments)
+
+        async def listed():
+            found = rows(await workitem_type("list"))
+            if not found:
+                raise Failed("Work item types are off: the project has no types")
+            default = next((row for row in found if row.get("is_default")), None)
+            if default is None:
+                raise Failed("the project has types but none is the default")
+            return default
+
+        default = await self.check("workitem_type list", listed)
+        if not default:
+            return
+
+        async def resolved():
+            found = await workitem_type("resolve", name=default["name"])
+            if found["id"] != default["id"]:
+                raise Failed(f"resolve gave {found['id']}, not the default type {default['id']}")
+
+        async def per_project():
+            answer = await self.client.call_tool("workitem_type", {"action": "list"}, raise_on_error=False)
+            if "per project" not in str(payload(answer)):
+                raise Failed(f"expected to be told types are kept per project, got {str(payload(answer))[:200]}")
+
+        await self.check("workitem_type resolve finds the default type", resolved)
+        await self.check("workitem_type list without a project says types are per project", per_project)
+
+        created = await self.check(
+            "workitem_type create", lambda: workitem_type("create", name=self.tag), skip=ADMINS_ONLY
+        )
+        if not created:
+            return
+        type_id = created["id"]
+        # Cleaned up after the work item below: a type work items still have can't be deleted.
+        self.cleanup.append(("workitem_type delete", lambda: workitem_type("delete", workitem_type_id=type_id)))
+        await self.check("workitem_type retrieve", lambda: workitem_type("retrieve", workitem_type_id=type_id))
+
+        async def updated():
+            changed = await workitem_type("update", workitem_type_id=type_id, description="Smoke test type")
+            if changed.get("description") != "Smoke test type":
+                raise Failed(f"description is {changed.get('description')!r}")
+
+        await self.check("workitem_type update", updated)
+        work_item = await self.check(
+            "workitem create with a type_id",
+            lambda: self.project("workitem", "create", name=self.tag, type_id=type_id),
+        )
+        if not work_item:
+            return
+        self.cleanup.append(
+            ("workitem delete (typed)", lambda: self.project("workitem", "delete", workitem_id=work_item["id"]))
+        )
+
+        async def found_by_type():
+            found = [row["id"] for row in rows(await self.project("workitem", "list", pql=f'type = "{type_id}"'))]
+            if found != [work_item["id"]]:
+                raise Failed(f"expected only the typed work item, got {len(found)}")
+
+        await self.check("workitem list finds it by type", found_by_type)
 
     async def templates(self, label):
         """Lists work item templates in the project and across the workspace, then makes one that sets a priority and

@@ -35,6 +35,7 @@ import { MemberSelect } from "@/components/dropdowns/member/member-select";
 import { ModuleSelect } from "@/components/dropdowns/module/module-select";
 import { PrioritySelect } from "@/components/dropdowns/priority/priority-select";
 import { StateSelect } from "@/components/dropdowns/state/state-select";
+import { WorkItemTypeSelect } from "@/components/typeb/work-item-types/type-select";
 // hooks
 import { useCycle } from "@/hooks/store/use-cycle";
 import { useIssues } from "@/hooks/store/use-issues";
@@ -233,6 +234,15 @@ export const BulkOperationsToolbar = observer(function BulkOperationsToolbar(pro
             variant="pill-md"
             placeholder={t("common.state")}
             disabled={isDisabled || !projectId}
+          />
+        )}
+        {projectId && project?.is_issue_type_enabled && (
+          <WorkItemTypeSelect
+            projectId={projectId}
+            value={null}
+            onChange={(typeId) => void handleUpdate({ type_id: typeId })}
+            variant="pill-md"
+            disabled={isDisabled}
           />
         )}
         <PrioritySelect

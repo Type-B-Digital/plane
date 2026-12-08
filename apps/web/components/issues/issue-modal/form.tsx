@@ -43,6 +43,8 @@ import {
   IssueProjectSelect,
   IssueTitleInput,
 } from "@/components/issues/issue-modal/components";
+// Type B: work item types (see TYPEB_CHANGES.md)
+import { WorkItemTypeFormSelect } from "@/components/typeb/work-item-types/form-type-select";
 // helpers
 // hooks
 // Type B: work item templates (see TYPEB_CHANGES.md)
@@ -375,6 +377,8 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
                     disabled={!!data?.id || !!data?.sourceIssueId || isProjectSelectionDisabled}
                     handleFormChange={handleFormChange}
                   />
+                  {/* Type B: work item types (see TYPEB_CHANGES.md) */}
+                  <WorkItemTypeFormSelect control={control} projectId={projectId} handleFormChange={handleFormChange} />
                   {!data?.id && (
                     <WorkItemTemplateSelect workspaceSlug={workspaceSlug?.toString()} projectId={projectId} />
                   )}

@@ -388,6 +388,24 @@
           "text": "Upgrade"
         }
       }
+    },
+    "typeb": {
+      "description": "Jedem Arbeitselement einen Typ mit eigenem Symbol geben, etwa Fehler, Aufgabe oder Funktion.",
+      "enable_description": "Die Arbeitselemente dieses Projekts in Typen wie Fehler, Aufgabe oder Funktion einteilen. Jedes vorhandene Arbeitselement erhält den Standardtyp „Work item“.",
+      "enable_confirmation": "Jedes Arbeitselement in diesem Projekt erhält den Standardtyp „Work item“, den Sie umbenennen können. Sie können weitere Typen hinzufügen und nicht mehr genutzte Typen deaktivieren.",
+      "enabled_toast": "Arbeitselementtypen sind für dieses Projekt aktiviert.",
+      "inactive": "Inaktiv",
+      "activate": "Aktivieren",
+      "deactivate": "Deaktivieren",
+      "activated_toast": "{name} kann Arbeitselementen wieder zugewiesen werden.",
+      "deactivated_toast": "{name} kann Arbeitselementen nicht mehr zugewiesen werden. Arbeitselemente, die diesen Typ haben, behalten ihn.",
+      "inactive_column": "Dieser Typ ist inaktiv: Arbeitselemente können nicht dorthin verschoben werden.",
+      "default_set_toast": "{name} ist jetzt der Standardtyp.",
+      "default_tooltip": "Neue Arbeitselemente erhalten diesen Typ, sofern kein anderer ausgewählt wird.",
+      "change_error": "Der Arbeitselementtyp konnte nicht geändert werden. Bitte versuchen Sie es erneut.",
+      "icon": "Symbol",
+      "rules": "Ein Typ kann nur gelöscht werden, solange kein Arbeitselement ihn hat. Deaktivieren Sie einen Typ, um ihn nicht mehr anzubieten.",
+      "delete_confirmation": "{name} löschen? Dies kann nicht rückgängig gemacht werden."
     }
   },
   "work_item_type_hierarchy": {
