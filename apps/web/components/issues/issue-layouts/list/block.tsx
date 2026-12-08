@@ -307,8 +307,10 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
                 overflowBudgetPx={budgetPx}
                 isRowDragging={isCurrentBlockDragging}
               />
-              {/* oxlint-disable-next-line jsx_a11y/click-events-have-key-events oxlint-disable-next-line jsx_a11y/no-static-element-interactions */}
+              {/* Wrapper exists only to stop clicks reaching the ControlLink; the
+                  quick-action menu inside carries its own interactive semantics. */}
               <div
+                role="presentation"
                 ref={quickActionsRef}
                 className={cn("hidden", {
                   "md:flex": isSidebarCollapsed,

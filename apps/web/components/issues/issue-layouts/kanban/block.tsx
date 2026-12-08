@@ -88,7 +88,6 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
     </button>
   );
 
-  // oxlint-disable-next-line unicorn/consistent-function-scoping
   useOutsideClickDetector(menuActionRef, () => setIsMenuActive(false));
 
   return (
@@ -103,8 +102,10 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
             displayProperties={displayProperties}
           />
         )}
-        {/* oxlint-disable-next-line jsx_a11y/click-events-have-key-events oxlint-disable-next-line jsx_a11y/no-static-element-interactions */}
+        {/* Wrapper exists only to stop clicks reaching the card's link; the
+            quick-action menu inside carries its own interactive semantics. */}
         <div
+          role="presentation"
           className={cn("absolute -top-1 right-0", {
             "invisible group-focus-within/kanban-block:visible group-hover/kanban-block:visible has-[[data-popup-open]]:visible":
               !isMobile,
