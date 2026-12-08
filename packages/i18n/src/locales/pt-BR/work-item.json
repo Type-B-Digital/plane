@@ -461,6 +461,22 @@
     "title": {
       "label": "Título do Épico",
       "required": "O título do épico é obrigatório."
+    },
+    "typeb": {
+      "off": "Os epics estão desativados neste projeto. Um administrador do projeto pode ativá-los em Configurações do projeto > Tipos de item de trabalho.",
+      "progress": {
+        "title": "Progresso",
+        "empty": "Ainda não há itens de trabalho",
+        "summary": "{done} de {total} concluídos ({percent}%)",
+        "overdue": "Atrasados: {count}"
+      },
+      "settings": {
+        "description": "Um epic agrupa itens de trabalho em torno de um objetivo maior e mostra o quanto avançaram.",
+        "toggle_title": "Epics",
+        "toggle_description": "Planeje trabalhos maiores e acompanhe seus itens de trabalho. Desativar os epics mantém os existentes.",
+        "on_toast": "Os epics estão ativados neste projeto.",
+        "off_toast": "Os epics estão desativados. Os epics existentes permanecem como estão."
+      }
     }
   },
   "work_logs": {

@@ -74,6 +74,10 @@ from plane.utils.issue_filters import issue_filters
 from plane.utils.order_queryset import order_issue_queryset
 from plane.utils.paginator import GroupedOffsetPaginator, SubGroupedOffsetPaginator
 from plane.utils.timezone_converter import user_timezone_converter
+from plane.typeb.epics import (  # Type B (see TYPEB_CHANGES.md)
+    epic_children_count_as_top_level,
+    release_work_items_of_epics,
+)
 
 from .. import BaseAPIView, BaseViewSet
 
@@ -222,6 +226,9 @@ class IssueViewSet(BaseViewSet):
             project_id=self.kwargs.get("project_id"),
             workspace__slug=self.kwargs.get("slug"),
         ).distinct()
+        # Type B: epics have a list of their own (see TYPEB_CHANGES.md)
+        if self.action == "list":
+            issues = issues.exclude(type__is_epic=True)
 
         return issues
 
@@ -274,6 +281,8 @@ class IssueViewSet(BaseViewSet):
         query_params = request.query_params.copy()
 
         filters = issue_filters(query_params, "GET")
+        # Type B: epics have a list of their own, so their work items count as top level here (see TYPEB_CHANGES.md)
+        filters, typeb_top_level = epic_children_count_as_top_level(filters)
         order_by_param = request.GET.get("order_by", "-created_at")
 
         issue_queryset = self.get_queryset()
@@ -283,6 +292,7 @@ class IssueViewSet(BaseViewSet):
 
         # Apply legacy filters
         issue_queryset = issue_queryset.filter(**filters, **extra_filters)
+        issue_queryset = issue_queryset.filter(typeb_top_level)  # Type B (see TYPEB_CHANGES.md)
 
         # Keeping a copy of the queryset before applying annotations
         filtered_issue_queryset = copy.deepcopy(issue_queryset)
@@ -793,6 +803,9 @@ class BulkDeleteIssuesEndpoint(BaseAPIView):
         # Then, delete all related module issues
         ModuleIssue.objects.filter(issue__in=issues).delete()
 
+        # Type B: deleting an epic keeps its work items (see TYPEB_CHANGES.md)
+        release_work_items_of_epics(issues, actor_id=request.user.id)
+
         # Finally, delete the issues themselves
         issues.delete()
 
@@ -998,6 +1011,7 @@ class IssuePaginatedViewSet(BaseViewSet):
 
 
 class IssueDetailEndpoint(BaseAPIView):
+    typeb_epics_only = False  # Type B: the epics list sets it (see TYPEB_CHANGES.md)
     filter_backends = (ComplexFilterBackend,)
     filterset_class = IssueFilterSet
 
@@ -1083,6 +1097,10 @@ class IssueDetailEndpoint(BaseAPIView):
         issue = Issue.issue_objects.filter(workspace__slug=slug, project_id=project_id).filter(
             Exists(permission_subquery)
         )
+        # Type B: epics have a list of their own (see TYPEB_CHANGES.md), so their work items count as top level here
+        issue = issue.filter(type__is_epic=True) if self.typeb_epics_only else issue.exclude(type__is_epic=True)
+        filters, typeb_top_level = epic_children_count_as_top_level(filters)
+        issue = issue.filter(typeb_top_level)
 
         # Add additional prefetch based on expand parameter
         if self.expand:

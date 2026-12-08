@@ -461,6 +461,22 @@
     "title": {
       "label": "史诗标题",
       "required": "史诗标题为必填项"
+    },
+    "typeb": {
+      "off": "此项目已关闭史诗。项目管理员可以在“项目设置 > 工作项类型”中开启。",
+      "progress": {
+        "title": "进度",
+        "empty": "暂无工作项",
+        "summary": "已完成 {done}/{total}（{percent}%）",
+        "overdue": "已逾期：{count}"
+      },
+      "settings": {
+        "description": "史诗将工作项围绕一个更大的目标组织起来，并显示它们的进展。",
+        "toggle_title": "史诗",
+        "toggle_description": "规划更大的工作并跟踪其工作项。关闭史诗会保留现有史诗。",
+        "on_toast": "已为此项目开启史诗。",
+        "off_toast": "史诗已关闭。现有史诗保持不变。"
+      }
     }
   },
   "work_logs": {

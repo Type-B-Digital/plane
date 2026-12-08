@@ -461,6 +461,22 @@
     "title": {
       "label": "Epic 標題",
       "required": "Epic 標題為必填。"
+    },
+    "typeb": {
+      "off": "此專案已關閉史詩。專案管理員可以在「專案設定 > 工作項目類型」中開啟。",
+      "progress": {
+        "title": "進度",
+        "empty": "尚無工作項目",
+        "summary": "已完成 {done}/{total}（{percent}%）",
+        "overdue": "已逾期：{count}"
+      },
+      "settings": {
+        "description": "史詩將工作項目圍繞一個更大的目標組織起來，並顯示其進展。",
+        "toggle_title": "史詩",
+        "toggle_description": "規劃更大的工作並追蹤其工作項目。關閉史詩會保留現有史詩。",
+        "on_toast": "已為此專案開啟史詩。",
+        "off_toast": "史詩已關閉。現有史詩維持不變。"
+      }
     }
   },
   "work_logs": {

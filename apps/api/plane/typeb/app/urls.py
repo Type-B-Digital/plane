@@ -10,6 +10,23 @@ from django.urls import path
 
 from plane.typeb.app.active_cycles import ActiveCycleProgressEndpoint, WorkspaceActiveCyclesEndpoint
 from plane.typeb.app.bulk_operations import BulkSubscribeWorkItemsEndpoint, BulkUpdateWorkItemsEndpoint
+from plane.typeb.app.epics import (
+    EnableEpicsEndpoint,
+    EpicActivityEndpoint,
+    EpicAnalyticsEndpoint,
+    EpicArchiveViewSet,
+    EpicAttachmentEndpoint,
+    EpicCommentViewSet,
+    EpicDetailListEndpoint,
+    EpicLinkViewSet,
+    EpicListByIdsEndpoint,
+    EpicReactionViewSet,
+    EpicRelationViewSet,
+    EpicSubscriberViewSet,
+    EpicUserPropertyEndpoint,
+    EpicViewSet,
+    EpicWorkItemsEndpoint,
+)
 from plane.typeb.app.work_item_types import (
     EnableWorkItemTypesEndpoint,
     WorkItemTypeDetailEndpoint,
@@ -103,5 +120,91 @@ urlpatterns = [
         "workspaces/<str:slug>/work-item-templates/<uuid:pk>/",
         WorkspaceWorkItemTemplateDetailEndpoint.as_view(http_method_names=["get"]),
         name="typeb-app-workspace-work-item-template-detail",
+    ),
+]
+
+# Epics, at the paths the web app's epic store and services call (see plane/typeb/app/epics.py).
+EPIC = "workspaces/<str:slug>/projects/<uuid:project_id>/epics"
+urlpatterns += [
+    path(f"{EPIC}/", EpicViewSet.as_view({"get": "list", "post": "create"}), name="typeb-app-epics"),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/epics-detail/",
+        EpicDetailListEndpoint.as_view(),
+        name="typeb-app-epics-detail",
+    ),
+    path(f"{EPIC}/list/", EpicListByIdsEndpoint.as_view(), name="typeb-app-epics-by-id"),
+    path(f"{EPIC}/enable/", EnableEpicsEndpoint.as_view(), name="typeb-app-epics-enable"),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/epics-user-properties/",
+        EpicUserPropertyEndpoint.as_view(),
+        name="typeb-app-epics-user-properties",
+    ),
+    path(
+        f"{EPIC}/<uuid:pk>/",
+        EpicViewSet.as_view({"get": "retrieve", "patch": "partial_update", "delete": "destroy"}),
+        name="typeb-app-epic-detail",
+    ),
+    path(f"{EPIC}/<uuid:issue_id>/issues/", EpicWorkItemsEndpoint.as_view(), name="typeb-app-epic-work-items"),
+    path(f"{EPIC}/<uuid:issue_id>/analytics/", EpicAnalyticsEndpoint.as_view(), name="typeb-app-epic-analytics"),
+    path(f"{EPIC}/<uuid:issue_id>/history/", EpicActivityEndpoint.as_view(), name="typeb-app-epic-history"),
+    path(
+        f"{EPIC}/<uuid:issue_id>/comments/",
+        EpicCommentViewSet.as_view({"get": "list", "post": "create"}),
+        name="typeb-app-epic-comments",
+    ),
+    path(
+        f"{EPIC}/<uuid:issue_id>/comments/<uuid:pk>/",
+        EpicCommentViewSet.as_view({"get": "retrieve", "patch": "partial_update", "delete": "destroy"}),
+        name="typeb-app-epic-comment",
+    ),
+    path(
+        f"{EPIC}/<uuid:issue_id>/links/",
+        EpicLinkViewSet.as_view({"get": "list", "post": "create"}),
+        name="typeb-app-epic-links",
+    ),
+    path(
+        f"{EPIC}/<uuid:issue_id>/links/<uuid:pk>/",
+        EpicLinkViewSet.as_view({"get": "retrieve", "patch": "partial_update", "delete": "destroy"}),
+        name="typeb-app-epic-link",
+    ),
+    path(
+        f"{EPIC}/<uuid:issue_id>/reactions/",
+        EpicReactionViewSet.as_view({"get": "list", "post": "create"}),
+        name="typeb-app-epic-reactions",
+    ),
+    path(
+        f"{EPIC}/<uuid:issue_id>/reactions/<str:reaction_code>/",
+        EpicReactionViewSet.as_view({"delete": "destroy"}),
+        name="typeb-app-epic-reaction",
+    ),
+    path(
+        f"{EPIC}/<uuid:issue_id>/subscribe/",
+        EpicSubscriberViewSet.as_view({"get": "subscription_status", "post": "subscribe", "delete": "unsubscribe"}),
+        name="typeb-app-epic-subscribe",
+    ),
+    path(
+        f"{EPIC}/<uuid:pk>/archive/",
+        EpicArchiveViewSet.as_view({"get": "retrieve", "post": "archive", "delete": "unarchive"}),
+        name="typeb-app-epic-archive",
+    ),
+    path(
+        f"{EPIC}/<uuid:issue_id>/issue-relation/",
+        EpicRelationViewSet.as_view({"get": "list", "post": "create"}),
+        name="typeb-app-epic-relations",
+    ),
+    path(
+        f"{EPIC}/<uuid:issue_id>/remove-relation/",
+        EpicRelationViewSet.as_view({"post": "remove_relation"}),
+        name="typeb-app-epic-remove-relation",
+    ),
+    path(
+        "assets/v2/workspaces/<str:slug>/projects/<uuid:project_id>/epics/<uuid:issue_id>/attachments/",
+        EpicAttachmentEndpoint.as_view(),
+        name="typeb-app-epic-attachments",
+    ),
+    path(
+        "assets/v2/workspaces/<str:slug>/projects/<uuid:project_id>/epics/<uuid:issue_id>/attachments/<uuid:pk>/",
+        EpicAttachmentEndpoint.as_view(),
+        name="typeb-app-epic-attachment",
     ),
 ]

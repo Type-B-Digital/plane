@@ -7,6 +7,7 @@
 // Type B: picking a work item template in the create work item form. See TYPEB_CHANGES.md.
 
 import { observer } from "mobx-react";
+import { useFormContext, useWatch } from "react-hook-form";
 // plane imports
 import { Icon } from "@makeplane/propel/components/icon";
 import {
@@ -21,10 +22,12 @@ import { Pill as PillChrome } from "@makeplane/propel/elements/pill";
 import { AddOutline, TemplatesOutline } from "@makeplane/propel/icons";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
+import type { TIssue } from "@plane/types";
 // hooks
 import { useIssueModal } from "@/hooks/context/use-issue-modal";
 import { useUserPermissions } from "@/hooks/store/user";
 // local imports
+import { isEpicType } from "../epics/hooks";
 import { useWorkItemTemplates } from "./use-work-item-templates";
 
 type Props = {
@@ -35,13 +38,16 @@ type Props = {
 
 /**
  * The project's templates, next to the project in the form's header. Picking one fills the form from it (the modal's
- * handleTemplateChange). Shown to project admins and members; admins also get a link to add one.
+ * handleTemplateChange). Shown to project admins and members; admins also get a link to add one. Not shown when
+ * creating an epic: these are work item templates, and a template's type would turn the epic into a work item.
  */
 export const WorkItemTemplateSelect = observer(function WorkItemTemplateSelect(props: Props) {
   const { workspaceSlug, projectId, disabled = false } = props;
   const { t } = useTranslation();
   const { allowPermissions } = useUserPermissions();
   const { workItemTemplateId, setWorkItemTemplateId, isApplyingTemplate } = useIssueModal();
+  const { control } = useFormContext<TIssue>();
+  const isEpic = isEpicType(useWatch({ control, name: "type_id" }));
   // derived values
   const level = EUserPermissionsLevel.PROJECT;
   const projectArgs = [level, workspaceSlug, projectId ?? undefined] as const;
@@ -50,7 +56,7 @@ export const WorkItemTemplateSelect = observer(function WorkItemTemplateSelect(p
   const { data: templates } = useWorkItemTemplates(workspaceSlug, projectId, canUse);
   const selected = templates?.find((template) => template.id === workItemTemplateId);
 
-  if (!canUse || (!templates?.length && !canManage)) return null;
+  if (isEpic || !canUse || (!templates?.length && !canManage)) return null;
 
   return (
     <Menu>

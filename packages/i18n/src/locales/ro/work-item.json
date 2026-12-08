@@ -461,6 +461,22 @@
     "title": {
       "label": "Titlu sarcină majoră",
       "required": "Titlul sarcinii majore este obligatoriu."
+    },
+    "typeb": {
+      "off": "Epicele sunt dezactivate în acest proiect. Un administrator al proiectului le poate activa din Setările proiectului > Tipuri de elemente de lucru.",
+      "progress": {
+        "title": "Progres",
+        "empty": "Încă nu există elemente de lucru",
+        "summary": "{done} din {total} finalizate ({percent}%)",
+        "overdue": "Întârziate: {count}"
+      },
+      "settings": {
+        "description": "O epică grupează elemente de lucru în jurul unui obiectiv mai mare și arată cât au avansat.",
+        "toggle_title": "Epice",
+        "toggle_description": "Planificați lucrări mai mari și urmăriți elementele lor de lucru. Dezactivarea epicelor le păstrează pe cele existente.",
+        "on_toast": "Epicele sunt activate pentru acest proiect.",
+        "off_toast": "Epicele sunt dezactivate. Epicele existente rămân neschimbate."
+      }
     }
   },
   "work_logs": {

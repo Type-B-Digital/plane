@@ -26,6 +26,8 @@ import useReloadConfirmations from "@/hooks/use-reload-confirmation";
 import useSize from "@/hooks/use-window-size";
 // services
 import { WorkItemVersionService } from "@/services/issue";
+// Type B: epics (see TYPEB_CHANGES.md)
+import { EpicProgressIfEpic } from "@/components/typeb/epics/progress";
 // local imports
 import { IssueDetailWidgets } from "../issue-detail-widgets";
 import { NameDescriptionUpdateStatus } from "../issue-update-status";
@@ -222,6 +224,9 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
           )}
         </div>
       </div>
+
+      {/* Type B: an epic's progress, from its work items (see TYPEB_CHANGES.md) */}
+      <EpicProgressIfEpic workspaceSlug={workspaceSlug} projectId={projectId} issueId={issueId} />
 
       <IssueDetailWidgets
         workspaceSlug={workspaceSlug}

@@ -461,6 +461,22 @@
     "title": {
       "label": "Titolo Epic",
       "required": "Il titolo dell'Epic è obbligatorio."
+    },
+    "typeb": {
+      "off": "Le epic sono disattivate in questo progetto. Un amministratore del progetto può attivarle in Impostazioni progetto > Tipi di elemento di lavoro.",
+      "progress": {
+        "title": "Avanzamento",
+        "empty": "Ancora nessun elemento di lavoro",
+        "summary": "{done} di {total} completati ({percent}%)",
+        "overdue": "In ritardo: {count}"
+      },
+      "settings": {
+        "description": "Una epic raggruppa elementi di lavoro verso un obiettivo più grande e ne mostra l'avanzamento.",
+        "toggle_title": "Epics",
+        "toggle_description": "Pianifichi lavori più ampi e segua i loro elementi di lavoro. Disattivando le epic, quelle esistenti vengono mantenute.",
+        "on_toast": "Le epic sono attive per questo progetto.",
+        "off_toast": "Le epic sono disattivate. Le epic esistenti restano invariate."
+      }
     }
   },
   "work_logs": {

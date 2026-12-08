@@ -22,7 +22,9 @@ one project's settings and linked to that project only. The rules:
   never changes a work item. Deactivate a type that is still in use instead.
 - Project members (guests too) read a project's types. Making, changing and deleting them, and turning types on, are
   for project admins (and workspace admins in the project), as in the app's project settings.
-- Epics (types with is_epic) aren't part of this: they can't be made or picked here.
+- Epics are work items whose type is the project's epic type (is_epic); plane/typeb/epics.py has their rules. The
+  epic type is listed with the project's types but isn't a "type" in the sense above: it can't be the default, its
+  name stays "Epic", and work items get it whether or not types are on, while epics are on.
 """
 
 # Django imports
@@ -36,6 +38,7 @@ from rest_framework import serializers
 # Module imports
 from plane.db.models import Issue, IssueType, Project, ProjectMember
 from plane.db.models.issue_type import ProjectIssueType
+from plane.typeb.epics import EPIC_CANT_BE_CHILD, EPIC_NAME_RESERVED, EPIC_TYPE_NAME, EPICS_OFF
 
 DEFAULT_TYPE_NAME = "Work item"
 # A logo the web app's Logo component draws: a white Layers icon on a blue square.
@@ -49,7 +52,9 @@ TYPES_ALWAYS_ON = "Work item types can't be turned off once they're on."
 TYPE_NOT_IN_PROJECT = "type_id must be a work item type of this project."
 TYPE_INACTIVE = "This work item type isn't active, so it can't be given to work items. Pick an active one."
 TYPE_REQUIRED = "Work items in this project need a type. Pick one of the project's work item types."
-EPICS_NOT_HERE = "Epics aren't available in this edition of Plane."
+EPIC_NOT_ALLOWED = "Work items can't be made epics here. Create the epic on its own."
+EPIC_FLAG_FIXED = "A type's is_epic can't be changed. To turn epics on, create the type named \"Epic\"."
+EPIC_CANT_BE_DEFAULT = "The epic type can't be the default work item type."
 DEFAULT_CANT_BE_INACTIVE = "The project's default work item type must stay active. Make another type the default first."
 DEFAULT_CANT_BE_DELETED = "The project's default work item type can't be deleted. Make another type the default first."
 DEFAULT_MUST_BE_ACTIVE = "Activate this type before making it the default."
@@ -284,6 +289,9 @@ class WorkItemTypeWriteSerializer(serializers.Serializer):
     def validate_name(self, name):
         if not name:
             raise serializers.ValidationError("A work item type needs a name.")
+        if name.lower() == EPIC_TYPE_NAME.lower() and not (self.instance is not None and self.instance.is_epic):
+            # One type per project answers to "Epic" (what the MCP server's resolve looks for): the epic type.
+            raise serializers.ValidationError(EPIC_NAME_RESERVED)
         others = project_types(self.project_id).filter(name__iexact=name)
         if self.instance is not None:
             others = others.exclude(pk=self.instance.pk)
@@ -292,8 +300,9 @@ class WorkItemTypeWriteSerializer(serializers.Serializer):
         return name
 
     def validate_is_epic(self, value):
-        if value:
-            raise serializers.ValidationError(EPICS_NOT_HERE)
+        # A new epic type is made by turning epics on (the views do it); an existing type keeps its flag.
+        if self.instance is not None and value != self.instance.is_epic:
+            raise serializers.ValidationError(EPIC_FLAG_FIXED)
         return value
 
     def validate_is_default(self, value):
@@ -309,8 +318,11 @@ class WorkItemTypeWriteSerializer(serializers.Serializer):
             if issue_type is not None and issue_type.is_default:
                 raise serializers.ValidationError({"is_active": DEFAULT_CANT_BE_INACTIVE})
             raise serializers.ValidationError({"is_default": DEFAULT_MUST_BE_ACTIVE})
-        if issue_type is not None and issue_type.is_epic and "name" in attrs and attrs["name"] != issue_type.name:
-            raise serializers.ValidationError({"name": "The epic type's name can't be changed."})
+        if issue_type is not None and issue_type.is_epic:
+            if "name" in attrs and attrs["name"] != issue_type.name:
+                raise serializers.ValidationError({"name": "The epic type's name can't be changed."})
+            if attrs.get("is_default"):
+                raise serializers.ValidationError({"is_default": EPIC_CANT_BE_DEFAULT})
         return attrs
 
     @transaction.atomic
@@ -341,10 +353,12 @@ class WorkItemTypeWriteSerializer(serializers.Serializer):
 # The work item serializers' check
 
 
-def check_work_item_type(issue_type, *, project_id, instance=None, allow_epic=False):
+def check_work_item_type(issue_type, *, project_id, instance=None, attrs=None, allow_epic=True):
     """The type to store on a work item of the project, or a ValidationError. issue_type is the type the request names
-    (None for none); instance is the work item being changed (None when creating). Creating without a type is left to
-    the default (signals.py); clearing the type of a work item in a project with types on is refused."""
+    (None for none); instance is the work item being changed (None when creating); attrs are the request's other
+    validated fields (for its parent). Creating without a type is left to the default (signals.py); clearing the type
+    of a work item in a project with types on is refused. The epic type (allow_epic) makes the work item an epic: epics
+    must be on, and an epic can't have a parent."""
     enabled = Project.objects.filter(pk=project_id, is_issue_type_enabled=True).exists()
     if issue_type is None:
         if enabled and instance is not None:
@@ -353,13 +367,21 @@ def check_work_item_type(issue_type, *, project_id, instance=None, allow_epic=Fa
     if instance is not None and instance.type_id == issue_type.id:
         # Unchanged: a work item keeps a type that was deactivated after it was given.
         return issue_type
-    if not enabled:
-        raise serializers.ValidationError({"type_id": TYPES_OFF})
     linked = ProjectIssueType.objects.filter(project_id=project_id, issue_type=issue_type, deleted_at__isnull=True)
     if issue_type.deleted_at is not None or not linked.exists():
         raise serializers.ValidationError({"type_id": TYPE_NOT_IN_PROJECT})
-    if issue_type.is_epic and not allow_epic:
-        raise serializers.ValidationError({"type_id": EPICS_NOT_HERE})
+    if issue_type.is_epic:
+        if not allow_epic:
+            raise serializers.ValidationError({"type_id": EPIC_NOT_ALLOWED})
+        if not issue_type.is_active:
+            raise serializers.ValidationError({"type_id": EPICS_OFF})
+        attrs = attrs or {}
+        parent = attrs["parent"] if "parent" in attrs else getattr(instance, "parent", None)
+        if parent is not None:
+            raise serializers.ValidationError({"type_id": EPIC_CANT_BE_CHILD})
+        return issue_type
+    if not enabled:
+        raise serializers.ValidationError({"type_id": TYPES_OFF})
     if not issue_type.is_active:
         raise serializers.ValidationError({"type_id": TYPE_INACTIVE})
     return issue_type

@@ -38,4 +38,17 @@ export const extendedRoutes: RouteConfigEntry[] = [
       ]),
     ]),
   ]),
+  // Type B: a project's Epics page, and an epic's page, which goes to the work item's page (see TYPEB_CHANGES.md).
+  layout("./(all)/layout.tsx", [
+    layout("./(all)/[workspaceSlug]/layout.tsx", [
+      layout("./(all)/[workspaceSlug]/(projects)/layout.tsx", [
+        layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/layout.tsx", [
+          layout("routes/typeb/project-epics-layout.tsx", [
+            route(":workspaceSlug/projects/:projectId/epics", "routes/typeb/project-epics.tsx"),
+          ]),
+          route(":workspaceSlug/projects/:projectId/epics/:epicId", "routes/typeb/project-epic-detail.tsx"),
+        ]),
+      ]),
+    ]),
+  ]),
 ];

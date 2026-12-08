@@ -4,10 +4,11 @@
 
 """Type B additions to the public v1 API, mounted under /api/v1/ next to Plane's own routes: project pages, work item
 page links, work item queries, relations, intake triage, roles, work logs, project estimates, work item types,
-project features and work item templates."""
+project features, work item templates and epics."""
 
 from django.urls import path
 
+from plane.typeb.api.epics import EpicDetailEndpoint, EpicListCreateEndpoint, EpicWorkItemsEndpoint
 from plane.typeb.api.estimates import EstimateEndpoint, EstimatePointDetailEndpoint, EstimatePointListCreateEndpoint
 from plane.typeb.api.intake import IntakeStatusEndpoint
 from plane.typeb.api.roles import RoleDetailEndpoint, RoleListEndpoint
@@ -215,6 +216,22 @@ urlpatterns = WORK_LOG_URLS + [
         "workspaces/<str:slug>/features/",
         WorkspaceFeaturesEndpoint.as_view(http_method_names=["get"]),
         name="typeb-workspace-features",
+    ),
+    # Epics
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/epics/",
+        EpicListCreateEndpoint.as_view(http_method_names=["get", "post"]),
+        name="typeb-epics",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/epics/<uuid:pk>/",
+        EpicDetailEndpoint.as_view(http_method_names=["get", "patch", "delete"]),
+        name="typeb-epic-detail",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/epics/<uuid:epic_id>/issues/",
+        EpicWorkItemsEndpoint.as_view(http_method_names=["get", "post"]),
+        name="typeb-epic-work-items",
     ),
 ]
 

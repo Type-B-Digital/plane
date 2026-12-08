@@ -22,6 +22,7 @@ import { useProject } from "@/hooks/store/use-project";
 // local imports
 import { workItemTypeStore } from "../store";
 import { WorkItemTypeLogo } from "../type-icon";
+import { EpicsSettingsSection } from "./epics-section";
 import { WorkItemTypeFormModal } from "./type-form-modal";
 import { WorkItemTypeRow } from "./type-row";
 
@@ -46,7 +47,7 @@ export const WorkItemTypesSettingsRoot = observer(function WorkItemTypesSettings
   const types = workItemTypeStore.getProjectTypes(projectId).filter((type) => !type.is_epic);
 
   useEffect(() => {
-    if (typesOn) void workItemTypeStore.fetchProjectTypes(workspaceSlug, projectId, true);
+    void workItemTypeStore.fetchProjectTypes(workspaceSlug, projectId, true);
   }, [typesOn, workspaceSlug, projectId]);
 
   const enableTypes = async () => {
@@ -144,6 +145,7 @@ export const WorkItemTypesSettingsRoot = observer(function WorkItemTypesSettings
           <p className="text-caption-md-regular text-tertiary">{t("work_item_types.typeb.rules")}</p>
         </div>
       )}
+      <EpicsSettingsSection workspaceSlug={workspaceSlug} projectId={projectId} />
       <ConfirmDialog
         isOpen={isEnableConfirmOpen}
         handleClose={() => setIsEnableConfirmOpen(false)}

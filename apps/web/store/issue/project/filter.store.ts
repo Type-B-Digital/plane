@@ -64,7 +64,15 @@ export class ProjectIssuesFilter extends IssueFilterHelperStore implements IProj
   // services
   projectService;
 
-  constructor(_rootStore: IIssueRootStore) {
+  // Type B: the list these filters refetch, the work items' or the epics' (see TYPEB_CHANGES.md)
+  private typebIssuesKey: "projectIssues" | "projectEpics";
+
+  // Type B: the epic store passes a service for the epics list's own settings, and its list (see TYPEB_CHANGES.md)
+  constructor(
+    _rootStore: IIssueRootStore,
+    projectService: ProjectService = new ProjectService(),
+    issuesKey: "projectIssues" | "projectEpics" = "projectIssues"
+  ) {
     super();
     makeObservable(this, {
       // observables
@@ -80,7 +88,8 @@ export class ProjectIssuesFilter extends IssueFilterHelperStore implements IProj
     // root store
     this.rootIssueStore = _rootStore;
     // services
-    this.projectService = new ProjectService();
+    this.projectService = projectService;
+    this.typebIssuesKey = issuesKey;
   }
 
   get issueFilters() {
@@ -181,7 +190,7 @@ export class ProjectIssuesFilter extends IssueFilterHelperStore implements IProj
         set(this.filters, [projectId, "richFilters"], filters);
       });
 
-      this.rootIssueStore.projectIssues.fetchIssuesWithExistingPagination(workspaceSlug, projectId, "mutation");
+      this.rootIssueStore[this.typebIssuesKey].fetchIssuesWithExistingPagination(workspaceSlug, projectId, "mutation");
       await this.projectService.updateProjectUserProperties(workspaceSlug, projectId, {
         rich_filters: filters,
       });
@@ -237,11 +246,15 @@ export class ProjectIssuesFilter extends IssueFilterHelperStore implements IProj
           });
 
           if (this.getShouldClearIssues(updatedDisplayFilters)) {
-            this.rootIssueStore.projectIssues.clear(true); // clear issues for local store when some filters like layout changes
+            this.rootIssueStore[this.typebIssuesKey].clear(true); // clear issues for local store when some filters like layout changes
           }
 
           if (this.getShouldReFetchIssues(updatedDisplayFilters)) {
-            this.rootIssueStore.projectIssues.fetchIssuesWithExistingPagination(workspaceSlug, projectId, "mutation");
+            this.rootIssueStore[this.typebIssuesKey].fetchIssuesWithExistingPagination(
+              workspaceSlug,
+              projectId,
+              "mutation"
+            );
           }
 
           await this.projectService.updateProjectUserProperties(workspaceSlug, projectId, {

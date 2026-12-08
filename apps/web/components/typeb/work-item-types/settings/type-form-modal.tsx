@@ -173,6 +173,7 @@ const WorkItemTypeForm = observer(function WorkItemTypeForm(props: Omit<Props, "
                   maxLength={255}
                   error={error}
                   required
+                  disabled={Boolean(workItemType?.is_epic)}
                 />
               </div>
             </div>

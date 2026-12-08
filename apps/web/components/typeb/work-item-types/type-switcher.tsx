@@ -18,6 +18,7 @@ import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
 // local imports
 import { useWorkItemTypes } from "./hooks";
+import { WorkItemTypeLogo } from "./type-icon";
 import { WorkItemTypeSelect } from "./type-select";
 
 type Props = {
@@ -34,12 +35,13 @@ export const WorkItemTypeSwitcher = observer(function WorkItemTypeSwitcher(props
     updateIssue,
   } = useIssueDetail();
   const { getProjectById } = useProject();
-  useWorkItemTypes(workspaceSlug?.toString());
+  const { getTypeById } = useWorkItemTypes(workspaceSlug?.toString());
   const issue = getIssueById(issueId);
 
   if (!issue || !issue.project_id) return null;
   const projectId = issue.project_id;
   const typesOn = Boolean(getProjectById(projectId)?.is_issue_type_enabled);
+  const currentType = getTypeById(issue.type_id);
 
   const changeType = async (typeId: string) => {
     if (!workspaceSlug) return;
@@ -56,14 +58,22 @@ export const WorkItemTypeSwitcher = observer(function WorkItemTypeSwitcher(props
 
   return (
     <div className="flex items-center gap-2">
-      {typesOn && (
-        <WorkItemTypeSelect
-          projectId={projectId}
-          value={issue.type_id}
-          onChange={(typeId) => void changeType(typeId)}
-          variant="pill-sm"
-          disabled={disabled}
-        />
+      {currentType?.is_epic ? (
+        // An epic stays an epic: its type isn't changed from here.
+        <span className="flex items-center gap-1.5 text-body-xs-medium text-secondary">
+          <WorkItemTypeLogo logo={currentType.logo_props} size={16} />
+          {currentType.name}
+        </span>
+      ) : (
+        typesOn && (
+          <WorkItemTypeSelect
+            projectId={projectId}
+            value={issue.type_id}
+            onChange={(typeId) => void changeType(typeId)}
+            variant="pill-sm"
+            disabled={disabled}
+          />
+        )
       )}
       <IssueIdentifier
         issueId={issueId}

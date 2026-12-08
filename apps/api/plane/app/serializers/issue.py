@@ -45,6 +45,7 @@ from plane.db.models import (
     EstimatePoint,
     IssueType,
 )
+from plane.typeb.epics import check_epic_parent  # Type B (see TYPEB_CHANGES.md)
 from plane.typeb.work_item_types import check_work_item_type  # Type B (see TYPEB_CHANGES.md)
 from plane.utils.content_validator import (
     validate_html_content,
@@ -203,11 +204,13 @@ class IssueCreateSerializer(BaseSerializer):
         ):
             raise serializers.ValidationError("Parent is not valid issue_id please pass a valid issue_id")
 
-        # Type B: the work item type must be an active one of the project's (see TYPEB_CHANGES.md)
+        # Type B: the work item type must be an active one of the project's, and an epic takes no parent (see
+        # TYPEB_CHANGES.md)
         if "type" in attrs:
             attrs["type"] = check_work_item_type(
-                attrs["type"], project_id=self.context.get("project_id"), instance=self.instance
+                attrs["type"], project_id=self.context.get("project_id"), instance=self.instance, attrs=attrs
             )
+        check_epic_parent(attrs, self.instance)
 
         if (
             attrs.get("estimate_point")

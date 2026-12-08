@@ -461,6 +461,22 @@
     "title": {
       "label": "Tytuł epiku",
       "required": "Tytuł epiku jest wymagany."
+    },
+    "typeb": {
+      "off": "Epiki są wyłączone w tym projekcie. Administrator projektu może je włączyć w Ustawieniach projektu > Typy elementów pracy.",
+      "progress": {
+        "title": "Postęp",
+        "empty": "Brak elementów pracy",
+        "summary": "Ukończono {done} z {total} ({percent}%)",
+        "overdue": "Po terminie: {count}"
+      },
+      "settings": {
+        "description": "Epik grupuje elementy pracy wokół większego celu i pokazuje ich postęp.",
+        "toggle_title": "Epiki",
+        "toggle_description": "Planuj większe zadania i śledź ich elementy pracy. Po wyłączeniu epików istniejące zostają zachowane.",
+        "on_toast": "Epiki są włączone w tym projekcie.",
+        "off_toast": "Epiki są wyłączone. Istniejące epiki pozostają bez zmian."
+      }
     }
   },
   "work_logs": {

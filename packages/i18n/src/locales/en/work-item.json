@@ -461,6 +461,22 @@
     "title": {
       "label": "Epic Title",
       "required": "Epic title is required."
+    },
+    "typeb": {
+      "off": "Epics are off in this project. A project admin can turn them on in Project settings > Work item types.",
+      "progress": {
+        "title": "Progress",
+        "empty": "No work items yet",
+        "summary": "{done} of {total} done ({percent}%)",
+        "overdue": "Overdue: {count}"
+      },
+      "settings": {
+        "description": "An epic groups work items toward a larger goal and shows how far along they are.",
+        "toggle_title": "Epics",
+        "toggle_description": "Plan larger pieces of work and track their work items. Turning epics off keeps the existing ones.",
+        "on_toast": "Epics are on for this project.",
+        "off_toast": "Epics are off. Existing epics stay as they are."
+      }
     }
   },
   "work_logs": {

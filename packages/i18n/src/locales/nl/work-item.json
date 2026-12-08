@@ -461,6 +461,22 @@
     "title": {
       "label": "Epic-titel",
       "required": "Epic-titel is verplicht."
+    },
+    "typeb": {
+      "off": "Epics staan uit in dit project. Een projectbeheerder kan ze aanzetten via Projectinstellingen > Werkitemtypes.",
+      "progress": {
+        "title": "Voortgang",
+        "empty": "Nog geen werkitems",
+        "summary": "{done} van {total} klaar ({percent}%)",
+        "overdue": "Te laat: {count}"
+      },
+      "settings": {
+        "description": "Een epic bundelt werkitems rond een groter doel en laat zien hoe ver ze zijn.",
+        "toggle_title": "Epics",
+        "toggle_description": "Plan grotere stukken werk en volg hun werkitems. Als je epics uitzet, blijven bestaande epics behouden.",
+        "on_toast": "Epics staan aan voor dit project.",
+        "off_toast": "Epics staan uit. Bestaande epics blijven zoals ze zijn."
+      }
     }
   },
   "work_logs": {

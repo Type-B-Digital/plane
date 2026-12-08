@@ -4,8 +4,9 @@
  * See the LICENSE file for details.
  */
 
-import React from "react";
 import type { TIssue } from "@plane/types";
+// Type B: epics (see TYPEB_CHANGES.md)
+import { EpicModal } from "@/components/typeb/epics/epic-modal";
 
 export interface EpicModalProps {
   data?: Partial<TIssue>;
@@ -21,6 +22,6 @@ export interface EpicModalProps {
   isProjectSelectionDisabled?: boolean;
 }
 
-export function CreateUpdateEpicModal(_props: EpicModalProps) {
-  return <></>;
+export function CreateUpdateEpicModal(props: EpicModalProps) {
+  return <EpicModal {...props} />;
 }

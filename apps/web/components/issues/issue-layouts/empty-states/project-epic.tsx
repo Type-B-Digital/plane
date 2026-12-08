@@ -4,6 +4,9 @@
  * See the LICENSE file for details.
  */
 
+// Type B: epics (see TYPEB_CHANGES.md)
+import { EpicsEmptyState } from "@/components/typeb/epics/empty-state";
+
 export function ProjectEpicsEmptyState() {
-  return <></>;
+  return <EpicsEmptyState />;
 }

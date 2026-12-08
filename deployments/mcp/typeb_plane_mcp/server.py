@@ -45,7 +45,7 @@ have are hidden. Notes on the tools that remain:
 
 - pql works on workitem list, list_archived and count, and on cycle and module list_workitems; call
   get_pql_reference first. Milestones, teamspaces and custom properties (cf[...]) can't be used in pql. type = "<type
-  id>" finds work items of a type. There are no epics, so isEpic() matches nothing.
+  id>" finds work items of a type, isEpic() finds epics.
 - page: project pages only, so always pass project_id; set_collection isn't available. Attaching pages to work items
   works.
 - page update replaces the whole body with the description_html you send, and people with the page open see it at
@@ -56,8 +56,8 @@ have are hidden. Notes on the tools that remain:
   both the workspace and project namespaces. Adding or removing project members and changing roles happen in the app.
 - project: worklog_summary gives each work item's total time as [{issue_id, duration}], with duration in minutes
   (not seconds), for the work items with time logged. get_features says which features a project has on.
-  update_features is for project admins: it turns modules, cycles, views, pages and intakes on or off, and
-  work_item_types on (never off). epics, workflows, parallel_cycles and project_updates aren't available.
+  update_features is for project admins: it turns modules, cycles, views, pages, intakes and epics on or off, and
+  work_item_types on (never off). workflows, parallel_cycles and project_updates aren't available.
 - project_estimate: any project member can retrieve and list_points, which is what setting a work item's estimate
   needs. Everything else (create, update, delete, link and the point actions) is for project admins, as in the app's
   project settings. A time estimate's values are whole minutes, so "90" is 1h 30m: convert hours to minutes when
@@ -72,6 +72,18 @@ have are hidden. Notes on the tools that remain:
   are for project admins. delete refuses the default type and any type work items still have: deactivate it
   (is_active=false) instead. resolve returns the type with exactly that name; if there's none it creates it, and turns
   types on for the project when they're off, so resolve only names the user asked for and say what it changed.
+- Epics: there are no epic tools; an epic is a work item whose type is the project's epic type, named "Epic".
+  1. Check `project get_features`: epics must be on. If they're off, ask; a project admin turns them on (Project
+     settings > Work item types, or update_features epics=true). Epics don't need work item types to be on.
+  2. type = `workitem_type resolve` with project_id and name="Epic"; type.id is the type_id. (With epics off, resolve
+     would turn them on, and work item types too, so check first.)
+  3. Create: `workitem create` with project_id, type_id=type.id, name=... An epic can't have a parent.
+  4. List: `workitem list` with project_id and pql='type = "<type id>"' (or pql='isEpic()').
+  5. Add a work item to an epic: `workitem update` with parent=<epic id>; take it out with parent cleared. An epic's
+     work items are its children; epics can't be children.
+  6. List an epic's work items: `workitem list` with pql='childOf("<EPIC-IDENTIFIER>")', using the epic's identifier
+     (e.g. "PROJ-12") from `workitem retrieve`.
+  Deleting an epic keeps its work items, without a parent.
 - work_log: time spent on a work item, in minutes. Only where the project has time tracking on (a project admin turns
   it on in Project settings > Features > Time tracking); elsewhere the calls fail with "not enabled for this project".
   A log is always the signed-in person's own and is dated today. Guests can't log time; people change and delete only

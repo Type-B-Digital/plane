@@ -461,6 +461,22 @@
     "title": {
       "label": "Tiêu đề sử thi",
       "required": "Tiêu đề sử thi là bắt buộc"
+    },
+    "typeb": {
+      "off": "Epic đang tắt trong dự án này. Quản trị viên dự án có thể bật trong Cài đặt dự án > Loại mục công việc.",
+      "progress": {
+        "title": "Tiến độ",
+        "empty": "Chưa có mục công việc nào",
+        "summary": "Hoàn thành {done}/{total} ({percent}%)",
+        "overdue": "Quá hạn: {count}"
+      },
+      "settings": {
+        "description": "Epic nhóm các mục công việc hướng tới một mục tiêu lớn hơn và cho thấy tiến độ của chúng.",
+        "toggle_title": "Epic",
+        "toggle_description": "Lập kế hoạch cho các phần việc lớn và theo dõi các mục công việc của chúng. Tắt epic vẫn giữ các epic hiện có.",
+        "on_toast": "Epic đã được bật cho dự án này.",
+        "off_toast": "Epic đã tắt. Các epic hiện có vẫn giữ nguyên."
+      }
     }
   },
   "work_logs": {
