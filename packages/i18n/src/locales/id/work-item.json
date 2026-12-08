@@ -462,5 +462,67 @@
       "label": "Judul Epik",
       "required": "Judul epik wajib diisi."
     }
+  },
+  "work_logs": {
+    "title": "Pelacakan waktu",
+    "log_time": "Catat waktu",
+    "total_logged": "{duration} tercatat",
+    "empty": "Belum ada waktu yang dicatat.",
+    "former_member": "Mantan anggota",
+    "entry_actions": "Aksi log kerja",
+    "delete_confirm": "Hapus entri ini?",
+    "form": {
+      "duration_label": "Waktu yang dihabiskan",
+      "duration_placeholder": "mis. 1h 30m",
+      "duration_hint": "Misalnya 1h 30m, 45m, atau 1,5 (jam).",
+      "duration_preview": "Akan mencatat {duration}.",
+      "duration_invalid": "Masukkan waktu seperti 1h 30m, 45m, atau 1,5.",
+      "duration_too_long": "Satu entri maksimal {duration}.",
+      "day_label": "Tanggal pengerjaan",
+      "day_invalid": "Pilih hari ini atau hari sebelumnya.",
+      "description_label": "Apa yang Anda kerjakan?",
+      "description_placeholder": "Opsional",
+      "save": "Simpan"
+    },
+    "toasts": {
+      "logged": "{duration} tercatat.",
+      "updated": "Log kerja diperbarui.",
+      "deleted": "Log kerja dihapus.",
+      "error_title": "Tidak dapat menyimpan log kerja",
+      "error_message": "Terjadi kesalahan. Silakan coba lagi."
+    },
+    "summary": {
+      "title": "Waktu tercatat",
+      "description": "Waktu yang dicatat pada item kerja proyek ini.",
+      "off": "Aktifkan pelacakan waktu untuk mencatat waktu pada item kerja proyek ini.",
+      "period": "Periode",
+      "periods": {
+        "this_week": "Minggu ini",
+        "last_week": "Minggu lalu",
+        "this_month": "Bulan ini",
+        "last_month": "Bulan lalu",
+        "all_time": "Sepanjang waktu"
+      },
+      "total": "Total",
+      "hours": "{hours} jam",
+      "entries_label": "Entri",
+      "entries": "{count, plural, one {# entri} other {# entri}}",
+      "empty": "Tidak ada waktu yang dicatat dalam periode ini.",
+      "by_member": "Per anggota",
+      "by_work_item": "Per item kerja"
+    },
+    "export": {
+      "title": "Ekspor lembar waktu",
+      "description": "Unduh log kerja proyek ini untuk periode yang dipilih sebagai file CSV.",
+      "button": "Ekspor CSV",
+      "queued": "Menyiapkan ekspor Anda. Ekspor akan muncul di bawah setelah siap.",
+      "download": "Unduh",
+      "status": {
+        "queued": "Dalam antrian",
+        "processing": "Menyiapkan",
+        "completed": "Siap",
+        "failed": "Gagal"
+      }
+    }
   }
 }

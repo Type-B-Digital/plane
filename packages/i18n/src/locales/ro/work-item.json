@@ -462,5 +462,67 @@
       "label": "Titlu sarcină majoră",
       "required": "Titlul sarcinii majore este obligatoriu."
     }
+  },
+  "work_logs": {
+    "title": "Urmărire timp",
+    "log_time": "Înregistrați timpul",
+    "total_logged": "Timp înregistrat: {duration}",
+    "empty": "Încă nu s-a înregistrat timp.",
+    "former_member": "Fost membru",
+    "entry_actions": "Acțiuni pentru jurnalul de lucru",
+    "delete_confirm": "Ștergeți această înregistrare?",
+    "form": {
+      "duration_label": "Timp petrecut",
+      "duration_placeholder": "de ex. 1h 30m",
+      "duration_hint": "De exemplu 1h 30m, 45m sau 1,5 (ore).",
+      "duration_preview": "Înregistrare de {duration}.",
+      "duration_invalid": "Introduceți un timp precum 1h 30m, 45m sau 1,5.",
+      "duration_too_long": "O înregistrare poate avea cel mult {duration}.",
+      "day_label": "Ziua lucrată",
+      "day_invalid": "Alegeți ziua de azi sau o zi anterioară.",
+      "description_label": "La ce ați lucrat?",
+      "description_placeholder": "Opțional",
+      "save": "Salvați"
+    },
+    "toasts": {
+      "logged": "Timp înregistrat: {duration}.",
+      "updated": "Jurnalul de lucru a fost actualizat.",
+      "deleted": "Jurnalul de lucru a fost șters.",
+      "error_title": "Jurnalul de lucru nu a putut fi salvat",
+      "error_message": "Ceva nu a funcționat. Încercați din nou."
+    },
+    "summary": {
+      "title": "Timp înregistrat",
+      "description": "Timpul înregistrat pe elementele de lucru ale acestui proiect.",
+      "off": "Activați urmărirea timpului pentru a înregistra timp pe elementele de lucru ale acestui proiect.",
+      "period": "Perioadă",
+      "periods": {
+        "this_week": "Săptămâna aceasta",
+        "last_week": "Săptămâna trecută",
+        "this_month": "Luna aceasta",
+        "last_month": "Luna trecută",
+        "all_time": "Toată perioada"
+      },
+      "total": "Total",
+      "hours": "Ore: {hours}",
+      "entries_label": "Înregistrări",
+      "entries": "{count, plural, one {# înregistrare} few {# înregistrări} other {# de înregistrări}}",
+      "empty": "Niciun timp înregistrat în această perioadă.",
+      "by_member": "Pe membri",
+      "by_work_item": "Pe elemente de lucru"
+    },
+    "export": {
+      "title": "Exportați foaia de pontaj",
+      "description": "Descărcați jurnalele de lucru ale acestui proiect pentru perioada selectată ca fișier CSV.",
+      "button": "Exportați CSV",
+      "queued": "Exportul se pregătește. Va apărea mai jos când este gata.",
+      "download": "Descărcați",
+      "status": {
+        "queued": "În coadă",
+        "processing": "Se pregătește",
+        "completed": "Gata",
+        "failed": "Eșuat"
+      }
+    }
   }
 }

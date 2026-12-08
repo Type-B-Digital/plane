@@ -462,5 +462,67 @@
       "label": "Tytuł epiku",
       "required": "Tytuł epiku jest wymagany."
     }
+  },
+  "work_logs": {
+    "title": "Śledzenie czasu",
+    "log_time": "Zarejestruj czas",
+    "total_logged": "Zarejestrowano: {duration}",
+    "empty": "Nie zarejestrowano jeszcze czasu.",
+    "former_member": "Były członek",
+    "entry_actions": "Akcje logu pracy",
+    "delete_confirm": "Usunąć ten wpis?",
+    "form": {
+      "duration_label": "Spędzony czas",
+      "duration_placeholder": "np. 1h 30m",
+      "duration_hint": "Na przykład 1h 30m, 45m lub 1,5 (w godzinach).",
+      "duration_preview": "Do zarejestrowania: {duration}.",
+      "duration_invalid": "Należy podać czas, np. 1h 30m, 45m lub 1,5.",
+      "duration_too_long": "Jeden wpis może wynosić maksymalnie {duration}.",
+      "day_label": "Dzień pracy",
+      "day_invalid": "Należy wybrać dzisiejszy lub wcześniejszy dzień.",
+      "description_label": "Nad czym pracowano?",
+      "description_placeholder": "Opcjonalne",
+      "save": "Zapisz"
+    },
+    "toasts": {
+      "logged": "Zarejestrowano: {duration}.",
+      "updated": "Zaktualizowano log pracy.",
+      "deleted": "Usunięto log pracy.",
+      "error_title": "Nie udało się zapisać logu pracy",
+      "error_message": "Coś poszło nie tak. Prosimy spróbować ponownie."
+    },
+    "summary": {
+      "title": "Zarejestrowany czas",
+      "description": "Czas zarejestrowany w elementach pracy tego projektu.",
+      "off": "Po włączeniu śledzenia czasu można rejestrować czas w elementach pracy tego projektu.",
+      "period": "Okres",
+      "periods": {
+        "this_week": "Ten tydzień",
+        "last_week": "Poprzedni tydzień",
+        "this_month": "Ten miesiąc",
+        "last_month": "Poprzedni miesiąc",
+        "all_time": "Cały okres"
+      },
+      "total": "Łącznie",
+      "hours": "{hours} godz.",
+      "entries_label": "Wpisy",
+      "entries": "{count, plural, one {# wpis} few {# wpisy} many {# wpisów} other {# wpisu}}",
+      "empty": "Brak zarejestrowanego czasu w tym okresie.",
+      "by_member": "Według członków",
+      "by_work_item": "Według elementów pracy"
+    },
+    "export": {
+      "title": "Eksport karty czasu pracy",
+      "description": "Logi pracy tego projektu z wybranego okresu do pobrania jako plik CSV.",
+      "button": "Eksportuj CSV",
+      "queued": "Eksport jest przygotowywany. Pojawi się poniżej, gdy będzie gotowy.",
+      "download": "Pobierz",
+      "status": {
+        "queued": "W kolejce",
+        "processing": "Przygotowywanie",
+        "completed": "Gotowe",
+        "failed": "Niepowodzenie"
+      }
+    }
   }
 }

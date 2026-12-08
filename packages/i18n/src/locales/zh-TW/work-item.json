@@ -462,5 +462,67 @@
       "label": "Epic 標題",
       "required": "Epic 標題為必填。"
     }
+  },
+  "work_logs": {
+    "title": "時間追蹤",
+    "log_time": "記錄時間",
+    "total_logged": "已記錄 {duration}",
+    "empty": "尚未記錄任何時間。",
+    "former_member": "前成員",
+    "entry_actions": "工時紀錄操作",
+    "delete_confirm": "要刪除此筆紀錄嗎？",
+    "form": {
+      "duration_label": "花費時間",
+      "duration_placeholder": "例如：1h 30m",
+      "duration_hint": "格式如 1h 30m、45m 或 1.5（小時）。",
+      "duration_preview": "將記錄 {duration}。",
+      "duration_invalid": "請輸入時間，例如 1h 30m、45m 或 1.5。",
+      "duration_too_long": "單筆紀錄最長為 {duration}。",
+      "day_label": "工作日期",
+      "day_invalid": "請選擇今天或更早的日期。",
+      "description_label": "您做了哪些工作？",
+      "description_placeholder": "選填",
+      "save": "儲存"
+    },
+    "toasts": {
+      "logged": "已記錄 {duration}。",
+      "updated": "工時紀錄已更新。",
+      "deleted": "工時紀錄已刪除。",
+      "error_title": "無法儲存工時紀錄",
+      "error_message": "發生錯誤。請再試一次。"
+    },
+    "summary": {
+      "title": "已記錄時間",
+      "description": "在此專案的工作事項上記錄的時間。",
+      "off": "啟用時間追蹤，即可在此專案的工作事項上記錄時間。",
+      "period": "期間",
+      "periods": {
+        "this_week": "本週",
+        "last_week": "上週",
+        "this_month": "本月",
+        "last_month": "上個月",
+        "all_time": "所有時間"
+      },
+      "total": "總計",
+      "hours": "{hours} 小時",
+      "entries_label": "紀錄數",
+      "entries": "{count, plural, one {# 筆紀錄} other {# 筆紀錄}}",
+      "empty": "此期間內沒有記錄時間。",
+      "by_member": "依成員",
+      "by_work_item": "依工作事項"
+    },
+    "export": {
+      "title": "匯出工時表",
+      "description": "將此專案在所選期間內的工時紀錄下載為 CSV 檔案。",
+      "button": "匯出 CSV",
+      "queued": "正在準備匯出。準備就緒後會顯示在下方。",
+      "download": "下載",
+      "status": {
+        "queued": "排隊中",
+        "processing": "準備中",
+        "completed": "已就緒",
+        "failed": "失敗"
+      }
+    }
   }
 }
