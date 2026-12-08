@@ -14,6 +14,7 @@ from .base import BaseAPIView
 from plane.app.permissions import ROLE
 from plane.db.models import Issue, IssueRelation
 from plane.utils.issue_search import search_issues
+from plane.typeb.epics import parent_candidates  # Type B (see TYPEB_CHANGES.md)
 
 
 class IssueSearchEndpoint(BaseAPIView):
@@ -128,12 +129,14 @@ class IssueSearchEndpoint(BaseAPIView):
 
         if parent == "true" and issue_id:
             issues = self.search_issues_and_excluding_parent(issues, issue_id)
+            issues = parent_candidates(issues, issue_id, for_parent=True)  # Type B: epics (see TYPEB_CHANGES.md)
 
         if issue_relation == "true" and issue_id:
             issues = self.filter_issues_excluding_related_issues(issue_id, issues)
 
         if sub_issue == "true" and issue_id:
             issues = self.filter_root_issues_only(issue_id, issues)
+            issues = parent_candidates(issues, issue_id, for_parent=False)  # Type B: epics (see TYPEB_CHANGES.md)
 
         if cycle == "true":
             issues = self.exclude_issues_in_cycles(issues)

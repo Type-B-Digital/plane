@@ -29,7 +29,8 @@ export const EpicsLayoutRoot = observer(function EpicsLayoutRoot() {
   // Loads the workspace's types, so the list knows which type is the epic type.
   useEpicType(projectId, workspaceSlug);
 
-  // Epics share the project's display settings (grouping, ordering) with its work items; the layout is always a list.
+  // Epics keep display settings (grouping, ordering) of their own, apart from the work items list's; the layout is
+  // always a list.
   useSWR(
     workspaceSlug && projectId ? `TYPEB_PROJECT_EPICS_${workspaceSlug}_${projectId}` : null,
     async () => {

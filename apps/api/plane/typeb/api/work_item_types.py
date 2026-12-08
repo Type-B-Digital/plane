@@ -39,7 +39,7 @@ from plane.app.permissions import ProjectAdminPermission, ProjectLitePermission,
 from plane.bgtasks.webhook_task import model_activity
 from plane.db.models import Intake, IssueType, Project
 from plane.typeb.api.views import error
-from plane.typeb.epics import EPIC_TYPE_NAME, disable_epics, enable_epics, epic_type, epics_enabled
+from plane.typeb.epics import EPIC_TYPE_NAME, EpicNameInUse, disable_epics, enable_epics, epic_type, epics_enabled
 from plane.typeb.work_item_types import (
     DEFAULT_CANT_BE_DELETED,
     TYPE_IN_USE,
@@ -133,7 +133,10 @@ class WorkItemTypeListCreate(WorkItemTypeEndpointMixin):
         if request.data.get("is_epic") is True or name.lower() == EPIC_TYPE_NAME.lower():
             # The epic type: turning epics on makes it, or reactivates it.
             existed = epic_type(project.id) is not None
-            issue_type = enable_epics(project.id)
+            try:
+                issue_type = enable_epics(project.id)
+            except EpicNameInUse as exc:
+                return error(str(exc), status.HTTP_409_CONFLICT)
             return self.answer(issue_type, status.HTTP_200_OK if existed else status.HTTP_201_CREATED)
         if not project.is_issue_type_enabled:
             return error(TYPES_OFF, status.HTTP_400_BAD_REQUEST)
@@ -288,21 +291,24 @@ class ProjectFeatures(WorkItemTypeEndpointMixin):
         before = project_features(project)
         previous = {field: getattr(project, field) for field in [*FEATURE_FIELDS.values(), "is_issue_type_enabled"]}
         previous["epics"] = before["epics"]
-        with transaction.atomic():
-            if changes:
-                for field, value in changes.items():
-                    setattr(project, field, value)
-                project.save(update_fields=[*changes, "updated_at"])
-            # As Plane's project update does: a project with intake on has a default intake.
-            if changes.get("intake_view") and not Intake.objects.filter(project=project, is_default=True).exists():
-                Intake.objects.create(name=f"{project.name} Intake", project=project, is_default=True)
-            if serializer.validated_data.get("work_item_types"):
-                enable_work_item_types(project.id)
-            if "epics" in serializer.validated_data:
-                if serializer.validated_data["epics"]:
-                    enable_epics(project.id)
-                else:
-                    disable_epics(project.id)
+        try:
+            with transaction.atomic():
+                if changes:
+                    for field, value in changes.items():
+                        setattr(project, field, value)
+                    project.save(update_fields=[*changes, "updated_at"])
+                # As Plane's project update does: a project with intake on has a default intake.
+                if changes.get("intake_view") and not Intake.objects.filter(project=project, is_default=True).exists():
+                    Intake.objects.create(name=f"{project.name} Intake", project=project, is_default=True)
+                if serializer.validated_data.get("work_item_types"):
+                    enable_work_item_types(project.id)
+                if "epics" in serializer.validated_data:
+                    if serializer.validated_data["epics"]:
+                        enable_epics(project.id)
+                    else:
+                        disable_epics(project.id)
+        except EpicNameInUse as exc:
+            return error(str(exc), status.HTTP_409_CONFLICT)
         project.refresh_from_db()
         after = project_features(project)
         if after != before:

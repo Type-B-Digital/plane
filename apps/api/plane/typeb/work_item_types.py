@@ -38,7 +38,7 @@ from rest_framework import serializers
 # Module imports
 from plane.db.models import Issue, IssueType, Project, ProjectMember
 from plane.db.models.issue_type import ProjectIssueType
-from plane.typeb.epics import EPIC_CANT_BE_CHILD, EPICS_OFF
+from plane.typeb.epics import EPIC_CANT_BE_CHILD, EPIC_NAME_RESERVED, EPIC_TYPE_NAME, EPICS_OFF
 
 DEFAULT_TYPE_NAME = "Work item"
 # A logo the web app's Logo component draws: a white Layers icon on a blue square.
@@ -289,6 +289,9 @@ class WorkItemTypeWriteSerializer(serializers.Serializer):
     def validate_name(self, name):
         if not name:
             raise serializers.ValidationError("A work item type needs a name.")
+        if name.lower() == EPIC_TYPE_NAME.lower() and not (self.instance is not None and self.instance.is_epic):
+            # One type per project answers to "Epic" (what the MCP server's resolve looks for): the epic type.
+            raise serializers.ValidationError(EPIC_NAME_RESERVED)
         others = project_types(self.project_id).filter(name__iexact=name)
         if self.instance is not None:
             others = others.exclude(pk=self.instance.pk)

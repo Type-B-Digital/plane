@@ -21,11 +21,17 @@ The rules are in plane/typeb/epics.py.
 
 # Third party imports
 from rest_framework import serializers, status
-from rest_framework.exceptions import NotFound
+from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.response import Response
 
 # Module imports
-from plane.app.permissions import ROLE, ProjectAdminPermission, ProjectLitePermission, allow_permission
+from plane.app.permissions import (
+    ROLE,
+    ProjectAdminPermission,
+    ProjectLitePermission,
+    allow_permission,
+    issue_hidden_from_guest,
+)
 from plane.app.views.base import BaseAPIView
 from plane.app.views.issue.activity import IssueActivityEndpoint
 from plane.app.views.issue.archive import IssueArchiveViewSet
@@ -43,11 +49,12 @@ from plane.typeb.epics import (
     EPIC_CANT_BE_CHILD,
     EPICS_OFF,
     NOT_AN_EPIC,
+    EpicNameInUse,
     disable_epics,
     enable_epics,
     epic_type,
     progress,
-    release_work_items,
+    user_today,
 )
 from plane.typeb.models import EpicUserProperty
 from plane.typeb.work_item_types import WorkItemTypeSerializer
@@ -86,6 +93,7 @@ class EpicViewSet(EpicOnly, IssueViewSet):
             type__is_epic=True,
         ).distinct()
 
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
     def create(self, request, slug, project_id):
         issue_type = epic_type(project_id, active_only=True)
         if issue_type is None:
@@ -95,12 +103,7 @@ class EpicViewSet(EpicOnly, IssueViewSet):
         request.data["type_id"] = str(issue_type.id)
         return super().create(request, slug=slug, project_id=project_id)
 
-    @allow_permission([ROLE.ADMIN], creator=True, model=Issue)
-    def destroy(self, request, slug, project_id, pk=None):
-        # The epic's work items stay, without a parent: Issue.parent cascades, so Plane's soft delete would otherwise
-        # delete them with the epic.
-        release_work_items(pk)
-        return super().destroy(request, slug=slug, project_id=project_id, pk=pk)
+    # Deleting an epic keeps its work items, whichever route deletes it (signals.py).
 
 
 class EpicDetailListEndpoint(IssueDetailEndpoint):
@@ -112,6 +115,7 @@ class EpicDetailListEndpoint(IssueDetailEndpoint):
 class EpicListByIdsEndpoint(IssueListEndpoint):
     """Plane's work items by id (`?issues=`), for the epic store."""
 
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
     def get(self, request, slug, project_id):
         ids = [value for value in request.GET.get("issues", "").split(",") if value]
         epic_ids = Issue.issue_objects.filter(
@@ -125,14 +129,8 @@ class EpicListByIdsEndpoint(IssueListEndpoint):
 
 
 class EpicWorkItemsEndpoint(EpicOnly, SubIssuesEndpoint):
-    """An epic's work items (its children): list them, and add work items with {"sub_issue_ids": [...]}. To take a
-    work item out of the epic, the app clears its parent."""
-
-    def post(self, request, slug, project_id, issue_id):
-        ids = request.data.get("sub_issue_ids", []) or []
-        if Issue.objects.filter(pk__in=ids, project_id=project_id, type__is_epic=True).exists():
-            return error(EPIC_CANT_BE_CHILD, status.HTTP_400_BAD_REQUEST)
-        return super().post(request, slug=slug, project_id=project_id, issue_id=issue_id)
+    """An epic's work items (its children): list them, and add work items with {"sub_issue_ids": [...]} (epics are
+    refused, as on any work item's sub-work items). To take a work item out of the epic, the app clears its parent."""
 
 
 class EpicAnalyticsEndpoint(EpicOnly, BaseAPIView):
@@ -141,7 +139,10 @@ class EpicAnalyticsEndpoint(EpicOnly, BaseAPIView):
     permission_classes = [ProjectLitePermission]
 
     def get(self, request, slug, project_id, issue_id):
-        return Response(progress([issue_id])[str(issue_id)])
+        # A restricted guest sees only the work items they made, as on the epic's own page.
+        if issue_hidden_from_guest(request, slug, project_id, issue_id):
+            raise PermissionDenied("You are not allowed to view this issue")
+        return Response(progress([issue_id], today=user_today(request.user))[str(issue_id)])
 
 
 class EpicActivityEndpoint(EpicOnly, IssueActivityEndpoint):
@@ -191,7 +192,10 @@ class EnableEpicsEndpoint(BaseAPIView):
     permission_classes = [ProjectAdminPermission]
 
     def post(self, request, slug, project_id):
-        return Response(WorkItemTypeSerializer(enable_epics(project_id)).data)
+        try:
+            return Response(WorkItemTypeSerializer(enable_epics(project_id)).data)
+        except EpicNameInUse as exc:
+            return error(str(exc), status.HTTP_409_CONFLICT)
 
     def delete(self, request, slug, project_id):
         issue_type = disable_epics(project_id)
@@ -231,7 +235,9 @@ class EpicUserPropertyEndpoint(BaseAPIView):
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
     def patch(self, request, slug, project_id):
-        serializer = EpicUserPropertySerializer(self.epic_properties(request, project_id), data=request.data, partial=True)
+        serializer = EpicUserPropertySerializer(
+            self.epic_properties(request, project_id), data=request.data, partial=True
+        )
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data)

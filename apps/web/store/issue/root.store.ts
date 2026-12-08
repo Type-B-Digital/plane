@@ -265,7 +265,7 @@ export class IssueRootStore implements IIssueRootStore {
     this.issueKanBanView = new IssueKanBanViewStore(this);
     this.issueCalendarView = new CalendarStore(this);
 
-    this.projectEpicsFilter = new ProjectIssuesFilter(this, new EpicUserPropertiesService());
+    this.projectEpicsFilter = new ProjectIssuesFilter(this, new EpicUserPropertiesService(), "projectEpics");
     // Type B: epics come from the epics endpoints (see TYPEB_CHANGES.md)
     this.projectEpics = new ProjectIssues(this, this.projectEpicsFilter, EIssueServiceType.EPICS);
   }

@@ -173,6 +173,11 @@ urlpatterns += [
         name="typeb-app-epic-relations",
     ),
     path(
+        f"{EPIC}/<uuid:issue_id>/remove-relation/",
+        EpicRelationViewSet.as_view({"post": "remove_relation"}),
+        name="typeb-app-epic-remove-relation",
+    ),
+    path(
         "assets/v2/workspaces/<str:slug>/projects/<uuid:project_id>/epics/<uuid:issue_id>/attachments/",
         EpicAttachmentEndpoint.as_view(),
         name="typeb-app-epic-attachments",

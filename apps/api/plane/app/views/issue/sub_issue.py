@@ -36,6 +36,7 @@ from plane.bgtasks.issue_activities_task import issue_activity
 from plane.utils.timezone_converter import user_timezone_converter
 from collections import defaultdict
 from plane.utils.host import base_host
+from plane.typeb.epics import EPIC_CANT_BE_CHILD, epics_among  # Type B (see TYPEB_CHANGES.md)
 from plane.utils.order_queryset import order_issue_queryset
 
 
@@ -255,6 +256,10 @@ class SubIssuesEndpoint(BaseAPIView):
                 {"error": "Sub Issue IDs are required"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+
+        # Type B: an epic can't be a child of another work item (see TYPEB_CHANGES.md)
+        if epics_among(sub_issue_ids):
+            return Response({"error": EPIC_CANT_BE_CHILD}, status=status.HTTP_400_BAD_REQUEST)
 
         # Scope to workspace + project to prevent cross-project/cross-tenant IDOR
         sub_issues = Issue.issue_objects.filter(

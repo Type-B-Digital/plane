@@ -30,7 +30,7 @@ import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions } from "@/hooks/store/user";
 // Type B: epics (see TYPEB_CHANGES.md)
-import { areEpicsEnabled, isEpicType } from "@/components/typeb/epics/hooks";
+import { getEpicType, isEpicType } from "@/components/typeb/epics/hooks";
 import { useWorkItemTypes } from "@/components/typeb/work-item-types/hooks";
 
 export type TNavigationItem = {
@@ -80,9 +80,10 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
     }
   };
 
-  // Type B: an Epics item while the project has epics on (see TYPEB_CHANGES.md)
+  // Type B: an Epics item while the project has an epic type: epics on, or turned off with its epics kept (see
+  // TYPEB_CHANGES.md)
   useWorkItemTypes(workspaceSlug);
-  const epicsOn = areEpicsEnabled(projectId);
+  const hasEpicType = Boolean(getEpicType(projectId));
 
   const baseNavigation = useCallback(
     // oxlint-disable-next-line no-shadow -- upstream code, kept as is (see TYPEB_CHANGES.md)
@@ -104,7 +105,7 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
         href: `/${workspaceSlug}/projects/${projectId}/epics`,
         icon: EpicOutline,
         access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER, EUserPermissions.GUEST],
-        shouldRender: epicsOn,
+        shouldRender: hasEpicType,
         sortOrder: 1.5,
       },
       {
@@ -158,7 +159,7 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
         sortOrder: 6,
       },
     ],
-    [project, epicsOn]
+    [project, hasEpicType]
   );
 
   // memoized navigation items and adding additional navigation items

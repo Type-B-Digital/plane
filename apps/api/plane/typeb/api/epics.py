@@ -32,12 +32,13 @@ from rest_framework.response import Response
 from plane.api.serializers import IssueSerializer
 from plane.api.views.base import BaseAPIView
 from plane.api.views.issue import IssueDetailAPIEndpoint, IssueListCreateAPIEndpoint
-from plane.app.permissions import ROLE, ProjectEntityPermission
+from plane.app.permissions import ProjectEntityPermission
 from plane.bgtasks.issue_activities_task import issue_activity
-from plane.db.models import Issue, ProjectMember
+from plane.bgtasks.webhook_task import model_activity
+from plane.db.models import Issue
 from plane.typeb.api.views import error
 from plane.typeb.api.work_items import project_list_response
-from plane.typeb.epics import EPIC_CANT_BE_CHILD, EPICS_OFF, NOT_AN_EPIC, epic_type, release_work_items
+from plane.typeb.epics import EPIC_CANT_BE_CHILD, EPICS_OFF, NOT_AN_EPIC, epic_type
 from plane.utils.host import base_host
 
 
@@ -80,16 +81,7 @@ class EpicDetailEndpoint(IssueDetailAPIEndpoint):
 
     @extend_schema(exclude=True)
     def delete(self, request, slug, project_id, pk):
-        # As Plane's docs say: the epic's work items stay, without a parent. (Issue.parent cascades, so Plane's soft
-        # delete would otherwise delete them with the epic.)
-        epic = Issue.objects.get(workspace__slug=slug, project_id=project_id, pk=pk)
-        is_admin = ProjectMember.objects.filter(
-            workspace__slug=slug, member=request.user, role=ROLE.ADMIN.value, project_id=project_id, is_active=True
-        ).exists()
-        if epic.created_by_id != request.user.id and not is_admin:
-            # Plane's rule, checked before the work items are taken out.
-            return error("Only admin or creator can delete the work item", status.HTTP_403_FORBIDDEN)
-        release_work_items(pk)
+        # As Plane's docs say, the epic's work items stay, without a parent: that holds for every route (signals.py).
         return super().delete(request, slug=slug, project_id=project_id, pk=pk)
 
 
@@ -107,7 +99,9 @@ class EpicWorkItemsEndpoint(BaseAPIView):
         ids = request.data.get("work_item_ids")
         if not isinstance(ids, list) or not ids:
             return error("work_item_ids must be a list of one or more work item ids.", status.HTTP_400_BAD_REQUEST)
-        work_items = list(Issue.issue_objects.filter(workspace__slug=slug, project_id=project_id, pk__in=ids))
+        work_items = list(
+            Issue.issue_objects.filter(workspace__slug=slug, project_id=project_id, pk__in=ids).select_related("type")
+        )
         found = {str(work_item.id) for work_item in work_items}
         missing = [str(value) for value in ids if str(value) not in found]
         if missing:
@@ -115,6 +109,7 @@ class EpicWorkItemsEndpoint(BaseAPIView):
         if any(work_item.type_id and work_item.type.is_epic for work_item in work_items):
             return error(EPIC_CANT_BE_CHILD, status.HTTP_400_BAD_REQUEST)
         epoch = int(timezone.now().timestamp())
+        origin = base_host(request=request, is_app=True)
         for work_item in work_items:
             if str(work_item.parent_id) == str(epic_id):
                 continue
@@ -130,6 +125,16 @@ class EpicWorkItemsEndpoint(BaseAPIView):
                 current_instance=current_instance,
                 epoch=epoch,
                 notification=True,
-                origin=base_host(request=request, is_app=True),
+                origin=origin,
+            )
+            # Webhooks, as Plane's own work item update sends them.
+            model_activity.delay(
+                model_name="issue",
+                model_id=str(work_item.id),
+                requested_data={"parent_id": str(epic_id)},
+                current_instance=current_instance,
+                actor_id=request.user.id,
+                slug=slug,
+                origin=origin,
             )
         return Response(IssueSerializer(work_items, many=True).data, status=status.HTTP_200_OK)
