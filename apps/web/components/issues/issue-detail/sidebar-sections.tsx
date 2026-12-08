@@ -30,6 +30,9 @@ import { useMember } from "@/hooks/store/use-member";
 import { useProject } from "@/hooks/store/use-project";
 // Type B: work logs (see TYPEB_CHANGES.md)
 import { WorkItemTimeTracking } from "@/components/typeb/time-tracking";
+// Type B: epics (see TYPEB_CHANGES.md)
+import { isEpicType } from "@/components/typeb/epics/hooks";
+import { useWorkItemTypes } from "@/components/typeb/work-item-types/hooks";
 // local imports
 import { IssueCycleSelect } from "./cycle-select";
 import { IssueLabel } from "./label";
@@ -66,6 +69,7 @@ export const IssueDetailSidebarSections = observer(function IssueDetailSidebarSe
     issue: { getIssueById },
   } = useIssueDetail();
   const { getUserDetails } = useMember();
+  useWorkItemTypes(workspaceSlug);
   // derived values
   const issue = getIssueById(issueId);
   if (!issue) return null;
@@ -113,16 +117,19 @@ export const IssueDetailSidebarSections = observer(function IssueDetailSidebarSe
 
       <div className={cn("flex flex-col gap-5", { "opacity-60": disabled })}>
         <IssueDetailSidebarGroup label={t("common.details")}>
-          <SidebarPropertyListItem icon={ParentOutline} label={t("common.parent")}>
-            <IssueParentSelectRoot
-              className="w-full grow"
-              workspaceSlug={workspaceSlug}
-              projectId={projectId}
-              issueId={issueId}
-              issueOperations={issueOperations}
-              disabled={disabled}
-            />
-          </SidebarPropertyListItem>
+          {/* Type B: epics (see TYPEB_CHANGES.md). An epic can't have a parent. */}
+          {!isEpicType(issue.type_id) && (
+            <SidebarPropertyListItem icon={ParentOutline} label={t("common.parent")}>
+              <IssueParentSelectRoot
+                className="w-full grow"
+                workspaceSlug={workspaceSlug}
+                projectId={projectId}
+                issueId={issueId}
+                issueOperations={issueOperations}
+                disabled={disabled}
+              />
+            </SidebarPropertyListItem>
+          )}
 
           <SidebarPropertyListItem icon={LabelsOutline} label={t("common.labels")}>
             <IssueLabel workspaceSlug={workspaceSlug} projectId={projectId} issueId={issueId} disabled={disabled} />

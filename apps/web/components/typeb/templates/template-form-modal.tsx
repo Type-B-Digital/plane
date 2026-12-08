@@ -40,6 +40,9 @@ import { RichTextEditor } from "@/components/editor/rich-text";
 import { useProjectEstimates } from "@/hooks/store/estimates";
 import { useProject } from "@/hooks/store/use-project";
 import { useWorkspace } from "@/hooks/store/use-workspace";
+// work item types
+import { useIsWorkItemTypesEnabled } from "@/components/typeb/work-item-types/hooks";
+import { WorkItemTypeSelect } from "@/components/typeb/work-item-types/type-select";
 // services
 import { WorkspaceService } from "@/services/workspace.service";
 // local imports
@@ -54,6 +57,7 @@ type TFormValues = {
   description_html: string;
   priority: TIssuePriorities;
   state_id: string | null;
+  type_id: string | null;
   assignee_ids: string[];
   label_ids: string[];
   module_ids: string[];
@@ -71,6 +75,7 @@ function formValues(template: TWorkItemTemplate | null): TFormValues {
     description_html: data?.description_html ?? "",
     priority: data?.priority ?? "none",
     state_id: (data?.state && "id" in data.state && data.state.id) || null,
+    type_id: (data?.type && "id" in data.type && data.type.id) || null,
     assignee_ids: ids(data?.assignees),
     label_ids: ids(data?.labels),
     module_ids: ids(data?.modules),
@@ -78,7 +83,9 @@ function formValues(template: TWorkItemTemplate | null): TFormValues {
   };
 }
 
-function payload(values: TFormValues): TWorkItemTemplatePayload {
+/** The type is sent only when it changed: the API refuses a type that has been deactivated since it was set, and
+ * that shouldn't stop other changes to the template. */
+function payload(values: TFormValues, initialTypeId: string | null): TWorkItemTemplatePayload {
   return {
     name: values.name.trim(),
     short_description: values.short_description.trim(),
@@ -91,6 +98,7 @@ function payload(values: TFormValues): TWorkItemTemplatePayload {
       labels: values.label_ids,
       modules: values.module_ids,
       estimate_point: values.estimate_point,
+      ...(values.type_id !== initialTypeId && { type: values.type_id }),
     },
   };
 }
@@ -117,12 +125,14 @@ export const WorkItemTemplateFormModal = observer(function WorkItemTemplateFormM
   const { getWorkspaceBySlug } = useWorkspace();
   const { getProjectById } = useProject();
   const { areEstimateEnabledByProjectId } = useProjectEstimates();
+  const typesOn = useIsWorkItemTypesEnabled(projectId);
   // form
   const {
     control,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<TFormValues>({ defaultValues: formValues(template) });
+  const initialTypeId = formValues(template).type_id;
   // derived values
   const workspaceId = getWorkspaceBySlug(workspaceSlug)?.id ?? "";
   const project = getProjectById(projectId);
@@ -141,7 +151,10 @@ export const WorkItemTemplateFormModal = observer(function WorkItemTemplateFormM
       }}
     >
       <DialogContent size="lg">
-        <form onSubmit={handleSubmit((values) => onSubmit(payload(values)))} className="flex min-h-0 flex-1 flex-col">
+        <form
+          onSubmit={handleSubmit((values) => onSubmit(payload(values, initialTypeId)))}
+          className="flex min-h-0 flex-1 flex-col"
+        >
           <DialogMain>
             <DialogHeader>
               <DialogHeading>
@@ -260,6 +273,22 @@ export const WorkItemTemplateFormModal = observer(function WorkItemTemplateFormM
                     />
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
+                    {/* The type a work item made from the template gets. With none, the create form keeps its own. */}
+                    {typesOn && (
+                      <Controller
+                        control={control}
+                        name="type_id"
+                        render={({ field: { value, onChange } }) => (
+                          <WorkItemTypeSelect
+                            projectId={projectId}
+                            value={value}
+                            onChange={onChange}
+                            clearOption={{ label: t("common.none"), onSelect: () => onChange(null) }}
+                            variant="pill-md"
+                          />
+                        )}
+                      />
+                    )}
                     <Controller
                       control={control}
                       name="state_id"
