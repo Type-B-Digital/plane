@@ -49,8 +49,9 @@ import { WorkItemTypeFormSelect } from "@/components/typeb/work-item-types/form-
 // hooks
 // Type B: work item templates (see TYPEB_CHANGES.md)
 import { WorkItemTemplateSelect } from "@/components/typeb/templates";
+// Type B: epics (see TYPEB_CHANGES.md)
+import { useParentWorkItem } from "@/components/typeb/epics/use-parent-work-item";
 import { useIssueModal } from "@/hooks/context/use-issue-modal";
-import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useWorkspaceDraftIssues } from "@/hooks/store/workspace-draft";
@@ -135,9 +136,6 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
   const { isMobile } = usePlatformOS();
   const { moveIssue } = useWorkspaceDraftIssues();
 
-  const {
-    issue: { getIssueById },
-  } = useIssueDetail();
   const { fetchCycles } = useProjectIssueProperties();
   const { getStateById } = useProjectState();
 
@@ -158,6 +156,8 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
   } = methods;
 
   const projectId = watch("project_id");
+  // Type B: epics (see TYPEB_CHANGES.md). Finds the parent even when the work items store lacks it (an epic).
+  const parentIssue = useParentWorkItem(workspaceSlug?.toString(), projectId, watch("parent_id"));
 
   const isDisabled = isSubmitting || isApplyingTemplate;
 
@@ -315,7 +315,8 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
     if (!parentId) return;
     if (parentId === selectedParentIssue?.id || selectedParentIssue) return;
 
-    const issue = getIssueById(parentId);
+    // Type B: epics (see TYPEB_CHANGES.md)
+    const issue = parentIssue?.id === parentId ? parentIssue : undefined;
     if (!issue) return;
 
     const projectDetails = getProjectById(issue.project_id);
@@ -327,7 +328,7 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
       convertWorkItemDataToSearchResponse(workspaceSlug?.toString(), issue, projectDetails, stateDetails)
     );
     // oxlint-disable-next-line eslint-plugin-react-hooks/exhaustive-deps
-  }, [watch, getIssueById, getProjectById, selectedParentIssue, getStateById]);
+  }, [watch, parentIssue, getProjectById, selectedParentIssue, getStateById]);
 
   // executing this useEffect when isDirty changes
   useEffect(() => {
